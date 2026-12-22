@@ -9,6 +9,8 @@ export const en = {
   },
   stage: {
     portrait: 'Portrait of Valdemar Carvalho drawn with text characters',
+    toCommits: 'Rewrite my face with my commits',
+    toCharacters: 'Back to characters',
   },
   projects: {
     heading: 'Work',

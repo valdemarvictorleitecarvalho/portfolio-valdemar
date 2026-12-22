@@ -11,6 +11,8 @@ export const es: Messages = {
   },
   stage: {
     portrait: 'Retrato de Valdemar Carvalho dibujado con caracteres',
+    toCommits: 'Reescribir mi cara con mis commits',
+    toCharacters: 'Volver a los caracteres',
   },
   projects: {
     heading: 'Proyectos',

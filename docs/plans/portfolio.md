@@ -22,7 +22,7 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
       Covers: R9 / CA4, CA5        Test: `pnpm test portrait`
       Likely files: `scripts/generate-ascii.ts`, `src/config/portrait.ts`, `src/features/hero/*`
       Track: delegated
-- [ ] F6: The portrait comes alive: assembly, lens, and the face retyped with commits
+- [x] F6: The portrait comes alive: assembly, lens, and the face retyped with commits
       Covers: R9, R15 / CA5, CA14        Test: `pnpm test hero && pnpm test:e2e portrait`
       Likely files: `src/features/hero/{model,hooks,components}/*`, `scripts/collect-commits.ts`
       Track: delegated

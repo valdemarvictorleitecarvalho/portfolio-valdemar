@@ -33,6 +33,43 @@
   paint-order: stroke fill;
 }
 
+.stage-name-solid {
+  position: absolute;
+  inset: 0;
+  color: var(--color-ink);
+  /* Opened by the lens. */
+  clip-path: circle(0);
+}
+
+.stage-lens {
+  /* The viewBox is 120 wide and the circle has a radius of 50. */
+  --size: calc(var(--radius, 0px) * 2.4);
+
+  position: absolute;
+  top: calc(var(--size) / -2);
+  left: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  fill: none;
+  stroke: var(--color-redline);
+  stroke-width: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-menu) ease;
+}
+
+.stage-lens * {
+  vector-effect: non-scaling-stroke;
+}
+
+.stage[data-ready] .stage-lens {
+  opacity: 1;
+}
+
+.stage-retype {
+  display: none;
+}
+
 .stage-face {
   position: absolute;
   top: 15cqh;
@@ -60,6 +97,24 @@
 
   .stage-lede {
     bottom: var(--spacing-12);
+  }
+}
+
+/* Without motion the drawing is already complete, so there is no lens and nothing to rewrite. */
+@media (prefers-reduced-motion: reduce) {
+  .stage-lens,
+  .stage-name-solid {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (width >= 640px) {
+  .stage[data-ready] .stage-retype {
+    display: inline-flex;
+    position: absolute;
+    right: var(--margin);
+    bottom: var(--spacing-12);
+    cursor: pointer;
   }
 }
 

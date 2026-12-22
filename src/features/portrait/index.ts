@@ -1,1 +1,1 @@
-export { Portrait } from './components/portrait';
+export { createFace, type Face, type Writing } from './model/face';

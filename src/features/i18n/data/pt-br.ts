@@ -10,6 +10,8 @@ export const ptBr: Messages = {
   },
   stage: {
     portrait: 'Retrato de Valdemar Carvalho desenhado com caracteres',
+    toCommits: 'Reescrever meu rosto com meus commits',
+    toCharacters: 'Voltar aos caracteres',
   },
   projects: {
     heading: 'Projetos',

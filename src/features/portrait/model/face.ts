@@ -1,89 +1,55 @@
 import { portrait } from '@/config/portrait';
+import { commits } from '../data/commits.generated';
 import * as coarse from '../data/portrait.generated';
-import { glyphLevel } from './glyph';
+import { assembleCell, scramble } from './assembly';
+import { ADVANCE, type Atlas, BASELINE, buildAtlas, contextOf, FONT, newCanvas, stamp } from './atlas';
+import { density, glyphLevel } from './glyph';
 import { type Cell, decodeGrid, type PortraitGrid } from './grid';
 
-const FONT = 'Martian Mono';
-/** Width of a character divided by the font size, in the narrow cut we ship. */
-const ADVANCE = 0.6;
-/** Where the baseline sits inside a cell. */
-const BASELINE = 0.78;
 const MAX_PIXEL_RATIO = 2;
 const PHONE = '(max-width: 639px)';
+const LEVELS = portrait.charset.length;
+
+/** Milliseconds a random character stays before changing. Slower than a frame, so it reads as typing and not noise. */
+const FLICKER = 55;
+/** How far above its place a character starts while the face assembles, in CSS pixels. */
+const FALL = 18;
+const RETYPE_TIME = 900;
+/** Width of the scrambled ring where the face is being rewritten, in CSS pixels. */
+const RETYPE_BAND = 46;
+/** A few characters change at a time, which keeps the face alive when nothing else moves. */
+const TWINKLE = { every: 110, characters: 9 };
+/** Characters of the fine face drawn before giving the browser a break. */
+const DETAIL_BATCH = 2500;
 
 type Theme = 'light' | 'dark';
+type Point = { x: number; y: number };
 
-/** The characters drawn once, in one size and colour. Copying from it is much faster than writing text. */
-type Atlas = {
-  image: HTMLCanvasElement;
-  glyphWidth: number;
-  glyphHeight: number;
-  width: number;
-  height: number;
+/** What the face is written with. */
+export type Writing = 'characters' | 'commits';
+
+/** One frame of the face. Positions are in CSS pixels from its top left corner. */
+export type FaceMoment = {
+  now: number;
+  /** From 0, an empty canvas, to 1, the whole face. */
+  assembly: number;
+  /** Where the fine face shows through. */
+  lens: (Point & { radius: number }) | null;
 };
-
-const newCanvas = (width: number, height: number) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil(width);
-  canvas.height = Math.ceil(height);
-  return canvas;
-};
-
-const contextOf = (canvas: HTMLCanvasElement) => {
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('This browser cannot draw on a canvas');
-  return context;
-};
-
-function buildAtlas(size: number, { columns, rows }: PortraitGrid, ink: string): Atlas {
-  const [width, height] = [size / columns, size / rows];
-  // The margin keeps wide characters from being cut.
-  const [glyphWidth, glyphHeight] = [Math.ceil(width) + 2, Math.ceil(height) + 2];
-  const image = newCanvas(glyphWidth * portrait.charset.length, glyphHeight);
-  const context = contextOf(image);
-  context.font = `400 ${width / ADVANCE}px "${FONT}"`;
-  context.fillStyle = ink;
-  context.textAlign = 'center';
-  [...portrait.charset].forEach((character, i) => {
-    context.fillText(character, (i + 0.5) * glyphWidth, glyphHeight * BASELINE);
-  });
-  return { image, glyphWidth, glyphHeight, width, height };
-}
-
-function drawCells(
-  context: CanvasRenderingContext2D,
-  cells: Cell[],
-  atlas: Atlas,
-  theme: Theme,
-  paper: string,
-) {
-  const { image, glyphWidth, glyphHeight, width, height } = atlas;
-  // A solid silhouette first: whatever is behind the head stays behind it.
-  context.fillStyle = paper;
-  for (const { x, y } of cells) context.fillRect(x * width - 0.5, y * height - 0.5, width + 1, height + 1);
-  for (const { x, y, tone } of cells) {
-    const level = glyphLevel(tone, theme, portrait.charset.length);
-    context.drawImage(
-      image,
-      level * glyphWidth,
-      0,
-      glyphWidth,
-      glyphHeight,
-      x * width,
-      y * height,
-      glyphWidth,
-      glyphHeight,
-    );
-  }
-}
 
 /** Draws the face on a canvas. It holds everything that depends on size and theme, so a frame stays cheap. */
 export type Face = {
   /** Call it when the canvas changes size or the page changes theme. */
   prepare: (theme: Theme) => void;
-  /** Draws one frame. */
-  draw: () => void;
+  /** Draws the finished face, with nothing moving. */
+  drawStill: () => void;
+  draw: (moment: FaceMoment) => void;
+  /** Rewrites the face from a point outwards, and says what it is written with from now on. */
+  retype: (from: Point) => Writing;
+  dispose: () => void;
 };
+
+const letBrowserBreathe = () => new Promise((resolve) => setTimeout(resolve));
 
 /** Waits for the font, since a canvas would silently draw with another one. */
 export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
@@ -95,22 +61,197 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
     decoded.set(grid, cells);
     return cells;
   };
-  let still = newCanvas(1, 1);
+
+  let theme: Theme = 'light';
+  let ratio = 1;
+  let [ink, paper] = ['', ''];
+  let grid = coarse.desktop;
+  let cells: Cell[] = [];
+  let atlas: Atlas;
+  let pages: Partial<Record<Writing, HTMLCanvasElement>> = {};
+  let detail: HTMLCanvasElement | null = null;
+  let version = 0;
+
+  let writing: Writing = 'characters';
+  let ripple: (Point & { start: number; to: Writing }) | null = null;
+  let twinkling: { cells: Cell[]; since: number } = { cells: [], since: 0 };
+
+  const levelOf = (cell: Cell) => glyphLevel(cell.tone, theme, LEVELS);
+  /** Paper under a cell. It hides whatever is behind the head. */
+  const blank = (target: CanvasRenderingContext2D, { width, height }: Atlas, { x, y }: Cell) =>
+    target.fillRect(x * width - 0.5, y * height - 0.5, width + 1, height + 1);
+  const silhouette = (target: CanvasRenderingContext2D) => {
+    target.fillStyle = paper;
+    for (const cell of cells) blank(target, atlas, cell);
+  };
+  const flicker = (cell: Cell, now: number) =>
+    Math.floor(scramble(cell.x + Math.floor(now / FLICKER), cell.y) * LEVELS);
+
+  function characters() {
+    const page = newCanvas(canvas.width, canvas.height);
+    const target = contextOf(page);
+    silhouette(target);
+    for (const cell of cells)
+      stamp(target, atlas, levelOf(cell), cell.x * atlas.width, cell.y * atlas.height);
+    return page;
+  }
+
+  /** The same face typeset with commit messages: weight and opacity carry the tone instead of the character. */
+  function commitMessages() {
+    const page = newCanvas(canvas.width, canvas.height);
+    const target = contextOf(page);
+    const text = `${commits.join('  ')}  `;
+    silhouette(target);
+    target.fillStyle = ink;
+    target.textAlign = 'center';
+    cells.forEach((cell, i) => {
+      const amount = density(cell.tone, theme);
+      const weight = amount > 0.66 ? 800 : amount > 0.33 ? 500 : 300;
+      target.globalAlpha = Math.min(1, 0.16 + amount * 1.05);
+      target.font = `${weight} ${atlas.width / ADVANCE}px "${FONT}"`;
+      target.fillText(
+        text[i % text.length] ?? ' ',
+        (cell.x + 0.5) * atlas.width,
+        (cell.y + BASELINE) * atlas.height,
+      );
+    });
+    return page;
+  }
+
+  const builders = { characters, commits: commitMessages };
+  const pageOf = (name: Writing) => {
+    pages[name] ??= builders[name]();
+    return pages[name];
+  };
+
+  /** Downloads and draws the fine face in small batches, after the page is already usable. */
+  async function buildDetail() {
+    const mine = ++version;
+    detail = null;
+    const fine = await import('../data/portrait-lens.generated');
+    if (mine !== version) return;
+    const fineGrid = matchMedia(PHONE).matches ? fine.phone : fine.desktop;
+    const fineAtlas = buildAtlas(canvas.width, fineGrid, ink);
+    const page = newCanvas(canvas.width, canvas.height);
+    const target = contextOf(page);
+    const fineCells = cellsOf(fineGrid);
+    for (let i = 0; i < fineCells.length; i += DETAIL_BATCH) {
+      await letBrowserBreathe();
+      if (mine !== version) return;
+      const batch = fineCells.slice(i, i + DETAIL_BATCH);
+      target.fillStyle = paper;
+      for (const cell of batch) blank(target, fineAtlas, cell);
+      for (const cell of batch) {
+        stamp(target, fineAtlas, levelOf(cell), cell.x * fineAtlas.width, cell.y * fineAtlas.height);
+      }
+    }
+    detail = page;
+  }
+
+  function drawAssembly(now: number, progress: number) {
+    context.globalAlpha = progress;
+    silhouette(context);
+    context.globalAlpha = 1;
+    for (const cell of cells) {
+      const own = assembleCell(scramble(cell.x, cell.y), progress);
+      if (own === 0) continue;
+      const level = own < 1 ? Math.floor(flicker(cell, now) * own) : levelOf(cell);
+      stamp(context, atlas, level, cell.x * atlas.width, cell.y * atlas.height - (1 - own) * FALL * ratio);
+    }
+  }
+
+  function drawRipple(now: number, { x, y, start, to }: NonNullable<typeof ripple>) {
+    const size = canvas.width;
+    const radius = ((now - start) / RETYPE_TIME) * size * 1.25;
+    context.save();
+    context.beginPath();
+    context.arc(x * ratio, y * ratio, radius, 0, Math.PI * 2);
+    context.clip();
+    context.drawImage(pageOf(to), 0, 0);
+    context.restore();
+
+    context.fillStyle = paper;
+    const band = RETYPE_BAND * ratio;
+    for (const cell of cells) {
+      const [left, top] = [cell.x * atlas.width, cell.y * atlas.height];
+      const distance = Math.hypot(left - x * ratio, top - y * ratio) - radius;
+      if (distance < -band || distance > band * 0.4) continue;
+      blank(context, atlas, cell);
+      stamp(context, atlas, flicker(cell, now), left, top);
+    }
+    // The farthest corner is one diagonal away.
+    if (radius > size * Math.SQRT2 + band) {
+      writing = to;
+      ripple = null;
+    }
+  }
+
+  function drawTwinkle(now: number) {
+    if (now - twinkling.since > TWINKLE.every) {
+      const survivors = twinkling.cells.filter(() => Math.random() > 0.35);
+      const fresh = Array.from(
+        { length: TWINKLE.characters },
+        () => cells[Math.floor(Math.random() * cells.length)],
+      );
+      twinkling = { cells: [...survivors, ...fresh.filter((cell) => cell !== undefined)], since: now };
+    }
+    context.fillStyle = paper;
+    for (const cell of twinkling.cells) {
+      const shift = scramble(cell.x, cell.y) > 0.5 ? 2 : -2;
+      const level = Math.min(LEVELS - 1, Math.max(0, levelOf(cell) + shift));
+      blank(context, atlas, cell);
+      stamp(context, atlas, level, cell.x * atlas.width, cell.y * atlas.height);
+    }
+  }
+
+  function drawLens({ x, y, radius }: NonNullable<FaceMoment['lens']>) {
+    if (!detail) return;
+    context.save();
+    context.beginPath();
+    context.arc(x * ratio, y * ratio, radius * ratio, 0, Math.PI * 2);
+    context.clip();
+    context.drawImage(detail, 0, 0);
+    context.restore();
+  }
 
   return {
-    prepare(theme) {
-      const size = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, MAX_PIXEL_RATIO));
+    prepare(nextTheme) {
+      theme = nextTheme;
+      ratio = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
+      const size = Math.round(canvas.clientWidth * ratio);
+      if (!size) return;
       canvas.width = size;
       canvas.height = size;
       const styles = getComputedStyle(canvas);
-      const [ink, paper] = ['--ink', '--paper'].map((name) => styles.getPropertyValue(name).trim());
-      const grid = matchMedia(PHONE).matches ? coarse.phone : coarse.desktop;
-      still = newCanvas(size, size);
-      drawCells(contextOf(still), cellsOf(grid), buildAtlas(size, grid, ink ?? ''), theme, paper ?? '');
+      ink = styles.getPropertyValue('--ink').trim();
+      paper = styles.getPropertyValue('--paper').trim();
+      grid = matchMedia(PHONE).matches ? coarse.phone : coarse.desktop;
+      cells = cellsOf(grid);
+      atlas = buildAtlas(size, grid, ink);
+      pages = {};
+      twinkling = { cells: [], since: 0 };
+      void buildDetail();
     },
-    draw() {
+    drawStill() {
       context.clearRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(still, 0, 0);
+      context.drawImage(pageOf(writing), 0, 0);
+    },
+    draw({ now, assembly, lens }) {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      if (assembly < 1) return drawAssembly(now, assembly);
+      context.drawImage(pageOf(writing), 0, 0);
+      if (ripple) drawRipple(now, ripple);
+      else if (writing === 'characters') drawTwinkle(now);
+      if (lens) drawLens(lens);
+    },
+    retype({ x, y }) {
+      const to = (ripple?.to ?? writing) === 'characters' ? 'commits' : 'characters';
+      if (ripple) writing = ripple.to;
+      ripple = { x, y, to, start: performance.now() };
+      return to;
+    },
+    dispose() {
+      version++;
     },
   };
 }

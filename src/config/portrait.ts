@@ -16,4 +16,6 @@ export const portrait = {
   contrast: 1,
   /** Where the lens rests, as a fraction of the portrait. This is the eye on the right. */
   focus: { x: 0.574, y: 0.368 },
+  /** Public repositories whose commits can write the face. Update them with `pnpm commits:collect`. */
+  commits: { account: 'valdemarvictorleitecarvalho', repositories: ['OckhamLink'] },
 } as const;
