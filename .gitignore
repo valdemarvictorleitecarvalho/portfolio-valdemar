@@ -1,0 +1,26 @@
+# Private: never publish
+PROMPT.md
+assets/source/resume.pdf
+docs/private/
+.env
+.env.*
+!.env.example
+
+# Installed agent skills (tracked by skills-lock.json)
+.agents/skills/
+.claude/skills/
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+.vercel/
+
+# Test reports
+playwright-report/
+test-results/
+.lighthouseci/
+
+# OS and logs
+.DS_Store
+*.log

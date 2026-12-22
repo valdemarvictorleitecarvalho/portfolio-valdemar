@@ -1,0 +1,21 @@
+# AGENTS.md
+
+Portfolio of Valdemar Carvalho. Read `docs/specs/portfolio.md` first: it holds the goal, requirements and budgets. If `PROMPT.md` exists (local only, not in git), it adds the stack and the phases. When they disagree, the spec wins.
+
+## Rules
+
+- Work only inside this folder. Other `~/UFCG` folders are read-only sources for project content.
+- Do not code before the grilling (Phase 0) and the approved plan (Phase 2) exist in `docs/specs/` and `docs/plans/`.
+- Feature-first: `src/features/<name>/{components,hooks,model,data}`, shared in `src/shared`, wiring in `src/app`. Features talk through their `index.ts` only.
+- TSDoc on exported symbols (explain why, not what). English for code, comments and commits; Conventional Commits.
+- Use design tokens only (4px base). No magic numbers, no new colours outside `tokens.css`.
+- Animate `transform` and `opacity` only; honour `prefers-reduced-motion`.
+- Never invent facts, numbers or metrics. Source: `assets/source/resume.pdf`, project READMEs and code. Missing info becomes a question.
+- VTEX work: features, screenshots, redrawn architecture, decisions and trade-offs may be shown. Never publish source code, secrets, internal URLs, user data, or colleagues' names without their consent.
+- This repository is public. `PROMPT.md`, `assets/source/resume.pdf` (it has a phone number) and `docs/private/` stay out of git.
+- Before saying "done", run the verification (`pnpm check`: typecheck, lint, test, build) and show the output.
+- Portrait image is swapped via `src/config/portrait.ts` + `pnpm portrait:build`. Keep that single entry point.
+
+## Skills
+
+Installed in `.agents/skills` (symlinked in `.claude/skills`). Prefer them over ad-hoc approaches. The folders are not in git; third-party skills are pinned in `skills-lock.json`, and the workflow ones (`spec`, `plano`, `tdd`, `handoff`...) are personal and local. Update with `npx skills update`.
