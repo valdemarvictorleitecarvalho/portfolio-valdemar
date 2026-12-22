@@ -76,10 +76,17 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
 - Data Portal screens come from a patched temporary copy running on its own mocks. The original repository was not changed.
 - F1: the framework alone takes 112 KB of the 150 KB (gzip) allowed on first load. The stage code has to stay small or load after the first paint.
 - F3: i18next measured 20.5 KB, so the messages come in the prerendered HTML instead: [ADR 0003](../adr/0003-serve-each-language-without-i18next.md).
-- F4: OckhamLink deploys to Google Cloud without stored keys, but its AWS workflow still uses an access key. The site claims it only for the API.
 - F4: OckhamLink's public site answers 403, so its card links to the code only.
 - F6: inviting the visitor to click the face is a real button, so it also works with the keyboard.
 - F7: sheets used to flip 83 degrees at the sides of the orbit in the prototype. They now swing continuously, and a test guards it.
 - F8: on a finished screen the lens works backwards and shows the drawing.
 - F9: the test count is not in the build note yet. It needs CI to pass it to the build (F16).
 - F9: end-to-end tests run 3 browsers at a time. With 7, software drawing starves and tests fail at random.
+- Feedback after F9, all applied:
+  - The orbit shows twelve real screens instead of diagrams. Diagrams stay in the content, for the project pages (F12).
+  - Pressing a screen could open another project. There were three causes: in Firefox the router restored an old scroll position over a plain hash link, the orbit kept gliding under the pointer, and half of the sheets were not links. Links now belong to the router, a sheet under the pointer stops the orbit, and a jump becomes a direct flight.
+  - The lens drew over finished screens, which looked like two texts. It now magnifies them.
+  - Screens are 2560 pixels wide in AVIF, and each sheet is painted at the size it is shown.
+  - The language menu asked for data the build had not written. A test now reads the page after each change of language.
+  - Spanish is live, so that it can be reviewed on the site.
+- End-to-end tests of links, scrolling and languages also run in Firefox. Chrome alone hid the worst of these bugs.

@@ -2,6 +2,9 @@ import type { ProjectText } from '../../model/project';
 
 export default {
   summary:
-    'A URL shortener on two clouds: the site on AWS S3, the API on Google Cloud Run. The API deploys from GitHub without a stored key.',
-  screenAlt: 'OckhamLink home, with a field to shorten a long address and a panel to resolve a short one.',
+    'A URL shortener on two clouds: the site on AWS S3, the API on Google Cloud Run, with keyless deploys through GitHub Actions.',
+  screens: {
+    short: 'A long address turned into a short link, with its QR code.',
+    resolve: 'The panel that shows where a short link leads before opening it.',
+  },
 } satisfies ProjectText;

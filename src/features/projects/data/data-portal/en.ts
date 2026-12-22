@@ -3,5 +3,9 @@ import type { ProjectText } from '../../model/project';
 export default {
   summary:
     'Data discovery and governance at VTEX, for 1,109 users across 250 groups. I built the React frontend and integrated its AI agent.',
-  screenAlt: 'Data Portal home, with shortcuts to tables and groups and the AI agent open on the side.',
+  screens: {
+    agent: 'The AI agent answering which tables have daily sales, next to the shortcuts of the portal.',
+    tables: 'The list of data tables, with search and descriptions.',
+    groups: 'The list of access groups and how many tables each one has.',
+  },
 } satisfies ProjectText;

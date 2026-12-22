@@ -5,6 +5,10 @@ export default {
   order: 4,
   code: 'https://github.com/valdemarvictorleitecarvalho/TiaBete-App',
   sampleData: true,
-  screen: { width: 640, height: 1385 },
-  detail: { width: 640, height: 1385 },
+  screens: [
+    { name: 'home', width: 1170, height: 2532 },
+    { name: 'recipe', width: 1170, height: 2532 },
+    { name: 'chat', width: 1170, height: 2532 },
+    { name: 'community', width: 1170, height: 2532 },
+  ],
 } satisfies ProjectFacts;

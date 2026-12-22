@@ -3,6 +3,9 @@ import type { ProjectText } from '../../model/project';
 export default {
   summary:
     'Descubrimiento y gobierno de datos en VTEX, para 1.109 usuarios en 250 grupos. Hice el frontend en React e integré el agente de IA.',
-  screenAlt:
-    'Página de inicio de Data Portal, con accesos a tablas y grupos y el agente de IA abierto al lado.',
+  screens: {
+    agent: 'El agente de IA respondiendo qué tablas tienen ventas diarias, junto a los accesos del portal.',
+    tables: 'La lista de tablas de datos, con búsqueda y descripciones.',
+    groups: 'La lista de grupos de acceso y cuántas tablas tiene cada uno.',
+  },
 } satisfies ProjectText;

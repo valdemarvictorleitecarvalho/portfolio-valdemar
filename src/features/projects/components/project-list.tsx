@@ -12,14 +12,26 @@ export function ProjectList({ projects }: { projects: Project[] }) {
           aria-labelledby={`${project.slug}-title`}
           className="grid scroll-mt-24 gap-6"
         >
-          <img
-            src={project.screen.src}
-            alt={project.screen.alt}
-            width={project.screen.width}
-            height={project.screen.height}
-            loading="lazy"
-            className="h-auto max-h-screen-image w-auto max-w-full border border-line"
-          />
+          <ul className="flex flex-wrap items-start gap-4">
+            {project.screens.map(({ name, alt, src, srcSet, width, height }, i) => (
+              <li key={name} className={i === 0 && width > height ? 'w-full' : 'flex-1 basis-screen'}>
+                <img
+                  src={src}
+                  srcSet={srcSet}
+                  sizes={
+                    i === 0 && width > height
+                      ? '(width >= 1200px) 1200px, 100vw'
+                      : '(width >= 1200px) 580px, 50vw'
+                  }
+                  alt={alt}
+                  width={width}
+                  height={height}
+                  loading="lazy"
+                  className="h-auto w-full border border-line"
+                />
+              </li>
+            ))}
+          </ul>
           <div>
             <ProjectText project={project} />
           </div>

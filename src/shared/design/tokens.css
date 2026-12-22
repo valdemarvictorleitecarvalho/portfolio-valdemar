@@ -26,9 +26,8 @@
   --container-page: 1200px;
   --container-prose: 68ch;
   --container-lede: 368px;
+  --container-screen: 200px;
   --container-project: 416px;
-
-  --max-height-screen-image: 80svh;
 
   --breakpoint-*: initial;
   --breakpoint-tablet: 640px;

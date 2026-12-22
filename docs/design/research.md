@@ -44,7 +44,7 @@ Scrolling takes one project at a time out of the orbit, and a red pen line turns
 - Tablet, from 640px: 12 columns, 24px gutter, 32px margin.
 - Mobile: 4 columns, 16px gutter, 16px margin.
 - Hero: full-bleed stage with a 48px margin (16px on mobile), portrait centred and bleeding off the bottom. The 1200px grid applies to the sections after the stage.
-- Orbit: radius 43% of the width, flattened to 29%, tilted 8 degrees. One turn takes about 74 seconds and stops while a project is hovered.
+- Orbit: radius 43% of the width, flattened to 29%, tilted 8 degrees. One turn takes about 74 seconds and stops while a project is hovered. Twelve screens on desktop, eight on a narrow screen.
 - Radius: 4px on controls, none on drawings and frames.
 
 ### Type
@@ -83,7 +83,7 @@ Redline marks the one thing to look at. It is never a button fill or a backgroun
 
 ### Portrait
 
-- Bust crop. 128 columns for the face and 336 for the lens; 88 and 220 on a phone.
+- Bust crop. 128 columns for the face and 336 for the lens; 88 for the face on a phone, with the same lens.
 - 15 density steps, 4 bits per cell. A 112-column grid compressed to 1.5 KB and a 291-column one to 10.7 KB. The lens grid loads after the first paint.
 - A click retypes the face with real commit messages, where weight and opacity carry the tone. A second click brings the ASCII back.
 - The background is removed by colour, which also removes the wall shadow in the current photo.
@@ -100,6 +100,7 @@ Redline marks the one thing to look at. It is never a button fill or a backgroun
 | Lens returns to rest | 400ms | `cubic-bezier(0.77, 0, 0.175, 1)` | After the pointer leaves |
 | Drawing becomes screen | tied to scroll | linear | Red pen line, revealed with `clip-path` |
 | Face retyped on click | 900ms | outward from the click | Glyphs scramble at the edge |
+| Link to a project | 900ms | `t³(6t² - 15t + 10)` | Straight from the orbit to its place, without the projects in between |
 | Theme change | 620ms | `cubic-bezier(0.77, 0, 0.175, 1)` | A circle opens from the button |
 | Card to project page | 350ms | `cubic-bezier(0.77, 0, 0.175, 1)` | Shared element |
 | Menu | 180ms in, 120ms out | `cubic-bezier(0.23, 1, 0.32, 1)` | From its button |

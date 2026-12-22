@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const url = 'http://127.0.0.1:4173';
+// Not the port of `pnpm preview`, so an open preview never answers for the build under test.
+const port = 4174;
+const url = `http://127.0.0.1:${port}`;
 
 // Runs against the production build, since prerendering is part of what we test.
 export default defineConfig({
@@ -12,6 +14,14 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: url, trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: { command: 'pnpm preview', url, reuseExistingServer: !process.env.CI },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Links and scrolling behave differently in Firefox, so what moves the visitor is tested there too.
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+      testMatch: /(language|orbit|scroll)\.spec\.ts/,
+    },
+  ],
+  webServer: { command: `pnpm exec sirv build/client --port ${port} --host 127.0.0.1`, url },
 });

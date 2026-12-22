@@ -1,12 +1,13 @@
 .sheet {
+  --sheet-height: calc(var(--sheet-width) / var(--ratio));
+
   position: absolute;
   top: 50%;
   left: 50%;
   width: var(--sheet-width);
   height: var(--sheet-height);
   margin: calc(var(--sheet-height) / -2) 0 0 calc(var(--sheet-width) / -2);
-  /* Sheets are shown at about a third of this size, so their lines are thicker than they look. */
-  outline: 2px solid var(--color-control);
+  outline: 1px solid var(--color-control);
   background: var(--color-sheet);
   will-change: transform;
   /* Placed by the loop. Without it a sheet would sit in the middle of the face. */
@@ -14,34 +15,48 @@
 }
 
 .sheet:focus-visible {
-  outline: 6px solid var(--color-redline);
+  outline: 3px solid var(--color-redline);
 }
 
 .sheet > span:not(.sheet-pen) {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
 
-.sheet-drawing,
-.sheet-paper {
+.sheet-drawing {
   background:
-    linear-gradient(var(--color-grid) 1px, transparent 1px) 0 0 / var(--spacing-8) var(--spacing-8),
-    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px) 0 0 / var(--spacing-8) var(--spacing-8),
+    linear-gradient(var(--color-grid) 1px, transparent 1px) 0 0 / var(--grid-step) var(--grid-step),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px) 0 0 / var(--grid-step) var(--grid-step),
     var(--color-sheet);
+
+  --grid-step: var(--spacing-3);
+}
+
+.sheet[data-size="stage"] .sheet-drawing {
+  --grid-step: var(--spacing-8);
 }
 
 .sheet-ink {
   position: absolute;
   inset: 0;
   background: var(--color-ink);
-  mask: var(--drawing) center / 100% 100% no-repeat;
+  mask: var(--sketch) center / 100% 100% no-repeat;
+}
+
+.sheet[data-size="stage"] .sheet-ink {
+  mask-image: var(--drawing);
 }
 
 .sheet-real {
   clip-path: circle(0);
 }
 
-.sheet-real img {
+.sheet-zoom {
+  visibility: hidden;
+}
+
+.sheet img {
   width: 100%;
   height: 100%;
 }

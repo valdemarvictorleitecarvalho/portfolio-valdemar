@@ -9,7 +9,7 @@ export const portrait = {
   /** Characters per line. More columns mean smaller characters and more detail. */
   columns: { phone: 88, desktop: 128 },
   /** Characters per line inside the lens, where the face becomes sharp. */
-  lensColumns: { phone: 220, desktop: 336 },
+  lensColumns: 336,
   /** Characters from empty to full. Their ink grows in even steps in Martian Mono. */
   charset: ' .:!+/zj4G&W$@',
   /** Strength of the local contrast. Raise it for photos with flat, frontal light. */

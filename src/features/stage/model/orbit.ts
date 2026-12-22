@@ -1,5 +1,3 @@
-import type { Pose } from './projection';
-
 /** Below this width the orbit is larger than the screen, so sheets come and go at the sides. */
 const NARROW = 1024;
 /** The path leans to one side, which leaves room for the text in the bottom left corner. */
@@ -21,13 +19,16 @@ export type StageGeometry = {
   radiusX: number;
   radiusY: number;
   tilt: number;
-  /** Size of a sheet in orbit, relative to its real size. */
-  sheetScale: number;
+  /** Width of a sheet in orbit, for wide screens and for phone screens. */
+  sheetWidth: { wide: number; upright: number };
+  /** Screens of each project in orbit. A narrow stage only has room for some. */
+  screensInOrbit: number;
 };
 
 export function stageGeometry(width: number, height: number): StageGeometry {
   const narrow = width < NARROW;
   const radiusX = narrow ? width * 0.62 : Math.min(width * 0.43, height * 0.86);
+  const wide = narrow ? width * 0.27 : Math.min(width / 1440, height / 900) * 208;
   return {
     width,
     height,
@@ -37,16 +38,20 @@ export function stageGeometry(width: number, height: number): StageGeometry {
     radiusX,
     radiusY: narrow ? width * 0.2 : radiusX * 0.29,
     tilt: TILT,
-    sheetScale: Math.min(width / 1440, height / 900) * (narrow ? 0.5 : 0.36),
+    sheetWidth: { wide, upright: wide * 0.52 },
+    screensInOrbit: narrow ? 2 : Number.POSITIVE_INFINITY,
   };
 }
 
-/** A pose on the orbit, in pixels from the middle of the stage. */
-export type OrbitPose = Pose & { inFront: boolean };
+/** Position of a sheet in space: pixels from the middle of the stage, degrees, and its width in pixels. */
+export type SheetPose = { x: number; y: number; z: number; turn: number; roll: number; width: number };
+
+/** A pose on the orbit. */
+export type OrbitPose = SheetPose & { inFront: boolean };
 
 /** Where a sheet is at an angle of the orbit. A quarter turn is the front, and a turn is 2π. */
-export function orbitPose(angle: number, geometry: StageGeometry): OrbitPose {
-  const { width, height, centreX, centreY, radiusX, radiusY, tilt, sheetScale } = geometry;
+export function orbitPose(angle: number, upright: boolean, geometry: StageGeometry): OrbitPose {
+  const { width, height, centreX, centreY, radiusX, radiusY, tilt, sheetWidth } = geometry;
   const [side, front] = [Math.cos(angle), Math.sin(angle)];
   const [x, y] = [side * radiusX, front * radiusY];
   const inFront = front > 0;
@@ -56,9 +61,24 @@ export function orbitPose(angle: number, geometry: StageGeometry): OrbitPose {
     z: front * DEPTH,
     turn: side * (inFront ? TURN.front : TURN.back) * Math.min(1, Math.max(-1, front / SWING)),
     roll: ((tilt * 180) / Math.PI) * (1 - Math.abs(side) * 0.4),
-    scale: sheetScale,
+    width: upright ? sheetWidth.upright : sheetWidth.wide,
     inFront,
   };
+}
+
+/** Places around the orbit, given how many screens each project has. The screens of a project are far apart. */
+export function orbitOrder(screens: readonly number[]): { project: number; screen: number }[] {
+  // Each project divides the whole circle by its own number of screens, starting a little after the one before.
+  return screens
+    .flatMap((count, project) =>
+      Array.from({ length: count }, (_, screen) => ({
+        project,
+        screen,
+        at: (screen + (project + 0.5) / screens.length) / count,
+      })),
+    )
+    .sort((a, b) => a.at - b.at)
+    .map(({ project, screen }) => ({ project, screen }));
 }
 
 /** Outline of half of the orbit as an SVG path, optionally some pixels further out. */
@@ -74,9 +94,10 @@ export function orbitPath(geometry: StageGeometry, half: 'front' | 'back', offse
 /** Radians per second when nobody touches it: one turn takes about 74 seconds. */
 const CRUISE = 0.085;
 const RADIANS_PER_PIXEL = 0.0042;
-const MAX_VELOCITY = 4;
-/** How quickly a push fades. */
-const FRICTION = 2.4;
+/** A throw never glides past the next sheet, so what the visitor aims at is still there a moment later. */
+const MAX_VELOCITY = 2.2;
+/** How quickly a throw fades by itself, and when the pointer is on a sheet. */
+const FRICTION = { free: 3.2, braking: 14 };
 
 /** Turns the orbit by itself, by hand, and by the momentum the hand leaves. */
 export function createSpin(angle = 0.5) {
@@ -92,14 +113,19 @@ export function createSpin(angle = 0.5) {
       // A pointer reports about 60 times a second.
       velocity = Math.min(MAX_VELOCITY, Math.max(-MAX_VELOCITY, turn * 60));
     },
-    /** `held` keeps it under the hand, and `paused` only stops the slow turn. */
+    /**
+     * `held` is a finger or button down: nothing moves but the hand. `paused` stops the slow turn and brakes a
+     * throw, because the pointer is on a sheet and the visitor may be about to choose it.
+     */
     advance(step: number, { paused, held = false }: { paused: boolean; held?: boolean }) {
       if (held) {
-        velocity *= Math.exp(-step * 12);
+        velocity *= Math.exp(-step * FRICTION.braking);
         return;
       }
       angle += (velocity + (paused ? 0 : CRUISE)) * step;
-      velocity *= Math.exp(-step * FRICTION);
+      velocity *= Math.exp(-step * (paused ? FRICTION.braking : FRICTION.free));
+      // Otherwise it would creep forever.
+      if (Math.abs(velocity) < 0.001) velocity = 0;
     },
   };
 }

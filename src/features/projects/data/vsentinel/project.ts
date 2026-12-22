@@ -4,7 +4,11 @@ export default {
   title: 'VSentinel',
   order: 1,
   sampleData: true,
-  screen: { width: 1280, height: 800 },
+  screens: [
+    { name: 'compare', width: 2560, height: 1600 },
+    { name: 'review', width: 2560, height: 1600 },
+    { name: 'run', width: 2560, height: 1600 },
+  ],
   // Ports and adapters: the domain in the middle, and what it talks to around it.
   diagram: {
     width: 480,

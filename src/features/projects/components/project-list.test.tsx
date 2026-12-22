@@ -10,7 +10,18 @@ const project = (changes: Partial<Project>): Project => ({
   order: 1,
   summary: 'A small demo.',
   sampleData: false,
-  screen: { src: '/demo.webp', drawing: '/demo.drawing.webp', alt: 'The demo.', width: 1280, height: 800 },
+  screens: [
+    {
+      name: 'home',
+      alt: 'The demo.',
+      src: '/home.1280.avif',
+      srcSet: '/home.1280.avif 1280w',
+      drawing: '/home.drawing.webp',
+      sketch: '/home.sketch.webp',
+      width: 2560,
+      height: 1600,
+    },
+  ],
   ...changes,
 });
 
@@ -20,7 +31,7 @@ describe('ProjectList', () => {
 
     const item = within(screen.getByRole('article', { name: 'Demo' }));
     expect(item.getByText('A small demo.')).toBeInTheDocument();
-    expect(item.getByRole('img', { name: 'The demo.' })).toHaveAttribute('width', '1280');
+    expect(item.getByRole('img', { name: 'The demo.' })).toHaveAttribute('width', '2560');
     expect(item.getByRole('link', { name: 'Read the code of Demo' })).toHaveAttribute(
       'href',
       'https://github.com/someone/demo',

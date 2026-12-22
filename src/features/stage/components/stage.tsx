@@ -1,4 +1,4 @@
-import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
 import { owner } from '@/config/site';
 import type { BuildInfo } from '@/features/build-info';
 import { useLocale } from '@/features/i18n';
@@ -9,7 +9,7 @@ import { stopOf, trackLength } from '../model/scene';
 import { Lens } from './lens';
 import { OrbitNote } from './orbit-note';
 import { OrbitPath } from './orbit-path';
-import { DetailSheet, ProjectSheet } from './sheet';
+import { Sheet } from './sheet';
 import './stage.css';
 import './sheet.css';
 
@@ -28,7 +28,7 @@ function Stops({ projects }: { projects: Project[] }) {
 
 /**
  * First screen and selected work: the name as an outline, the portrait in front of it and the projects in orbit.
- * Scrolling takes each project out of the orbit and turns its drawing into the real screen.
+ * Scrolling takes each project out of the orbit and turns its drawings into the real screens.
  *
  * With reduced motion or without JavaScript, the first screen is still and the projects are a plain list below it.
  */
@@ -51,7 +51,7 @@ export function Stage({
   // The page arrives with the plain list, so a link to a project has to be followed again once the stage exists.
   useEffect(() => {
     if (reducedMotion || !location.hash) return;
-    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, [reducedMotion]);
 
   return (
@@ -77,12 +77,18 @@ export function Stage({
                 <OrbitPath half="front" />
                 <OrbitNote build={build} />
                 <h2 className="sr-only">{projectText.heading}</h2>
-                {projects.map((project, i) => (
-                  <Fragment key={project.slug}>
-                    <ProjectSheet project={project} index={i} />
-                    <DetailSheet project={project} index={i} />
-                  </Fragment>
-                ))}
+                {projects.map(({ slug, title, screens }, i) =>
+                  screens.map((screen, position) => (
+                    <Sheet
+                      key={screen.name + slug}
+                      screen={screen}
+                      slug={slug}
+                      title={title}
+                      project={i}
+                      position={position}
+                    />
+                  )),
+                )}
               </>
             )}
             <Lens />

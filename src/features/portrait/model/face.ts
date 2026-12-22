@@ -43,6 +43,8 @@ export type FaceMoment = {
 export type Face = {
   /** Call it when the canvas changes size or the page changes theme. */
   prepare: (theme: Theme) => void;
+  /** Whether a point is on the person and not on the empty space around. */
+  covers: (point: Point) => boolean;
   /** Draws the finished face, with nothing moving. */
   drawStill: () => void;
   draw: (moment: FaceMoment) => void;
@@ -69,6 +71,7 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
   let [ink, paper] = ['', ''];
   let grid = coarse.desktop;
   let cells: Cell[] = [];
+  let occupied = new Set<number>();
   let atlas: Atlas;
   let silhouette = newCanvas(1, 1);
   let pages: Partial<Record<Writing, HTMLCanvasElement>> = {};
@@ -127,13 +130,12 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
   /** Downloads and draws the fine face in small batches, after the page is already usable. */
   async function buildDetail() {
     const mine = version;
-    const fine = await import('../data/portrait-lens.generated');
+    const { fine } = await import('../data/portrait-lens.generated');
     if (mine !== version) return;
-    const fineGrid = matchMedia(PHONE).matches ? fine.phone : fine.desktop;
-    const fineAtlas = buildAtlas(canvas.width, fineGrid, ink);
+    const fineAtlas = buildAtlas(canvas.width, fine, ink);
     const page = newCanvas(canvas.width, canvas.height);
     const target = contextOf(page);
-    const fineCells = cellsOf(fineGrid);
+    const fineCells = cellsOf(fine);
     for (let i = 0; i < fineCells.length; i += DETAIL_BATCH) {
       await letBrowserBreathe();
       if (mine !== version) return;
@@ -248,6 +250,7 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
       paper = styles.getPropertyValue('--paper').trim();
       grid = matchMedia(PHONE).matches ? coarse.phone : coarse.desktop;
       cells = cellsOf(grid);
+      occupied = new Set(cells.map(({ x, y }) => y * grid.columns + x));
       atlas = buildAtlas(size, grid, ink);
       silhouette = newCanvas(size, size);
       const target = contextOf(silhouette);
@@ -259,6 +262,13 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
       version++;
       detail = null;
       detailRequested = false;
+    },
+    covers({ x, y }) {
+      const [column, row] = [x / canvas.clientWidth, y / canvas.clientHeight].map((at, i) =>
+        Math.floor(at * (i ? grid.rows : grid.columns)),
+      );
+      if (column === undefined || row === undefined || column < 0 || column >= grid.columns) return false;
+      return occupied.has(row * grid.columns + column);
     },
     drawStill() {
       context.clearRect(0, 0, canvas.width, canvas.height);

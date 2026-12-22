@@ -4,7 +4,11 @@ export default {
   title: 'Data Portal',
   order: 3,
   sampleData: true,
-  screen: { width: 1280, height: 800 },
+  screens: [
+    { name: 'agent', width: 2560, height: 1600 },
+    { name: 'tables', width: 2560, height: 1600 },
+    { name: 'groups', width: 2560, height: 1600 },
+  ],
   diagram: {
     width: 480,
     height: 360,

@@ -10,11 +10,11 @@
   "scripts": {
     "dev": "react-router dev",
     "build": "pnpm typecheck && react-router build",
-    "preview": "sirv build/client --port 4173 --host 127.0.0.1",
+    "preview": "sirv build/client --dev --port 4173 --host 127.0.0.1",
     "typecheck": "react-router typegen && tsc --noEmit",
     "portrait:build": "node scripts/generate-ascii.ts",
     "commits:collect": "node scripts/collect-commits.ts",
-    "drawings:build": "node scripts/generate-drawings.ts",
+    "screens:build": "node scripts/generate-screens.ts",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",

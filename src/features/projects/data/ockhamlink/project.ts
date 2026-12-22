@@ -4,8 +4,11 @@ export default {
   title: 'OckhamLink',
   order: 2,
   code: 'https://github.com/valdemarvictorleitecarvalho/OckhamLink',
-  sampleData: false,
-  screen: { width: 1280, height: 800 },
+  sampleData: true,
+  screens: [
+    { name: 'short', width: 2560, height: 1600 },
+    { name: 'resolve', width: 2560, height: 1600 },
+  ],
   diagram: {
     width: 480,
     height: 360,

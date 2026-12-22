@@ -1,10 +1,51 @@
-import type { StageGeometry } from './orbit';
-import type { Pose } from './projection';
+import type { SheetPose, StageGeometry } from './orbit';
 
-export type VisiblePose = Pose & { opacity: number };
+export type VisiblePose = SheetPose & { opacity: number };
 
-/** What decides the place of a sheet on stage: its role, and whether it is a phone screen or a wide one. */
-export type SheetShape = { kind: 'main' | 'detail'; width: number; height: number };
+/** What decides the place of a sheet on stage. */
+export type SheetShape = {
+  /** Its place among the screens of the project. The first one is the large one. */
+  slot: number;
+  /** Whether it is a phone screen. */
+  upright: boolean;
+  /** Width divided by height. */
+  ratio: number;
+};
+
+/**
+ * A place on stage. `x`, `y` and `size` are fractions of the stage. The size is the width of a wide screen,
+ * or the height of a phone screen, because that is the side that runs out of room first.
+ */
+type Place = { x: number; y: number; size: number; turn: number; roll?: number; z?: number };
+
+/** The large screen stays right of the text. The others go above the text, or over the far side of the large one. */
+const PLACES: Record<'desktop' | 'narrow', Record<'wide' | 'upright', Place[]>> = {
+  desktop: {
+    wide: [
+      { x: 0.13, y: -0.05, size: 0.56, turn: -7 },
+      { x: -0.29, y: -0.22, size: 0.235, turn: 20, roll: -3 },
+      { x: 0.36, y: 0.3, size: 0.225, turn: -14, roll: 2, z: 40 },
+    ],
+    upright: [
+      { x: 0, y: -0.02, size: 0.76, turn: 5 },
+      { x: 0.215, y: 0.02, size: 0.6, turn: -16 },
+      { x: 0.375, y: 0.05, size: 0.5, turn: -24 },
+      { x: -0.2, y: -0.21, size: 0.4, turn: 22, roll: -2 },
+    ],
+  },
+  narrow: {
+    wide: [
+      { x: 0, y: -0.16, size: 0.86, turn: 0 },
+      { x: 0.22, y: -0.31, size: 0.42, turn: -12, roll: 2, z: -60 },
+      { x: -0.2, y: -0.02, size: 0.42, turn: 10, roll: -2, z: 40 },
+    ],
+    upright: [
+      { x: 0, y: -0.17, size: 0.5, turn: 0 },
+      { x: 0.31, y: -0.15, size: 0.36, turn: -24, z: -60 },
+      { x: -0.31, y: -0.15, size: 0.36, turn: 24, z: -60 },
+    ],
+  },
+};
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -13,38 +54,29 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
  * 0 is the current one, 1 the next and -1 the previous.
  */
 export function stagedPose(
-  { kind, width, height }: SheetShape,
+  { slot, upright, ratio }: SheetShape,
   distance: number,
   stage: StageGeometry,
 ): VisiblePose {
-  const { width: w, height: h, narrow } = stage;
-  const upright = height > width;
+  const { width, height, narrow } = stage;
+  const places = PLACES[narrow ? 'narrow' : 'desktop'][upright ? 'upright' : 'wide'];
+  // A screen without a place of its own waits behind the last one.
+  const place = places[slot] ?? places[places.length - 1];
+  if (!place) throw new Error('The stage has no places');
+  const main = slot === 0;
+
   // The previous project leaves early, because it goes over the corner of the text.
-  const opacity = distance < 0 ? clamp(1.35 + distance * 1.7) : clamp(1.9 - distance * 1.3);
-
-  if (kind === 'main') {
-    const shownWidth = narrow ? w * 0.86 : Math.min(w * 0.56, h * 1.02);
-    const shownHeight = h * (narrow ? 0.52 : 0.72);
-    return {
-      x: distance * w * 0.82 + (narrow ? 0 : w * 0.13),
-      y: h * (narrow ? -0.16 : -0.05),
-      z: -Math.abs(distance) * 260,
-      turn: -distance * 40 - (narrow ? 0 : 7),
-      roll: 0,
-      scale: upright ? shownHeight / height : shownWidth / width,
-      opacity,
-    };
-  }
-
-  const beside = upright ? w * 0.36 : -w * 0.29;
+  const near = distance < 0 ? clamp(1.35 + distance * 1.7) : clamp(1.9 - distance * 1.3);
+  // On a wide but short window the height is what runs out.
+  const wideWidth = Math.min(place.size * width, narrow ? width : place.size * height * 1.82);
   return {
-    x: distance * w * 1.25 + (narrow ? w * 0.2 : beside),
-    y: h * (narrow ? -0.3 : upright ? -0.02 : -0.2),
-    z: -Math.abs(distance) * 120 - 40,
-    turn: (upright ? -24 : 20) - distance * 30,
-    roll: upright ? 0 : -3,
-    scale: upright ? (h * (narrow ? 0.3 : 0.56)) / height : narrow ? 0.2 : 0.62 * Math.min(w / 1440, h / 900),
-    opacity,
+    x: place.x * width + distance * width * (main ? 0.82 : 1.25),
+    y: place.y * height,
+    z: (place.z ?? 0) - Math.abs(distance) * (main ? 260 : 120),
+    turn: place.turn - distance * (main ? 40 : 30),
+    roll: place.roll ?? 0,
+    width: upright ? place.size * height * ratio : wideWidth,
+    opacity: slot < places.length ? near : 0,
   };
 }
 
@@ -57,7 +89,7 @@ export function mixPoses(from: VisiblePose, to: VisiblePose, amount: number): Vi
     z: mix('z'),
     turn: mix('turn'),
     roll: mix('roll'),
-    scale: mix('scale'),
+    width: mix('width'),
     opacity: mix('opacity'),
   };
 }

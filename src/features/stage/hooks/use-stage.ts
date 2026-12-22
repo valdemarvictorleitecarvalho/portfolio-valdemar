@@ -3,12 +3,13 @@ import { portrait } from '@/config/portrait';
 import { createFace, type Face, type Writing } from '@/features/portrait';
 import { currentTheme, subscribeToTheme } from '@/features/theme';
 import { runWhileVisible } from '@/shared/lib/visible-loop';
+import { createFlight } from '../model/flight';
 import { listenToStage } from '../model/input';
 import { follow, lensTarget, type Point } from '../model/lens';
-import { createSpin, orbitPose, stageGeometry } from '../model/orbit';
+import { createSpin, orbitOrder, orbitPose, stageGeometry } from '../model/orbit';
 import { project } from '../model/projection';
 import { sceneAt, smooth } from '../model/scene';
-import { drawOrbit, findSheets, placeSheet } from '../model/sheet-view';
+import { drawOrbit, findSheets, placeSheet, type SheetView, warmUp } from '../model/sheet-view';
 import { mixPoses, stagedPose } from '../model/staged';
 
 const ASSEMBLY_TIME = 1200;
@@ -16,17 +17,16 @@ const ASSEMBLY_TIME = 1200;
 const LENS_TIME = { following: 0.08, resting: 0.22, fading: 0.08 };
 /** Radius of the lens as a fraction of the face. */
 const LENS_RADIUS = 0.125;
-/** Milliseconds between checks of what is under a pointer that does not move while the page scrolls. */
-const HOVER_CHECK = 120;
+/** Milliseconds between checks of what is under a pointer that stands still while the stage moves. */
+const HOVER_CHECK = 60;
 
 /** The face assembles once per visit, not every time the visitor comes back to the home. */
 let assembled = false;
 
 /** Fades an element. A transparent one does not take clicks, but the keyboard and screen readers still find it. */
-const fade = (element: HTMLElement | SVGElement | undefined, opacity: number) => {
-  if (!element) return;
+const fade = (element: HTMLElement | SVGElement, opacity: number) => {
   element.style.opacity = `${opacity}`;
-  element.style.pointerEvents = opacity > 0.6 ? '' : 'none';
+  element.style.pointerEvents = opacity > 0.6 ? 'auto' : 'none';
 };
 
 type Options = {
@@ -54,11 +54,12 @@ export function useStage({ track, stage, reducedMotion }: Options) {
     const canvas = root?.querySelector<HTMLCanvasElement>('canvas');
     if (!path || !root || !canvas) return;
     const listeners = new AbortController();
+    const { signal } = listeners;
     const cleanups = [() => listeners.abort()];
     const all = <T extends HTMLElement | SVGElement>(name: string) => [...root.querySelectorAll<T>(name)];
 
     createFace(canvas).then((created) => {
-      if (listeners.signal.aborted) return created.dispose();
+      if (signal.aborted) return created.dispose();
       face.current = created;
 
       const [ring] = all<SVGSVGElement>('.stage-lens');
@@ -68,13 +69,18 @@ export function useStage({ track, stage, reducedMotion }: Options) {
       const orbit = all<SVGSVGElement>('.stage-orbit');
       const texts = all<HTMLElement>('[data-project-text]');
       const sheets = findSheets(root);
+      const screensOf = (index: number) => sheets.filter((sheet) => sheet.project === index).length;
 
       const box = { left: 0, top: 0, size: 0, nameTop: 0 };
       let geometry = stageGeometry(root.clientWidth, root.clientHeight);
+      let places: { project: number; screen: number }[] = [];
+      const stageWidthOf = ({ upright, ratio }: SheetView, slot = 0) =>
+        stagedPose({ slot, upright, ratio }, 0, geometry).width;
       const measure = () => {
         Object.assign(box, { left: canvas.offsetLeft, top: canvas.offsetTop, size: canvas.clientWidth });
         box.nameTop = name?.offsetTop ?? 0;
         geometry = stageGeometry(root.clientWidth, root.clientHeight);
+        places = orbitOrder(texts.map((_, i) => Math.min(screensOf(i), geometry.screensInOrbit)));
         drawOrbit(root, geometry);
         ring?.style.setProperty('--radius', `${box.size * LENS_RADIUS}px`);
         created.prepare(currentTheme());
@@ -94,14 +100,40 @@ export function useStage({ track, stage, reducedMotion }: Options) {
       }
 
       const spin = createSpin();
+      const flight = createFlight();
+      /** Screen in the large place of each project. Choosing another one swaps them. */
+      const lead = texts.map(() => 0);
+      const slotOf = ({ project: owner, screen }: SheetView) =>
+        (screen - (lead[owner] ?? 0) + screensOf(owner)) % screensOf(owner);
       let staged = 0;
+      let focus = 0;
+      let swapped = false;
+
+      const onHead = ({ x, y }: Point) => staged < 0.1 && created.covers({ x: x - box.left, y: y - box.top });
+      /** The sheet the visitor sees at a point. One behind the head is not seen, even if the browser finds it. */
+      const sheetAt = (point: Point) => {
+        const element = document.elementFromPoint(point.x, point.y + root.getBoundingClientRect().top);
+        const found = sheets.find((sheet) => sheet.root.contains(element));
+        const behind = found && Number(found.root.style.zIndex) < 3;
+        return behind && onHead(point) ? undefined : found;
+      };
+
       const input = listenToStage(root, {
         spin,
-        signal: listeners.signal,
-        onClick({ x, y }) {
-          const inFace = { x: x - box.left, y: y - box.top };
-          const onHead = inFace.x > box.size * 0.15 && inFace.x < box.size * 0.85 && inFace.y > 0;
-          if (onHead && staged < 0.1) retype(inFace);
+        signal,
+        onClick(at, event) {
+          const target = event.target as Element;
+          const sheet = sheets.find(({ root: element }) => element.contains(target));
+          // The keyboard only reaches links that go where they say.
+          if (event.detail === 0 || (!sheet && target.closest('a, button'))) return;
+          if (onHead(at) && !sheetAt(at)) {
+            event.preventDefault();
+            retype({ x: at.x - box.left, y: at.y - box.top });
+          } else if (sheet && staged > 0.5 && sheet.project === Math.round(focus) && slotOf(sheet) > 0) {
+            event.preventDefault();
+            lead[sheet.project] = sheet.screen;
+            swapped = true;
+          }
         },
       });
 
@@ -110,18 +142,23 @@ export function useStage({ track, stage, reducedMotion }: Options) {
         'focusin',
         ({ target }) => {
           const owner = (target as Element).closest<HTMLElement>('[data-project]');
+          const index = Number(owner?.dataset.project);
           const inText = owner?.hasAttribute('data-project-text');
-          if (!owner || (!inText && staged < 0.5)) return;
-          path.querySelectorAll('.stage-stop')[Number(owner.dataset.project)]?.scrollIntoView();
+          if (!owner || (!inText && staged < 0.5) || (staged > 0.5 && index === Math.round(focus))) return;
+          path.querySelectorAll('.stage-stop')[index]?.scrollIntoView();
         },
-        { signal: listeners.signal },
+        { signal },
       );
 
       const fromMiddle = ({ x, y }: Point) => ({ x: x + geometry.width / 2, y: y + geometry.height / 2 });
       let start: number | undefined;
       let at: Point | undefined;
       let lensStrength = 1;
-      let hover = { checked: 0, sheet: false };
+      let hover: { checked: number; moved: number; sheet: SheetView | undefined } = {
+        checked: 0,
+        moved: 0,
+        sheet: undefined,
+      };
 
       const stop = runWhileVisible(root, (now, step) => {
         start ??= now;
@@ -129,60 +166,80 @@ export function useStage({ track, stage, reducedMotion }: Options) {
         if (assembly === 1 && root.dataset.ready === undefined) {
           assembled = true;
           root.dataset.ready = '';
+          warmUp(sheets, (sheet) => stageWidthOf(sheet, slotOf(sheet)), signal);
         }
 
         // Reads first, writes later: mixing them would make the browser lay out the page twice.
         const scroll = Math.max(0, -path.getBoundingClientRect().top / geometry.height);
-        const { pointer } = input;
-        if (!pointer) hover = { checked: 0, sheet: false };
-        else if (now - hover.checked > HOVER_CHECK) {
-          const under = document.elementFromPoint(pointer.x, pointer.y + root.getBoundingClientRect().top);
-          hover = { checked: now, sheet: Boolean(under?.closest('.sheet')) };
+        const { pointer, movedAt, pressed } = input;
+        if (!pointer) hover.sheet = undefined;
+        else if (movedAt !== hover.moved || now - hover.checked > HOVER_CHECK) {
+          hover = { checked: now, moved: movedAt, sheet: sheetAt(pointer) };
         }
 
-        const scene = sceneAt(scroll, texts.length);
-        staged = scene.staged;
         const focused =
-          staged < 0.5 ? sheets.findIndex(({ root: sheet }) => sheet.matches(':focus-visible')) : -1;
-        spin.advance(step, { paused: hover.sheet || focused !== -1, held: input.dragging });
+          staged < 0.5 ? sheets.find(({ root: element }) => element.matches(':focus-visible')) : undefined;
+        spin.advance(step, { paused: Boolean(hover.sheet ?? focused), held: pressed });
 
-        const placed = sheets.map((sheet, i) => {
-          const { inFront, ...inOrbit } = orbitPose(spin.angle + (i / sheets.length) * Math.PI * 2, geometry);
-          const onStage = stagedPose(sheet, sheet.project - scene.focus, geometry);
+        const live = sceneAt(scroll, texts.length);
+        const inFront: boolean[] = [];
+        const poses = sheets.map((sheet, i) => {
+          const place = places.findIndex(
+            ({ project: owner, screen }) => owner === sheet.project && screen === sheet.screen,
+          );
+          const angle = spin.angle + (Math.max(0, place) / places.length) * Math.PI * 2;
+          const { inFront: front, ...orbiting } = orbitPose(angle, sheet.upright, geometry);
+          inFront[i] = front;
+          const shape = { slot: slotOf(sheet), upright: sheet.upright, ratio: sheet.ratio };
           // Sheets leave the orbit one after the other.
-          const amount = smooth(staged * 1.15 - (i / sheets.length) * 0.15);
-          return {
-            inFront,
-            onStage: amount > 0.5,
-            pose: mixPoses({ ...inOrbit, opacity: 1 }, onStage, amount),
-          };
+          const amount = smooth(live.staged * 1.15 - (i / sheets.length) * 0.15);
+          return mixPoses(
+            { ...orbiting, opacity: place === -1 ? 0 : 1 },
+            stagedPose(shape, sheet.project - live.focus, geometry),
+            amount,
+          );
         });
+        const shown = flight.frame(now, scroll, { scene: live, poses }, swapped);
+        swapped = false;
+        ({ staged, focus } = shown.scene);
 
         const rest = {
           x: box.left + box.size * portrait.focus.x,
           y: box.top + box.size * portrait.focus.y,
         };
-        const chosen = placed[focused];
+        const chosen = focused && shown.poses[sheets.indexOf(focused)];
         const target = chosen
-          ? { ...fromMiddle(project(chosen.pose, { x: 0, y: 0 })), resting: false }
-          : lensTarget({ pointer, idleFor: (now - input.movedAt) / 1000, rest });
+          ? { ...fromMiddle(project({ ...chosen, scale: 1 }, { x: 0, y: 0 })), resting: false }
+          : lensTarget({ pointer, idleFor: (now - movedAt) / 1000, rest });
         const time = target.resting ? LENS_TIME.resting : LENS_TIME.following;
         at ??= rest;
         at = { x: follow(at.x, target.x, step, time), y: follow(at.y, target.y, step, time) };
         // On stage the lens only makes sense over a screen.
-        lensStrength = follow(lensStrength, staged < 0.45 || hover.sheet ? 1 : 0, step, LENS_TIME.fading);
+        const useful = staged < 0.45 || Boolean(hover.sheet);
+        lensStrength = follow(lensStrength, useful ? 1 : 0, step, LENS_TIME.fading);
         const radius = box.size * LENS_RADIUS * lensStrength;
 
         const lens = { x: at.x - geometry.width / 2, y: at.y - geometry.height / 2 };
         sheets.forEach((sheet, i) => {
-          const place = placed[i];
-          if (place) placeSheet(sheet, { ...place, lens, radius, reveal: scene.reveal[sheet.project] ?? 0 });
+          const pose = shown.poses[i];
+          if (!pose) return;
+          placeSheet(sheet, {
+            pose,
+            slot: slotOf(sheet),
+            inFront: inFront[i] ?? false,
+            onStage: live.staged > 0.5,
+            orbitWidth: geometry.sheetWidth[sheet.upright ? 'upright' : 'wide'],
+            stageWidth: stageWidthOf(sheet, slotOf(sheet)),
+            lens,
+            radius,
+            reveal: shown.scene.reveal[sheet.project] ?? 0,
+          });
         });
         texts.forEach((text, i) => {
-          fade(text, scene.text[i] ?? 0);
+          fade(text, shown.scene.text[i] ?? 0);
         });
-        for (const element of intro) fade(element, scene.intro);
-        for (const half of orbit) fade(half, Math.max(0, 1 - staged * 2));
+        for (const element of intro) fade(element, shown.scene.intro);
+        for (const half of orbit) half.style.opacity = `${Math.max(0, 1 - staged * 2)}`;
         if (ring) {
           ring.style.transform = `translate(${at.x}px, ${at.y}px)`;
           ring.style.opacity = `${assembly < 1 ? 0 : lensStrength}`;

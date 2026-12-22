@@ -1,92 +1,54 @@
 import type { CSSProperties } from 'react';
-import { Diagram, type Project, type ProjectScreen } from '@/features/projects';
+import { Link } from 'react-router';
+import type { ProjectScreen } from '@/features/projects';
 
-/** Width of a sheet at full size, in pixels. The stage scales it down in the orbit. */
-const WIDTH = { landscape: 640, portrait: 300, diagram: 480 };
+type SheetProps = {
+  screen: ProjectScreen;
+  /** Address of the project, and its name. */
+  slug: string;
+  title: string;
+  /** Position of the project in the list, and of the screen in the project. */
+  project: number;
+  position: number;
+};
 
-const sized = (width: number, height: number) =>
-  ({ '--sheet-width': `${width}px`, '--sheet-height': `${height}px` }) as CSSProperties;
-
-function Screen({ screen }: { screen: ProjectScreen }) {
+/**
+ * A screen of a project as a sheet of paper. Every sheet goes to its own project. The keyboard and screen readers
+ * only get the first one of each, since the others lead to the same place.
+ *
+ * It is a router link and not a plain one. A plain link to a hash leaves no mark in the history, and the router
+ * would then bring back the scroll position of another page over it.
+ */
+export function Sheet({ screen, slug, title, project, position }: SheetProps) {
+  const { width, height, src, srcSet, sketch, drawing } = screen;
+  const style = {
+    '--ratio': width / height,
+    '--sketch': `url("${sketch}")`,
+    '--drawing': `url("${drawing}")`,
+  } as CSSProperties;
   return (
-    <>
+    <Link
+      to={`#${slug}`}
+      className="sheet"
+      style={style}
+      data-project={project}
+      data-screen={position}
+      data-drawing={drawing}
+      draggable={false}
+      {...(position === 0 ? { 'aria-label': title } : { 'aria-hidden': true, tabIndex: -1 })}
+    >
       <span className="sheet-drawing">
-        <span className="sheet-ink" style={{ '--drawing': `url("${screen.drawing}")` } as CSSProperties} />
+        <span className="sheet-ink" />
       </span>
       <span className="sheet-real">
-        <img
-          src={screen.src}
-          alt=""
-          width={screen.width}
-          height={screen.height}
-          draggable={false}
-          decoding="async"
-        />
+        <img src={src} srcSet={srcSet} sizes="240px" alt="" width={width} height={height} draggable={false} />
       </span>
-    </>
-  );
-}
-
-/** The red line that turns the drawing into the real screen. */
-const Pen = () => <span className="sheet-pen" />;
-
-/** Size of a screen on the stage. Phone screens are narrower, so both kinds look equally large. */
-function screenSize({ width, height }: ProjectScreen) {
-  const shown = width > height ? WIDTH.landscape : WIDTH.portrait;
-  return sized(shown, (shown * height) / width);
-}
-
-/** The main screen of a project as a sheet of paper. Choosing it goes to the project. */
-export function ProjectSheet({ project, index }: { project: Project; index: number }) {
-  return (
-    <a
-      href={`#${project.slug}`}
-      className="sheet"
-      data-sheet="main"
-      data-project={index}
-      aria-label={project.title}
-      draggable={false}
-      style={screenSize(project.screen)}
-    >
-      <Screen screen={project.screen} />
-      <Pen />
-    </a>
-  );
-}
-
-/** A second view of the project, which is its architecture or another screen. Only the main sheet is a link. */
-export function DetailSheet({ project: { detail, diagram }, index }: { project: Project; index: number }) {
-  if (detail) {
-    return (
-      <div
-        className="sheet"
-        data-sheet="detail"
-        data-project={index}
-        aria-hidden="true"
-        style={screenSize(detail)}
-      >
-        <Screen screen={detail} />
-        <Pen />
-      </div>
-    );
-  }
-  if (!diagram) return null;
-  const height = (WIDTH.diagram * diagram.height) / diagram.width;
-  return (
-    <div
-      className="sheet"
-      data-sheet="detail"
-      data-project={index}
-      aria-hidden="true"
-      style={sized(WIDTH.diagram, height)}
-    >
-      <span className="sheet-drawing">
-        <Diagram diagram={diagram} built={false} />
+      {/* The same image, enlarged under the lens. The stage gives it a source the first time it is used. */}
+      <span className="sheet-zoom">
+        <img alt="" width={width} height={height} draggable={false} />
       </span>
-      <span className="sheet-real sheet-paper">
-        <Diagram diagram={diagram} built />
-      </span>
-      <Pen />
-    </div>
+      {/* The red line that turns the drawing into the real screen. */}
+      <span className="sheet-pen" />
+    </Link>
   );
 }

@@ -22,7 +22,7 @@ A fast, memorable, static site that opens with "Software Engineer" and backs it 
 - **R1 Positioning.** The hero leads with "Software Engineer". Leadership and agentic work appear as evidence, not as the title.
 - **R2 Visual direction.** Light theme is designed first: technical drawing, cool paper, dark ink, diagram lines. One accent, redline red. Dark theme is complete, with its own portrait treatment. The default follows `prefers-color-scheme`, and the choice persists.
 - **R3 Home.** Stage (hero and selected work), how I work, experience, skills map, closing scene with contact, footer. The page opens on the drawing and closes on the same scene fully built. dk-pr-auto-fix appears in "how I work" as work in progress. The DevOps e-commerce project is a short note that credits the team.
-- **R4 Selected work.** VSentinel, OckhamLink, Data Portal, TiaBete, in this order. They orbit the portrait as line drawings, behind and in front of the head. Dragging spins the orbit; choosing one goes to it. On scroll each project leaves the orbit and a red pen line turns its drawing into the real screen, with no scroll snapping. VSentinel and TiaBete have pages at `/work/:slug`. OckhamLink links to its repository.
+- **R4 Selected work.** VSentinel, OckhamLink, Data Portal, TiaBete, in this order. Two to four screens of each orbit the portrait as line drawings, behind and in front of the head. Dragging spins the orbit. Choosing any screen goes straight to its own project, without passing over the others. On scroll each project leaves the orbit and a red pen line turns its drawings into the real screens, with no scroll snapping. On stage, choosing a smaller screen gives it the large place. Architecture diagrams belong to the project pages. VSentinel and TiaBete have pages at `/work/:slug`. OckhamLink links to its repository.
 - **R5 Project content.** Typed files, one per project and locale, validated at build time. Adding a project touches no component.
 - **R6 Truthfulness.** Every claim traces to the resume, a README or code. TiaBete features must exist in the code or the resume. The TiaBete chatbot API is credited to its author.
 - **R7 VTEX content.** Features, screenshots, redrawn architecture, decisions and trade-offs are allowed. Secrets, internal URLs, user data and colleagues' names without consent are not.
@@ -38,7 +38,7 @@ A fast, memorable, static site that opens with "Software Engineer" and backs it 
 
 ### Portrait behaviour
 
-Canvas, precomputed at build time. It assembles from noise on load. A lens with a redline edge follows the pointer and shows a finer ASCII grid over the face, the real screen over a project, and solid letters over the name. At rest the lens sits over one eye; on touch, a tap moves it. Clicking the face retypes it with real commit messages from public repositories, and a second click brings the ASCII back.
+Canvas, precomputed at build time. It assembles from noise on load. A lens with a redline edge follows the pointer and shows a finer ASCII grid over the face, the real screen over a drawing, and solid letters over the name. Over a finished screen it magnifies. At rest the lens sits over one eye; on touch, a tap moves it. Clicking the face retypes it with real commit messages from public repositories, and a second click brings the ASCII back.
 
 Reduced motion gets a static, complete portrait and the projects as a plain list. The loop pauses off-screen or in a hidden tab. The canvas has a text alternative, and name and role stay in the DOM.
 
@@ -63,6 +63,8 @@ Lighthouse mobile: performance ≥ 95, accessibility 100, best practices and SEO
 - **CA13 (R4)** Given only a keyboard, when a visitor tabs through the stage, then each project gets focus in order, the lens moves to it, and Enter goes to it.
 - **CA14 (R9)** Given the stage is off-screen or the tab is hidden, when a second passes, then no frame is drawn.
 - **CA15 (R7)** Given a screenshot in the build, when it is reviewed, then its data is fictional and a caption says so. Real names of integrated tools may appear.
+- **CA16 (R4)** Given any screen in the orbit, when it is pressed in Chrome or Firefox, even right after a throw, then its own project opens.
+- **CA17 (R4)** Given a finished screen, when it is on stage, then its image has at least as many pixels as it is shown with, and no drawing appears over it.
 
 ## Edge cases
 

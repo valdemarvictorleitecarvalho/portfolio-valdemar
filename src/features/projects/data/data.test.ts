@@ -1,4 +1,3 @@
-import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
@@ -6,7 +5,6 @@ import { enabledLocales } from '@/config/locales';
 import { projectsFor } from '../index.server';
 
 const folder = import.meta.dirname;
-const file = (slug: string, name: string) => join(folder, slug, name);
 
 describe.each(enabledLocales)('project content in %s', (locale) => {
   const projects = projectsFor(locale);
@@ -15,28 +13,21 @@ describe.each(enabledLocales)('project content in %s', (locale) => {
     expect(projects.map(({ title }) => title)).toEqual(['VSentinel', 'OckhamLink', 'Data Portal', 'TiaBete']);
   });
 
-  it('declares the real size of every image, so nothing jumps while loading', async () => {
-    for (const { slug, screen, detail } of projects) {
-      const real = await sharp(file(slug, 'screen.webp')).metadata();
-      expect([slug, screen.width, screen.height]).toEqual([slug, real.width, real.height]);
-      if (detail) {
-        const side = await sharp(file(slug, 'detail.webp')).metadata();
-        expect([slug, detail.width, detail.height]).toEqual([slug, side.width, side.height]);
-      }
-    }
+  it('shows more than one screen of each project', () => {
+    for (const { screens } of projects) expect(screens.length).toBeGreaterThan(1);
   });
 
-  it('marks every screen that shows sample data (CA15)', () => {
-    const withData = projects.filter(({ sampleData }) => sampleData).map(({ slug }) => slug);
-    expect(withData).toEqual(['vsentinel', 'data-portal', 'tiabete']);
+  it('marks every project whose screens show sample data (CA15)', () => {
+    expect(projects.filter(({ sampleData }) => !sampleData)).toEqual([]);
   });
 });
 
-it('has a drawing for every screen', () => {
-  for (const slug of ['vsentinel', 'ockhamlink', 'data-portal', 'tiabete']) {
-    const names = readdirSync(join(folder, slug));
-    for (const name of names.filter((name) => /^(screen|detail)\.webp$/.test(name))) {
-      expect(names).toContain(name.replace('.webp', '.drawing.webp'));
+it('declares the real size of every screen, and each is sharp enough for the magnifier', async () => {
+  for (const { slug, screens } of projectsFor('en')) {
+    for (const { name, width, height } of screens) {
+      const real = await sharp(join(folder, slug, `${name}.${width}.avif`)).metadata();
+      expect([slug, name, real.width, real.height]).toEqual([slug, name, width, height]);
+      expect(width).toBeGreaterThanOrEqual(width > height ? 2560 : 1170);
     }
   }
 });

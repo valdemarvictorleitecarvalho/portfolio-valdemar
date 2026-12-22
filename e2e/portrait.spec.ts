@@ -21,7 +21,7 @@ const inkOf = (page: Page) =>
 /** A blank canvas has no ink, and the finished face covers close to 3% with solid colour. */
 const DRAWN = 0.01;
 
-test.use({ reducedMotion: 'reduce' });
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 test('the portrait is complete and still with reduced motion (CA5)', async ({ page }) => {
   await page.goto('/');

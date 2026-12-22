@@ -9,19 +9,20 @@ export type StageInput = {
   pointer: Point | null;
   /** When the pointer last moved, in the clock of `performance.now()`. */
   movedAt: number;
-  dragging: boolean;
+  /** A button or finger is down, so the orbit waits: what was pressed must still be there when it is released. */
+  pressed: boolean;
+};
+
+type Options = {
+  spin: ReturnType<typeof createSpin>;
+  /** A click that was not the end of a drag. The stage can cancel it before a link follows it. */
+  onClick: (at: Point, event: MouseEvent) => void;
+  signal: AbortSignal;
 };
 
 /** Listens to the pointer: moving brings the lens, dragging spins the orbit and a click is passed on. */
-export function listenToStage(
-  stage: HTMLElement,
-  {
-    spin,
-    onClick,
-    signal,
-  }: { spin: ReturnType<typeof createSpin>; onClick: (at: Point) => void; signal: AbortSignal },
-): StageInput {
-  const input: StageInput = { pointer: null, movedAt: 0, dragging: false };
+export function listenToStage(stage: HTMLElement, { spin, onClick, signal }: Options): StageInput {
+  const input: StageInput = { pointer: null, movedAt: 0, pressed: false };
   let press: { start: number; last: number } | null = null;
   let dragged = false;
 
@@ -35,26 +36,27 @@ export function listenToStage(
   };
   const release = () => {
     press = null;
-    input.dragging = false;
+    input.pressed = false;
     delete stage.dataset.dragging;
   };
 
   const listeners = {
     pointerdown(event: PointerEvent) {
       dragged = false;
-      if (event.button === 0) press = { start: event.clientX, last: event.clientX };
+      if (event.button !== 0) return;
+      press = { start: event.clientX, last: event.clientX };
+      input.pressed = true;
     },
     pointermove(event: PointerEvent) {
       if (event.pointerType !== 'touch') bringLens(event);
       if (!press) return;
-      if (!input.dragging && Math.abs(event.clientX - press.start) > DRAG_THRESHOLD) {
-        input.dragging = true;
+      if (!dragged && Math.abs(event.clientX - press.start) > DRAG_THRESHOLD) {
         dragged = true;
         stage.dataset.dragging = '';
         // Keeps the drag alive outside the stage, and takes the click away from the link under it.
         stage.setPointerCapture(event.pointerId);
       }
-      if (input.dragging) spin.drag(event.clientX - press.last);
+      if (dragged) spin.drag(event.clientX - press.last);
       press.last = event.clientX;
     },
     pointerup: release,
@@ -63,10 +65,15 @@ export function listenToStage(
       if (event.pointerType !== 'touch') input.pointer = null;
     },
     click(event: MouseEvent) {
-      if (dragged || (event.target as Element).closest('a, button')) return;
+      // A click from the keyboard has no detail, and never belongs to a drag.
+      if (dragged && event.detail > 0) {
+        // Firefox still sends the click of a drag to the link where it started.
+        event.preventDefault();
+        return;
+      }
       // On touch there is no hover, so a tap also brings the lens.
-      bringLens(event);
-      onClick(toStage(event));
+      if (event.detail > 0) bringLens(event);
+      onClick(toStage(event), event);
     },
   };
   for (const [name, listener] of Object.entries(listeners)) {

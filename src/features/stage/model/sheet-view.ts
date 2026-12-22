@@ -1,66 +1,152 @@
 import type { Point } from './lens';
 import { orbitPath, type StageGeometry } from './orbit';
 import { lensOnSheet, transformOf } from './projection';
-import type { SheetShape, VisiblePose } from './staged';
+import type { VisiblePose } from './staged';
 
-/** Layers of the stage. The head is between the two halves of the orbit, and projects on stage are above it. */
-const LAYER = { behind: '2', before: '5', detail: '6', main: '7' };
+/**
+ * Layers of the stage. The head is between the two halves of the orbit, and what is on stage is above it.
+ * The third wide screen lies over the large one, and phone screens stand one behind the other.
+ */
+const LAYER = { behind: 2, before: 5, wide: [7, 6, 8], upright: [8, 7, 6, 6] };
+/** How much the magnifier enlarges a finished screen. */
+const MAGNIFY = 1.9;
+/** A sheet in front is larger than its nominal size, because it is closer to the viewer. */
+const CLOSER = 1.15;
 
-/** The elements of a sheet that change on every frame. */
-export type SheetView = SheetShape & {
+/** The elements of a sheet that change on every frame, and what never changes about it. */
+export type SheetView = {
   root: HTMLElement;
-  drawing: HTMLElement;
   real: HTMLElement;
+  image: HTMLImageElement;
+  zoom: HTMLElement;
+  zoomImage: HTMLImageElement;
   pen: HTMLElement;
-  /** Position of its project in the list. */
   project: number;
+  screen: number;
+  ratio: number;
+  upright: boolean;
+  /** Width the browser paints the sheet at, in pixels. */
+  layout: number;
 };
 
 /** One frame of a sheet. The lens is in pixels from the middle of the stage. */
 export type SheetMoment = {
   pose: VisiblePose;
+  slot: number;
   inFront: boolean;
   onStage: boolean;
+  /** Width of the sheet in orbit, and in its place on stage. */
+  orbitWidth: number;
+  stageWidth: number;
   lens: Point;
   radius: number;
   /** How much of the drawing has become the real screen, from 0 to 1. */
   reveal: number;
 };
 
-/** Finds the sheets of a stage in document order, which is also their order in the orbit. */
+/** Finds the sheets of a stage, in document order. */
 export function findSheets(stage: HTMLElement): SheetView[] {
-  return [...stage.querySelectorAll<HTMLElement>('[data-sheet]')].flatMap((root) => {
-    const [drawing, real, pen] = ['.sheet-drawing', '.sheet-real', '.sheet-pen'].map((name) =>
+  return [...stage.querySelectorAll<HTMLElement>('.sheet')].flatMap((root) => {
+    const [real, zoom, pen] = ['.sheet-real', '.sheet-zoom', '.sheet-pen'].map((name) =>
       root.querySelector<HTMLElement>(name),
     );
-    if (!drawing || !real || !pen) return [];
-    const kind = root.dataset.sheet === 'main' ? 'main' : 'detail';
-    const project = Number(root.dataset.project);
-    return [{ root, drawing, real, pen, kind, project, width: root.offsetWidth, height: root.offsetHeight }];
+    const image = real?.querySelector('img');
+    const zoomImage = zoom?.querySelector('img');
+    if (!real || !zoom || !pen || !image || !zoomImage) return [];
+    const ratio = Number(image.getAttribute('width')) / Number(image.getAttribute('height'));
+    const { project, screen } = root.dataset;
+    return [
+      {
+        root,
+        real,
+        image,
+        zoom,
+        zoomImage,
+        pen,
+        project: Number(project),
+        screen: Number(screen),
+        ratio,
+        upright: ratio < 1,
+        layout: 0,
+      },
+    ];
   });
+}
+
+/**
+ * Paints the sheet at the size it is shown. A browser keeps moving elements as pictures, and enlarging a small
+ * picture is what makes a screen blurry. The same width tells the browser which of the image files it needs.
+ */
+function paintAt(sheet: SheetView, width: number, large: boolean) {
+  const layout = Math.ceil(width);
+  if (sheet.layout === layout) return;
+  sheet.layout = layout;
+  sheet.root.style.setProperty('--sheet-width', `${layout}px`);
+  sheet.root.dataset.size = large ? 'stage' : 'orbit';
+  sheet.image.sizes = `${layout}px`;
 }
 
 /** Moves a sheet, and shows its drawing, its real screen or a part of each. */
 export function placeSheet(sheet: SheetView, moment: SheetMoment) {
-  const { root, drawing, real, pen, width, height, kind } = sheet;
-  const { pose, inFront, onStage, lens, radius, reveal } = moment;
-  const hidden = pose.opacity < 0.01;
+  const { root, real, zoom, zoomImage, pen, ratio, upright } = sheet;
+  const { pose, slot, inFront, onStage, orbitWidth, stageWidth, lens, radius, reveal } = moment;
+  const seen = pose.opacity > 0.01;
+  // A sheet that is shrinking keeps its large picture until it is small enough.
+  const target = onStage && seen ? stageWidth : orbitWidth * CLOSER;
+  const width = pose.width > target * 1.1 ? Math.max(sheet.layout, target) : target;
+  const large = width > orbitWidth * 1.3;
+  paintAt(sheet, width, large);
+
+  const placed = { ...pose, scale: pose.width / sheet.layout };
   // A link that cannot be seen must stay reachable by keyboard, so it is only transparent.
   root.style.opacity = `${pose.opacity}`;
   root.style.visibility = 'visible';
-  root.style.pointerEvents = hidden ? 'none' : '';
-  root.style.transform = transformOf(pose);
-  root.style.zIndex = onStage ? LAYER[kind] : inFront ? LAYER.before : LAYER.behind;
+  root.style.pointerEvents = pose.opacity > 0.3 ? 'auto' : 'none';
+  root.style.transform = transformOf(placed);
+  const stageLayer = LAYER[upright ? 'upright' : 'wide'][slot] ?? LAYER.before;
+  root.style.zIndex = `${onStage ? stageLayer : inFront ? LAYER.before : LAYER.behind}`;
 
-  const { x, y, radiusX, radiusY } = lensOnSheet(pose, lens, radius);
-  const opening = `ellipse(${radiusX}px ${radiusY}px at ${x + width / 2}px ${y + height / 2}px)`;
+  const { x, y, radiusX, radiusY } = lensOnSheet(placed, lens, radius);
+  const centre = `${x + sheet.layout / 2}px ${y + sheet.layout / ratio / 2}px`;
+  const opening = `ellipse(${radiusX}px ${radiusY}px at ${centre})`;
   const finished = reveal >= 1;
-  // On a finished screen the lens works backwards: it shows the drawing underneath.
-  drawing.style.zIndex = finished ? '1' : '';
-  drawing.style.clipPath = finished ? opening : 'none';
   real.style.clipPath = finished ? 'none' : reveal > 0 ? `inset(0 ${(1 - reveal) * 100}% 0 0)` : opening;
   pen.style.opacity = reveal > 0 && !finished ? '1' : '0';
-  pen.style.transform = `translateX(${reveal * width}px)`;
+  pen.style.transform = `translateX(${reveal * sheet.layout}px)`;
+
+  // Over a drawing the lens shows the real screen. Over a finished screen there is nothing to reveal, so it magnifies.
+  const magnifying = finished && large && radius > 1;
+  zoom.style.visibility = magnifying ? 'visible' : 'hidden';
+  if (!magnifying) return;
+  const sizes = `${Math.ceil(sheet.layout * MAGNIFY)}px`;
+  if (zoomImage.sizes !== sizes) {
+    zoomImage.sizes = sizes;
+    zoomImage.srcset = sheet.image.srcset;
+  }
+  zoom.style.clipPath = opening;
+  zoomImage.style.transformOrigin = centre;
+  zoomImage.style.transform = `scale(${MAGNIFY})`;
+}
+
+/** Downloads the large images before they are needed, one at a time and only when the browser has nothing to do. */
+export function warmUp(
+  sheets: readonly SheetView[],
+  widthOf: (sheet: SheetView) => number,
+  signal: AbortSignal,
+) {
+  const whenIdle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 200));
+  const waiting = [...sheets].sort((a, b) => a.screen - b.screen);
+  const next = () => {
+    const sheet = waiting.shift();
+    if (!sheet || signal.aborted) return;
+    const image = new Image();
+    image.sizes = `${Math.ceil(widthOf(sheet))}px`;
+    image.srcset = sheet.image.srcset;
+    const drawing = new Image();
+    drawing.src = sheet.root.dataset.drawing ?? '';
+    Promise.allSettled([image.decode(), drawing.decode()]).then(() => whenIdle(next));
+  };
+  whenIdle(next);
 }
 
 /** Draws the path of the orbit for the current size of the stage. */
@@ -73,7 +159,7 @@ export function drawOrbit(stage: HTMLElement, geometry: StageGeometry) {
   note
     ?.querySelector('path')
     ?.setAttribute('d', orbitPath(geometry, 'front', height * (narrow ? 0.07 : 0.125)));
-  // From the chest to the right, away from the text in the corner. On a narrow there is no text beside it.
+  // From the chest to the right, away from the text in the corner. On a phone there is no text beside it.
   for (const line of note?.querySelectorAll('textPath') ?? []) {
     line.setAttribute('startOffset', narrow ? '50%' : '46%');
     line.setAttribute('text-anchor', narrow ? 'middle' : 'start');

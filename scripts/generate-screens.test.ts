@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { drawScreen } from './generate-drawings';
+import { drawScreen } from './generate-screens';
 
 const canvas = (shapes: string) =>
   sharp(
@@ -12,10 +12,8 @@ const canvas = (shapes: string) =>
 
 /** Opacity of the ink at one pixel, from 0 to 255. */
 const inkAt = async (image: Buffer) => {
-  const { data, info } = await sharp(await drawScreen(image))
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
+  const { drawing } = await drawScreen(image, { density: 1, letter: 21, drawing: 120, sketch: 60 });
+  const { data, info } = await sharp(drawing).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return (x: number, y: number) => data[(y * info.width + x) * info.channels + 3] ?? -1;
 };
 
@@ -32,5 +30,13 @@ describe('drawScreen', () => {
     const ink = await inkAt(await canvas('<rect x="20" y="40" width="80" height="2" fill="#111"/>'));
 
     expect(ink(60, 40)).toBeGreaterThan(150);
+  });
+
+  it('draws a bold letter once, without an outline around it', async () => {
+    const ink = await inkAt(await canvas('<rect x="50" y="20" width="9" height="40" fill="#111"/>'));
+
+    expect(ink(54, 40)).toBeGreaterThan(200);
+    // An outline would leave ink outside the letter, or a gap between the letter and its edge.
+    for (const x of [44, 46, 63, 65]) expect(ink(x, 40)).toBeLessThan(40);
   });
 });

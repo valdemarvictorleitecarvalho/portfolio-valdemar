@@ -133,7 +133,7 @@
   fill: none;
   stroke: var(--color-redline);
   stroke-width: 2px;
-  z-index: 9;
+  z-index: 11;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--duration-menu) ease;
@@ -154,6 +154,8 @@
 .stage-face {
   position: absolute;
   z-index: 3;
+  /* The sheets around the head are under this square too. The stage knows which points are the head. */
+  pointer-events: none;
   top: 15cqh;
   left: calc(50% - var(--face-size) / 2);
   width: var(--face-size);
@@ -162,7 +164,7 @@
 
 .stage-corner,
 .stage-retype {
-  z-index: 8;
+  z-index: 10;
 }
 
 .stage-project {
@@ -218,9 +220,5 @@
 
   .stage[data-dragging] {
     cursor: grabbing;
-  }
-
-  html:has(.stage[data-ready]) {
-    scroll-behavior: smooth;
   }
 }

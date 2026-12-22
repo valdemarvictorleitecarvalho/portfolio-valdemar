@@ -3,5 +3,10 @@ import type { ProjectText } from '../../model/project';
 export default {
   summary:
     'A diabetes management app, selected among 389 teams for Campus Mobile and tested with 143 users. I led the team and designed the product.',
-  screenAlt: 'TiaBete home, showing a glucose reading on target and buttons to log a meal or insulin.',
+  screens: {
+    home: 'A glucose reading on target, buttons to log a meal or insulin, and recipes that match the pantry.',
+    recipe: 'A recipe with its carbs, protein, fat, fibre and calories.',
+    chat: 'The assistant answering whether a banana is fine before training.',
+    community: 'The community, with posts from people living with diabetes.',
+  },
 } satisfies ProjectText;

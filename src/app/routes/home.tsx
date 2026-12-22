@@ -1,4 +1,4 @@
-import { useOutletContext } from 'react-router';
+import { Link, useOutletContext } from 'react-router';
 import { owner } from '@/config/site';
 import type { BuildInfo } from '@/features/build-info';
 import { localeFromPath, useLocale } from '@/features/i18n';
@@ -30,9 +30,9 @@ export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderD
         </p>
         <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
           <li>
-            <a className="link" href="#work">
+            <Link className="link" to="#work">
               {home.work}
-            </a>
+            </Link>
           </li>
           {profiles.map(({ label, href }) => (
             <li key={label}>

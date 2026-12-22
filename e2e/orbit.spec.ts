@@ -2,15 +2,45 @@ import { expect, type Page, test } from '@playwright/test';
 
 const names = ['VSentinel', 'OckhamLink', 'Data Portal', 'TiaBete'];
 const sheet = (page: Page, name: string) => page.locator('.stage').getByRole('link', { name, exact: true });
-const centre = async (page: Page, selector: string) =>
-  page.locator(selector).evaluate((element) => {
-    const { left, top, width, height } = element.getBoundingClientRect();
-    return { x: left + width / 2, y: top + height / 2 };
-  });
 const ready = async (page: Page) => {
   await page.goto('/');
-  await expect(page.locator('.stage')).toHaveAttribute('data-ready', '');
+  await expect(page.locator('.stage')).toHaveAttribute('data-ready', '', { timeout: 15_000 });
 };
+/** Back to the orbit, with the picture settled. */
+const backToOrbit = async (page: Page) => {
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(1000);
+};
+/** Name of the project whose text is on screen. */
+const onStage = (page: Page) =>
+  page.evaluate(() => {
+    const texts = [...document.querySelectorAll<HTMLElement>('[data-project-text]')];
+    return texts.find((text) => Number(getComputedStyle(text).opacity) > 0.9)?.querySelector('h3')
+      ?.textContent;
+  });
+/** A point where a sheet can be seen and pressed, or null while it is behind something. */
+const pointOn = (page: Page, project: number, screen: number) =>
+  page.evaluate(
+    ([project, screen]) => {
+      const element = document.querySelector(`.sheet[data-project="${project}"][data-screen="${screen}"]`);
+      const box = element?.getBoundingClientRect();
+      if (!element || !box) return null;
+      for (const [across, down] of [
+        [0.5, 0.5],
+        [0.25, 0.25],
+        [0.75, 0.75],
+        [0.25, 0.75],
+        [0.75, 0.25],
+      ] as const) {
+        const point = { x: box.x + box.width * across, y: box.y + box.height * down };
+        const inside = point.x > 4 && point.x < innerWidth - 4 && point.y > 70 && point.y < innerHeight - 4;
+        if (inside && document.elementFromPoint(point.x, point.y)?.closest('.sheet') === element)
+          return point;
+      }
+      return null;
+    },
+    [project, screen] as const,
+  );
 
 test('projects pass behind and in front of the head', async ({ page }) => {
   await ready(page);
@@ -21,8 +51,71 @@ test('projects pass behind and in front of the head', async ({ page }) => {
     return { behind: sheets.filter((z) => z < head).length, before: sheets.filter((z) => z > head).length };
   });
 
-  expect(layers.behind).toBeGreaterThan(1);
-  expect(layers.before).toBeGreaterThan(1);
+  expect(layers.behind).toBeGreaterThan(2);
+  expect(layers.before).toBeGreaterThan(2);
+});
+
+test('every screen in the orbit opens its own project', async ({ page }) => {
+  test.setTimeout(120_000);
+  await ready(page);
+  const screens = await page
+    .locator('.sheet')
+    .evaluateAll((sheets) =>
+      sheets.map((element) => [
+        Number((element as HTMLElement).dataset.project),
+        Number((element as HTMLElement).dataset.screen),
+      ]),
+    );
+  const opened: string[] = [];
+  for (const [project = 0, screen = 0] of screens) {
+    const point = await pointOn(page, project, screen);
+    if (!point) continue;
+    // Seen from outside, the head covers part of the sheets behind it. A press there is for the face.
+    const covered = await page.evaluate(
+      ([project, screen]) =>
+        Number(
+          document.querySelector<HTMLElement>(`.sheet[data-project="${project}"][data-screen="${screen}"]`)
+            ?.style.zIndex,
+        ) < 3,
+      [project, screen],
+    );
+    if (covered) continue;
+    await page.mouse.move(point.x, point.y, { steps: 3 });
+    await page.mouse.down();
+    await page.waitForTimeout(80);
+    await page.mouse.up();
+    await expect
+      .poll(() => onStage(page), { message: `screen ${screen} of project ${project}` })
+      .toBe(names[project]);
+    opened.push(`${project}.${screen}`);
+    await backToOrbit(page);
+  }
+  expect(opened.length).toBeGreaterThan(4);
+});
+
+test('a sheet pressed right after a throw is the one that opens', async ({ page }) => {
+  test.setTimeout(90_000);
+  await ready(page);
+  for (const throwBy of [140, -180, 90, -120]) {
+    await page.mouse.move(700, 700);
+    await page.mouse.down();
+    await page.mouse.move(700 + throwBy, 704, { steps: 4 });
+    await page.mouse.up();
+
+    // The visitor goes for whatever is at a place where sheets pass, while the orbit still glides.
+    await page.mouse.move(1080, 640, { steps: 6 });
+    await page.waitForTimeout(350);
+    const aimed = await page.evaluate(() => {
+      const under = document.elementFromPoint(1080, 640)?.closest<HTMLElement>('.sheet');
+      return under ? Number(under.dataset.project) : null;
+    });
+    if (aimed === null) continue;
+    await page.mouse.down();
+    await page.waitForTimeout(120);
+    await page.mouse.up();
+    await expect.poll(() => onStage(page)).toBe(names[aimed]);
+    await backToOrbit(page);
+  }
 });
 
 test('dragging spins the orbit and does not open a project', async ({ page }) => {
@@ -36,6 +129,7 @@ test('dragging spins the orbit and does not open a project', async ({ page }) =>
   await page.mouse.up();
 
   expect(Math.abs((await place()) - start)).toBeGreaterThan(100);
+  await page.waitForTimeout(300);
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
@@ -51,35 +145,36 @@ test('with the keyboard, the lens goes to each project in order and Enter opens 
     await expect
       .poll(async () => {
         const box = await sheet(page, name).boundingBox();
-        const lens = await centre(page, '.stage-lens');
-        return Math.hypot(
-          lens.x - (box?.x ?? 0) - (box?.width ?? 0) / 2,
-          lens.y - (box?.y ?? 0) - (box?.height ?? 0) / 2,
-        );
+        const lens = await page.locator('.stage-lens').boundingBox();
+        if (!box || !lens) return Number.POSITIVE_INFINITY;
+        const across = lens.x + lens.width / 2 - box.x - box.width / 2;
+        return Math.hypot(across, lens.y + lens.height / 2 - box.y - box.height / 2);
       })
       .toBeLessThan(30);
   }
 
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('article', { name: 'TiaBete' })).toBeInViewport();
+  await expect.poll(() => onStage(page)).toBe('TiaBete');
 });
 
 test('the lens shows the real screen of a project', async ({ page }) => {
   await ready(page);
   await sheet(page, 'VSentinel').focus();
-  await page.waitForTimeout(700);
+  await page.keyboard.press('Shift');
+  await page.waitForTimeout(900);
 
-  const opening = await sheet(page, 'VSentinel')
-    .locator('.sheet-real')
-    .evaluate((element) => getComputedStyle(element).clipPath);
+  const { opening, width, height } = await sheet(page, 'VSentinel').evaluate((element) => ({
+    opening: getComputedStyle(element.querySelector('.sheet-real') as Element).clipPath,
+    width: (element as HTMLElement).offsetWidth,
+    height: (element as HTMLElement).offsetHeight,
+  }));
   const [, x = 0, y = 0] = opening.match(/ellipse\(.* at ([\d.-]+)px ([\d.-]+)px\)/)?.map(Number) ?? [];
-  // The sheet is 640 by 400, and the lens is on its centre.
-  expect(Math.abs(x - 320)).toBeLessThan(40);
-  expect(Math.abs(y - 200)).toBeLessThan(40);
+  expect(Math.abs(x - width / 2)).toBeLessThan(width * 0.1);
+  expect(Math.abs(y - height / 2)).toBeLessThan(height * 0.1);
 });
 
 test.describe('with reduced motion', () => {
-  test.use({ reducedMotion: 'reduce' });
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
   test('there is no orbit, only the list (CA5)', async ({ page }) => {
     await page.goto('/');

@@ -10,6 +10,8 @@ Portfolio of Valdemar Carvalho. Read `docs/specs/portfolio.md` first: it holds t
 - TSDoc on exported symbols (explain why, not what). English for code, comments and commits; Conventional Commits.
 - Use design tokens only (4px base). No magic numbers, no new colours outside `tokens.css`.
 - Animate `transform` and `opacity` only; honour `prefers-reduced-motion`. `clip-path` is allowed for the lens, the pen line and the theme change.
+- Project screens come from `pnpm screens:build <folder>`, with fictional data only. Never edit the images by hand.
+- Links inside a page use the router `Link`. A plain `#hash` link breaks the scroll position in Firefox.
 - Icons come from Phosphor (`light` and `regular`), flags from `country-flag-icons`. No emoji.
 - `docs/private/prototype` shows the approved feel. Rebuild it properly; do not port its code.
 - Never invent facts, numbers or metrics. Source: `assets/source/resume.pdf`, project READMEs and code. Missing info becomes a question.
