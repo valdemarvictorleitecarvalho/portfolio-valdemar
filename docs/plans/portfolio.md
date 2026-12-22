@@ -1,0 +1,77 @@
+# Plan: Portfolio v1 (spec: docs/specs/portfolio.md)
+
+Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends with a green `pnpm check` and one commit. Values come from `docs/design/research.md`.
+
+- [x] F1: Walking skeleton. The home is prerendered and readable without JavaScript, with tokens, fonts, `pnpm check` and CI
+      Covers: R1, R12, R16 / CA1 (name and role)        Test: `pnpm check && pnpm test:e2e`
+      Likely files: `src/app/*`, `src/shared/design/tokens.css`, `react-router.config.ts`, `.github/workflows/ci.yml`
+      Track: delegated
+- [ ] F2: Light and dark themes, saved and with no flash on load
+      Covers: R2 / CA2        Test: `pnpm test theme && pnpm test:e2e theme`
+      Likely files: `src/features/theme/*`, `src/app/root.tsx`
+      Track: delegated
+- [ ] F3: One URL per language, a menu with flags, and a build that fails on a missing key
+      Covers: R10, R11 / CA6, CA7, CA8        Test: `pnpm test i18n && pnpm test:e2e language`
+      Likely files: `src/features/i18n/*`, `src/config/site.ts`, `react-router.config.ts`
+      Track: delegated
+- [ ] F4: Project content, validated at build time and shown on the home as a plain list
+      Covers: R4, R5, R6, R7 / CA1, CA3, CA15        Test: `pnpm test projects`
+      Likely files: `src/features/projects/{model,data,components}/*`, `src/assets/projects/*`
+      Track: delegated
+- [ ] F5: `pnpm portrait:build` and the static portrait in both themes
+      Covers: R9 / CA4, CA5        Test: `pnpm test portrait`
+      Likely files: `scripts/generate-ascii.ts`, `src/config/portrait.ts`, `src/features/hero/*`
+      Track: delegated
+- [ ] F6: The portrait comes alive: assembly, lens, and the face retyped with commits
+      Covers: R9, R15 / CA5, CA14        Test: `pnpm test hero && pnpm test:e2e portrait`
+      Likely files: `src/features/hero/{model,hooks,components}/*`, `scripts/collect-commits.ts`
+      Track: delegated
+- [ ] F7: The orbit: dragging, depth, the lens over projects, and keyboard focus
+      Covers: R4 / CA13        Test: `pnpm test orbit && pnpm test:e2e orbit`
+      Likely files: `src/features/stage/{model,hooks,components}/*`
+      Track: delegated
+- [ ] F8: Scroll takes each project out of the orbit and turns its drawing into the screen
+      Covers: R3, R4 / CA5        Test: `pnpm test scene && pnpm test:e2e scroll`
+      Likely files: `src/features/stage/model/scene.ts`, `scripts/generate-drawings.ts`
+      Track: delegated
+- [ ] F9: The build note along the orbit, and the footer
+      Covers: R8 / CA11        Test: `pnpm test build-info`
+      Likely files: `src/features/build-info/*`, `vite.config.ts`
+      Track: delegated
+- [ ] F10: How I work, experience and skills map
+      Covers: R3, R6        Test: `pnpm test sections`
+      Likely files: `src/features/{practice,experience,skills}/*`
+      Track: delegated. Valdemar reviews the copy
+- [ ] F11: Closing scene with contact and the resume
+      Covers: R3, R13 / CA9        Test: `pnpm test contact && pnpm check:output`
+      Likely files: `src/features/contact/*`, `scripts/check-output.ts`, `public/*.pdf`
+      Track: delegated. Needs the PDF without the phone number
+- [ ] F12: Project pages for VSentinel and TiaBete
+      Covers: R4, R5 / CA3, CA10        Test: `pnpm test:e2e work`
+      Likely files: `src/app/routes/work.tsx`, `src/features/projects/components/case/*`
+      Track: delegated. Valdemar reviews the copy
+- [ ] F13: `⌘K` palette with the `/autofix` easter egg
+      Covers: R14 / CA10        Test: `pnpm test palette && pnpm test:e2e palette`
+      Likely files: `src/features/palette/*`
+      Track: delegated
+- [ ] F14: 404 and `/about-this-site`
+      Covers: R14        Test: `pnpm test:e2e pages`
+      Likely files: `src/app/routes/{not-found,about}.tsx`
+      Track: delegated
+- [ ] F15: Search and sharing: portrait image, `hreflang`, sitemap, structured data
+      Covers: R12 / CA8        Test: `pnpm check:output`
+      Likely files: `scripts/generate-og.ts`, `src/shared/seo/*`
+      Track: delegated
+- [ ] F16: Launch: budgets, accessibility, a real phone, README
+      Covers: R11, R15, R16 / CA10, CA12        Test: `pnpm lhci && pnpm test:e2e`
+      Likely files: `lighthouserc.json`, `README.md`
+      Track: delegated. Needs the Spanish review and the new photo
+
+## Decisions made along the way
+
+- Every slice is delegated. Valdemar wants to see it finished first and study it later.
+- React Router prerenders the pages: [ADR 0001](../adr/0001-prerender-with-react-router.md).
+- No Motion, Lenis or WebGL in v1: [ADR 0002](../adr/0002-draw-the-stage-without-animation-libraries.md).
+- VSentinel's screen keeps the real tool names, since the integrations are real. Its numbers are mock data, so the screen carries a "sample data" caption.
+- Data Portal screens come from a patched temporary copy running on its own mocks. The original repository was not changed.
+- F1: the framework alone takes 112 KB of the 150 KB (gzip) allowed on first load. F3 has to measure i18next before adopting it, and the stage code has to stay small or load after the first paint.

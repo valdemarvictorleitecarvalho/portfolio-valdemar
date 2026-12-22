@@ -9,7 +9,9 @@ Portfolio of Valdemar Carvalho. Read `docs/specs/portfolio.md` first: it holds t
 - Feature-first: `src/features/<name>/{components,hooks,model,data}`, shared in `src/shared`, wiring in `src/app`. Features talk through their `index.ts` only.
 - TSDoc on exported symbols (explain why, not what). English for code, comments and commits; Conventional Commits.
 - Use design tokens only (4px base). No magic numbers, no new colours outside `tokens.css`.
-- Animate `transform` and `opacity` only; honour `prefers-reduced-motion`.
+- Animate `transform` and `opacity` only; honour `prefers-reduced-motion`. `clip-path` is allowed for the lens, the pen line and the theme change.
+- Icons come from Phosphor (`light` and `regular`), flags from `country-flag-icons`. No emoji.
+- `docs/private/prototype` shows the approved feel. Rebuild it properly; do not port its code.
 - Never invent facts, numbers or metrics. Source: `assets/source/resume.pdf`, project READMEs and code. Missing info becomes a question.
 - VTEX work: features, screenshots, redrawn architecture, decisions and trade-offs may be shown. Never publish source code, secrets, internal URLs, user data, or colleagues' names without their consent.
 - This repository is public. `PROMPT.md`, `assets/source/resume.pdf` (it has a phone number) and `docs/private/` stay out of git.
