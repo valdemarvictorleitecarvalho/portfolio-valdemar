@@ -34,7 +34,7 @@ No component changes. Create `src/features/projects/data/<slug>/` with:
 
 - `project.ts`: title, order, link to the code and the list of screens;
 - `en.ts`, `pt-br.ts`, `es.ts`: the summary, and what each screen shows;
-- the images, made by `pnpm screens:build <folder> <slug>` from `<slug>-<screen>.png` files in that folder. Use fictional data.
+- the images, made by `pnpm screens:build <folder> <slug>`. Each screen comes from two pictures in that folder, with and without its text, both taken by `captureScreen` (`scripts/capture-screen.ts`). Use fictional data.
 
 For a page of its own, add `page.ts` (technologies, the parts of the system and what goes through them) and `page.<language>.ts` (the story). A mistake in any of these files stops the build and names the field.
 

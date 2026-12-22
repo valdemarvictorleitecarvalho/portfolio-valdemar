@@ -68,6 +68,7 @@ Lighthouse mobile: performance ≥ 95, accessibility 100, best practices and SEO
 - **CA18 (R6)** Given the test on the page, when the unit tests run, then the code shown and the code that runs behave the same.
 - **CA19 (R15)** Given the orbit is turning, when the visitor stops it, then nothing moves by itself, also after a reload.
 - **CA20 (R4)** Given a sheet is about to cover the introduction or the contact, when it gets close, then it fades before the text.
+- **CA21 (R4)** Given a text of any size or weight in a screen, when its drawing is made, then each letter is drawn once, solid, with no outline over it.
 
 ## Edge cases
 

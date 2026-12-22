@@ -2,27 +2,28 @@
  * Turns screenshots into everything a project screen needs: the real screen in three sizes, and the line drawing
  * it comes from.
  *
- * Run `pnpm screens:build <folder> [project]` with files called `<project>-<screen>.png`. Take wide screenshots at twice their
- * size (2560 pixels) and phone ones at three times (1170 pixels), so they stay sharp under the magnifier.
+ * Each screen comes as two pictures, made by `captureScreen` of `capture-screen.ts`: `<project>-<screen>.png` and the
+ * same screen without its text, `<project>-<screen>.blank.png`. Take wide screenshots at twice their size
+ * (2560 pixels) and phone ones at three times (1170 pixels), so they stay sharp under the magnifier.
+ *
+ * Usage: `pnpm screens:build <folder> [project] [screen]`
  */
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { blankOf } from './capture-screen.ts';
 
 const DATA = 'src/features/projects/data';
 
-/**
- * `density` is how many pixels of the screenshot make one pixel of the app, and `letter` is a size no letter stroke
- * reaches. Phone apps have much larger numbers.
- */
+/** `density` is how many pixels of the screenshot make one pixel of the app. */
 const FORMATS = {
-  wide: { density: 2, letter: 41, screens: [480, 1280, 2560], drawing: 1600, sketch: 480 },
-  phone: { density: 3, letter: 99, screens: [240, 585, 1170], drawing: 700, sketch: 240 },
+  wide: { density: 2, screens: [480, 1280, 2560], drawing: 1600, sketch: 480 },
+  phone: { density: 3, screens: [240, 585, 1170], drawing: 700, sketch: 240 },
 };
 
-/** Colour difference where a line starts to show, and the range until it is fully opaque. */
-const EDGE = { from: 7, range: 30 };
-const STROKE = { from: 14, range: 80 };
+/** Colour difference where a mark starts to show, and the range until it is fully opaque. */
+const OUTLINE = { from: 7, range: 30 };
+const TEXT = { from: 10, range: 80 };
 /** Below 1 it darkens faint lines. */
 const GAMMA = 0.8;
 
@@ -31,32 +32,36 @@ type Ink = { ink: Buffer; width: number; height: number };
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /**
- * Draws a screen as ink, one byte of opacity per pixel. Areas become outlines, and text stays solid.
- *
- * The areas come from a median wider than the thickest letter. With a narrow one, a bold letter would survive in the
- * areas too, and be drawn twice: once solid and once as an outline.
+ * Draws a screen as ink, one byte of opacity per pixel, in two layers that never share anything. What is only in the
+ * screen is text, and stays solid. What is also in the blank is a shape, and becomes its outline. A letter is not in
+ * the blank, so it cannot get an outline too, whatever its size, its weight or how close it is to the next one.
  */
-async function inkOf(image: Buffer | string, letter: number): Promise<Ink> {
-  const source = sharp(image).removeAlpha().toColourspace('srgb');
-  const { data: original, info } = await source.clone().raw().toBuffer({ resolveWithObject: true });
-  const areas = await source.clone().median(letter).raw().toBuffer();
+async function inkOf(screen: Buffer | string, blank: Buffer | string): Promise<Ink> {
+  const read = (image: Buffer | string) =>
+    sharp(image).removeAlpha().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true });
+  const [{ data: full, info }, { data: shapes, info: other }] = await Promise.all([
+    read(screen),
+    read(blank),
+  ]);
   const { width, height, channels } = info;
+  if (other.width !== width || other.height !== height)
+    throw new Error('The two pictures of a screen must have the same size');
   const ink = Buffer.alloc(width * height);
 
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
       const i = (y * width + x) * channels;
-      let edge = 0;
-      let stroke = 0;
+      let outline = 0;
+      let text = 0;
       for (let channel = i; channel < i + 3; channel++) {
-        const across = (areas[channel + channels] ?? 0) - (areas[channel - channels] ?? 0);
-        const down = (areas[channel + width * channels] ?? 0) - (areas[channel - width * channels] ?? 0);
-        edge = Math.max(edge, Math.hypot(across, down));
-        stroke = Math.max(stroke, Math.abs((original[channel] ?? 0) - (areas[channel] ?? 0)));
+        const across = (shapes[channel + channels] ?? 0) - (shapes[channel - channels] ?? 0);
+        const down = (shapes[channel + width * channels] ?? 0) - (shapes[channel - width * channels] ?? 0);
+        outline = Math.max(outline, Math.hypot(across, down));
+        text = Math.max(text, Math.abs((full[channel] ?? 0) - (shapes[channel] ?? 0)));
       }
       const amount = Math.max(
-        clamp((edge - EDGE.from) / EDGE.range),
-        clamp((stroke - STROKE.from) / STROKE.range),
+        clamp((outline - OUTLINE.from) / OUTLINE.range),
+        clamp((text - TEXT.from) / TEXT.range),
       );
       ink[y * width + x] = Math.round(amount ** GAMMA * 255);
     }
@@ -94,10 +99,11 @@ async function toImage({ ink, width, height }: Ink, targetWidth: number): Promis
 
 /** The drawing of a screen for the moment it is built, and a smaller, bolder one for the orbit. */
 export async function drawScreen(
-  image: Buffer | string,
-  options: { density: number; letter: number; drawing: number; sketch: number },
+  screen: Buffer | string,
+  blank: Buffer | string,
+  options: { density: number; drawing: number; sketch: number },
 ) {
-  const lines = await inkOf(image, options.letter);
+  const lines = await inkOf(screen, blank);
   return {
     drawing: await toImage(lines, options.drawing),
     sketch: await toImage(thicken(lines, options.density), options.sketch),
@@ -119,6 +125,11 @@ if (import.meta.main) {
     for (const { name } of [...screens, ...gallery] as { name: string }[]) {
       if (process.argv[4] && process.argv[4] !== name) continue;
       const source = join(folder, `${project}-${name}.png`);
+      const blank = blankOf(source);
+      if (!existsSync(blank))
+        throw new Error(
+          `${blank} is missing. Take both pictures with captureScreen, from scripts/capture-screen.ts.`,
+        );
       const { width = 0, height = 0 } = await sharp(source).metadata();
       const format = width > height ? FORMATS.wide : FORMATS.phone;
       const save = (suffix: string, data: Buffer) => {
@@ -133,7 +144,7 @@ if (import.meta.main) {
           save(`${size}.avif`, await screen.avif({ quality: 62, chromaSubsampling: '4:4:4' }).toBuffer()),
         );
       }
-      const { drawing, sketch } = await drawScreen(source, format);
+      const { drawing, sketch } = await drawScreen(source, blank, format);
       sizes.push(save('drawing.webp', drawing), save('sketch.webp', sketch));
       console.log(`${project}/${name}: ${sizes.join(', ')} KB`);
     }

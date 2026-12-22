@@ -12,7 +12,7 @@ export const ptBr: AboutText = {
   parts: [
     {
       heading: 'Os desenhos',
-      text: 'O desenho de cada tela também sai de um programa. Ele encontra as bordas de uma captura e troca cada linha de texto por um traço, então o desenho sempre combina com a tela real que está embaixo. Os apps das telas são reais, e os dados deles são inventados.',
+      text: 'O desenho de cada tela também sai de um programa. Ele tira duas fotos do app, uma com o texto e outra sem. O que some entre elas é letra, e continua sólido. Todo o resto vira contorno. Os apps das telas são reais, e os dados deles são inventados.',
     },
     {
       heading: 'O código',

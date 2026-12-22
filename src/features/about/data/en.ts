@@ -12,7 +12,7 @@ export const en: AboutText = {
   parts: [
     {
       heading: 'The drawings',
-      text: 'The drawing of each screen also comes from a program. It finds the edges of a screenshot and turns each line of text into one stroke, so the drawing always matches the real screen under it. The apps in the screens are real, and their data is invented.',
+      text: 'The drawing of each screen also comes from a program. It takes two pictures of the app, one with the text and one without it. What disappears between them is a letter, and stays solid. Everything else becomes an outline. The apps in the screens are real, and their data is invented.',
     },
     {
       heading: 'The code',

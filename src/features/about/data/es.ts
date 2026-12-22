@@ -13,7 +13,7 @@ export const es: AboutText = {
   parts: [
     {
       heading: 'Los dibujos',
-      text: 'El dibujo de cada pantalla también sale de un programa. Encuentra los bordes de una captura y cambia cada línea de texto por un trazo, así que el dibujo siempre coincide con la pantalla real que está debajo. Las apps de las pantallas son reales, y sus datos son inventados.',
+      text: 'El dibujo de cada pantalla también sale de un programa. Toma dos fotos de la app, una con el texto y otra sin él. Lo que desaparece entre ellas es letra, y queda sólido. Todo lo demás se vuelve contorno. Las apps de las pantallas son reales, y sus datos son inventados.',
     },
     {
       heading: 'El código',
