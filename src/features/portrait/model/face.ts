@@ -68,8 +68,10 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
   let grid = coarse.desktop;
   let cells: Cell[] = [];
   let atlas: Atlas;
+  let silhouette = newCanvas(1, 1);
   let pages: Partial<Record<Writing, HTMLCanvasElement>> = {};
   let detail: HTMLCanvasElement | null = null;
+  let detailRequested = false;
   let version = 0;
 
   let writing: Writing = 'characters';
@@ -80,17 +82,13 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
   /** Paper under a cell. It hides whatever is behind the head. */
   const blank = (target: CanvasRenderingContext2D, { width, height }: Atlas, { x, y }: Cell) =>
     target.fillRect(x * width - 0.5, y * height - 0.5, width + 1, height + 1);
-  const silhouette = (target: CanvasRenderingContext2D) => {
-    target.fillStyle = paper;
-    for (const cell of cells) blank(target, atlas, cell);
-  };
   const flicker = (cell: Cell, now: number) =>
     Math.floor(scramble(cell.x + Math.floor(now / FLICKER), cell.y) * LEVELS);
 
   function characters() {
     const page = newCanvas(canvas.width, canvas.height);
     const target = contextOf(page);
-    silhouette(target);
+    target.drawImage(silhouette, 0, 0);
     for (const cell of cells)
       stamp(target, atlas, levelOf(cell), cell.x * atlas.width, cell.y * atlas.height);
     return page;
@@ -101,7 +99,7 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
     const page = newCanvas(canvas.width, canvas.height);
     const target = contextOf(page);
     const text = `${commits.join('  ')}  `;
-    silhouette(target);
+    target.drawImage(silhouette, 0, 0);
     target.fillStyle = ink;
     target.textAlign = 'center';
     cells.forEach((cell, i) => {
@@ -126,8 +124,7 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
 
   /** Downloads and draws the fine face in small batches, after the page is already usable. */
   async function buildDetail() {
-    const mine = ++version;
-    detail = null;
+    const mine = version;
     const fine = await import('../data/portrait-lens.generated');
     if (mine !== version) return;
     const fineGrid = matchMedia(PHONE).matches ? fine.phone : fine.desktop;
@@ -150,7 +147,7 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
 
   function drawAssembly(now: number, progress: number) {
     context.globalAlpha = progress;
-    silhouette(context);
+    context.drawImage(silhouette, 0, 0);
     context.globalAlpha = 1;
     for (const cell of cells) {
       const own = assembleCell(scramble(cell.x, cell.y), progress);
@@ -205,7 +202,12 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
   }
 
   function drawLens({ x, y, radius }: NonNullable<FaceMoment['lens']>) {
-    if (!detail) return;
+    if (!detail) {
+      // Asked for here, so it never competes with the assembly, and reduced motion never downloads it.
+      if (!detailRequested) void buildDetail();
+      detailRequested = true;
+      return;
+    }
     context.save();
     context.beginPath();
     context.arc(x * ratio, y * ratio, radius * ratio, 0, Math.PI * 2);
@@ -228,9 +230,16 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
       grid = matchMedia(PHONE).matches ? coarse.phone : coarse.desktop;
       cells = cellsOf(grid);
       atlas = buildAtlas(size, grid, ink);
+      silhouette = newCanvas(size, size);
+      const target = contextOf(silhouette);
+      target.fillStyle = paper;
+      for (const cell of cells) blank(target, atlas, cell);
       pages = {};
       twinkling = { cells: [], since: 0 };
-      void buildDetail();
+      // An unfinished fine face of the old size or theme is thrown away, and the next frame asks for a new one.
+      version++;
+      detail = null;
+      detailRequested = false;
     },
     drawStill() {
       context.clearRect(0, 0, canvas.width, canvas.height);

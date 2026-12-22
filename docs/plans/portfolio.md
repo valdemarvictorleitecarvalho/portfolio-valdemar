@@ -26,7 +26,7 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
       Covers: R9, R15 / CA5, CA14        Test: `pnpm test hero && pnpm test:e2e portrait`
       Likely files: `src/features/hero/{model,hooks,components}/*`, `scripts/collect-commits.ts`
       Track: delegated
-- [ ] F7: The orbit: dragging, depth, the lens over projects, and keyboard focus
+- [x] F7: The orbit: dragging, depth, the lens over projects, and keyboard focus
       Covers: R4 / CA13        Test: `pnpm test orbit && pnpm test:e2e orbit`
       Likely files: `src/features/stage/{model,hooks,components}/*`
       Track: delegated

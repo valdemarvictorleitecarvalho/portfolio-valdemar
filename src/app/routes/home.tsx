@@ -22,7 +22,7 @@ export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderD
     <main>
       <title>{home.title}</title>
       <meta name="description" content={home.description} />
-      <Stage>
+      <Stage projects={loaderData.projects}>
         <p className="text-lead">
           <strong className="font-strong">{home.role}</strong> {home.lede}
         </p>

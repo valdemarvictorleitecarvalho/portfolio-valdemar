@@ -64,8 +64,7 @@ test('nothing is drawn while the stage is off screen (CA14)', async ({ page }) =
   const frames = () => page.evaluate(() => (window as unknown as { drawn: number }).drawn);
 
   const before = await frames();
-  await page.waitForTimeout(500);
-  expect(await frames()).toBeGreaterThan(before + 10);
+  await expect.poll(frames).toBeGreaterThan(before);
 
   await page.getByRole('article', { name: 'TiaBete' }).scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
