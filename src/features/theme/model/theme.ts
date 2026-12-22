@@ -1,0 +1,50 @@
+import { readPreference, savePreference } from '@/shared/lib/storage';
+
+export type Theme = 'light' | 'dark';
+
+const STORAGE_KEY = 'theme';
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+/** The saved choice wins. Without a valid one, the page follows the system. */
+export function resolveTheme(saved: string | null, prefersDark: boolean): Theme {
+  if (saved === 'light' || saved === 'dark') return saved;
+  return prefersDark ? 'dark' : 'light';
+}
+
+/**
+ * Runs in the document head, before the first paint, so the page never flashes the wrong theme.
+ * It repeats `resolveTheme` as text because no module has loaded at that point.
+ */
+export const themeScript = `(function(){var s=null;try{s=localStorage.getItem('${STORAGE_KEY}')}catch(e){}
+document.documentElement.dataset.theme=s==='light'||s==='dark'?s:matchMedia('${DARK_QUERY}').matches?'dark':'light'})()`;
+
+const listeners = new Set<() => void>();
+
+const apply = (theme: Theme) => {
+  document.documentElement.dataset.theme = theme;
+  for (const listener of listeners) listener();
+};
+
+/** The theme on screen now. The document is the source of truth, since the head script sets it first. */
+export const currentTheme = (): Theme =>
+  document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+
+/** Changes the theme and remembers it for the next visit. */
+export function chooseTheme(theme: Theme): void {
+  savePreference(STORAGE_KEY, theme);
+  apply(theme);
+}
+
+/** Notifies on every theme change, including system changes while the visitor has not chosen one. */
+export function subscribeToTheme(listener: () => void): () => void {
+  const system = matchMedia(DARK_QUERY);
+  const followSystem = () => {
+    if (!readPreference(STORAGE_KEY)) apply(resolveTheme(null, system.matches));
+  };
+  listeners.add(listener);
+  system.addEventListener('change', followSystem);
+  return () => {
+    listeners.delete(listener);
+    system.removeEventListener('change', followSystem);
+  };
+}

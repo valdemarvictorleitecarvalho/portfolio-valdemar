@@ -6,7 +6,7 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
       Covers: R1, R12, R16 / CA1 (name and role)        Test: `pnpm check && pnpm test:e2e`
       Likely files: `src/app/*`, `src/shared/design/tokens.css`, `react-router.config.ts`, `.github/workflows/ci.yml`
       Track: delegated
-- [ ] F2: Light and dark themes, saved and with no flash on load
+- [x] F2: Light and dark themes, saved and with no flash on load
       Covers: R2 / CA2        Test: `pnpm test theme && pnpm test:e2e theme`
       Likely files: `src/features/theme/*`, `src/app/root.tsx`
       Track: delegated

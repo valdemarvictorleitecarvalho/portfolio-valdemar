@@ -1,0 +1,19 @@
+import moon from '@phosphor-icons/core/regular/moon.svg?url';
+import sun from '@phosphor-icons/core/regular/sun.svg?url';
+import type { CSSProperties } from 'react';
+
+const icons = { moon, sun };
+
+/** Names of the Phosphor icons in use. Add one by importing its SVG above. */
+export type IconName = keyof typeof icons;
+
+/**
+ * Draws a Phosphor icon in the current text colour.
+ *
+ * It masks the original SVG instead of using the React package, which ships six weights of every icon.
+ * It is always decorative: the control around it carries the label.
+ */
+export function Icon({ name, className = '' }: { name: IconName; className?: string }) {
+  const style = { '--icon': `url("${icons[name]}")` } as CSSProperties;
+  return <span aria-hidden="true" className={`icon ${className}`} style={style} />;
+}

@@ -18,7 +18,7 @@ const profiles = [
 /** Plain first version of the home. The stage grows around this content in later slices. */
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-svh max-w-page flex-col justify-between gap-12 p-4 tablet:p-8 desktop:p-12">
+    <main className="mx-auto flex min-h-svh max-w-page flex-col justify-between gap-12 p-4 pt-24 tablet:p-8 tablet:pt-24 desktop:p-12 desktop:pt-24">
       <h1 className="font-name font-name text-name">{owner.name}</h1>
       <div className="max-w-lede">
         <p className="text-lead">

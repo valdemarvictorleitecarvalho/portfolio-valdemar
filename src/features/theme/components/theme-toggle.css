@@ -1,0 +1,18 @@
+/* Only while the theme changes, so that page transitions keep their own animation. */
+[data-changing-theme]::view-transition-old(root) {
+  animation: none;
+}
+
+[data-changing-theme]::view-transition-new(root) {
+  animation: theme-open var(--duration-theme) var(--ease-in-out);
+}
+
+@keyframes theme-open {
+  from {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+
+  to {
+    clip-path: circle(150vmax at var(--theme-x) var(--theme-y));
+  }
+}

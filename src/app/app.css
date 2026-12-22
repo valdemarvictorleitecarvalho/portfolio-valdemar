@@ -36,3 +36,25 @@
     outline-offset: 4px;
   }
 }
+
+@layer components {
+  .icon {
+    flex: none;
+    width: var(--spacing-6);
+    height: var(--spacing-6);
+    background: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  .press {
+    transition: transform var(--duration-press) var(--ease-out);
+  }
+
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  .site-header {
+    background: linear-gradient(var(--color-paper) 60%, transparent);
+  }
+}

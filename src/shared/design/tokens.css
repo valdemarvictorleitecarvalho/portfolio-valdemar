@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
  * The only place where raw values are allowed. Reasons and contrast ratios are in
  * docs/design/research.md. Resetting the Tailwind scales makes anything outside
@@ -57,6 +59,11 @@
   --ease-*: initial;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --duration-press: 120ms;
+  --duration-hover: 160ms;
+  --duration-menu: 180ms;
+  --duration-theme: 620ms;
 }
 
 @theme inline {
