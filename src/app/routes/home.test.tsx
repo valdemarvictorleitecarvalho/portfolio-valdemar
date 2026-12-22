@@ -16,6 +16,7 @@ const loaderData = {
   practice: practiceFor('en'),
   experience: experienceFor('en'),
   skills: skillsFor('en'),
+  resume: undefined,
 };
 
 describe('home', () => {
@@ -29,11 +30,11 @@ describe('home', () => {
   it('links to the public profiles', () => {
     renderPage(<Home loaderData={loaderData} />);
 
-    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: 'GitHub' })[0]).toHaveAttribute(
       'href',
       'https://github.com/valdemarvictorleitecarvalho',
     );
-    expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: 'LinkedIn' })[0]).toHaveAttribute(
       'href',
       'https://linkedin.com/in/valdemar-victor-carvalho',
     );

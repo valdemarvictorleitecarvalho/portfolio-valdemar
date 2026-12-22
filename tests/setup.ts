@@ -12,9 +12,10 @@ window.matchMedia ??= (query) =>
 // and the drawing itself is tested in a real browser (e2e/portrait.spec.ts).
 Object.defineProperty(document, 'fonts', { value: { load: () => new Promise(() => {}) } });
 
-// jsdom lays nothing out, so there is never a new size to report.
-window.ResizeObserver ??= class {
+// jsdom lays nothing out, so there is never a new size to report and nothing comes into view.
+class QuietObserver {
   observe() {}
   unobserve() {}
   disconnect() {}
-};
+}
+Object.assign(window, { ResizeObserver: QuietObserver, IntersectionObserver: QuietObserver });

@@ -20,6 +20,15 @@ export const ptBr: Messages = {
     codeOf: 'Ler o código do {title}',
     sampleData: 'Dados de exemplo',
   },
+  contact: {
+    heading: 'Escreva para mim',
+    lead: 'Leio e-mails em português, inglês e um pouco de espanhol. Moro em Campina Grande (UTC-3) e estou aberto a trabalho remoto.',
+    copy: 'Copiar e-mail',
+    copied: 'Copiado',
+    blocked: 'Selecione o texto',
+    resume: 'Currículo (PDF)',
+    noScript: 'Meu endereço só aparece com o JavaScript ligado. O LinkedIn funciona sem ele.',
+  },
   build: {
     built: 'Esta página saiu do commit {commit} em {date}.',
     clock: 'Agora são {time} em Campina Grande.',
@@ -27,6 +36,8 @@ export const ptBr: Messages = {
   header: {
     home: 'Valdemar Carvalho, início',
     language: 'Idioma',
+    work: 'Projetos',
+    contact: 'Contato',
     toDark: 'Mudar para o tema escuro',
     toLight: 'Mudar para o tema claro',
   },

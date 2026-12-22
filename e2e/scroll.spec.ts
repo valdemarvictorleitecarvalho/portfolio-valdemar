@@ -3,17 +3,17 @@ import { expect, type Page, test } from '@playwright/test';
 
 const project = (page: Page, name: string) => page.getByRole('article', { name });
 const real = (page: Page, name: string) =>
-  page.locator('.stage').getByRole('link', { name, exact: true }).locator('.sheet-real');
+  page.locator('section.stage').getByRole('link', { name, exact: true }).locator('.sheet-real');
 const opacity = (page: Page, name: string) =>
   project(page, name).evaluate((element) => Number(getComputedStyle(element).opacity));
 const ready = async (page: Page, address = '/') => {
   await page.goto(address);
-  await expect(page.locator('.stage')).toHaveAttribute('data-ready', '', { timeout: 15_000 });
+  await expect(page.locator('section.stage')).toHaveAttribute('data-ready', '', { timeout: 15_000 });
 };
 
 test('choosing a project takes it out of the orbit and builds its screen', async ({ page }) => {
   await ready(page);
-  await page.locator('.stage').getByRole('link', { name: 'OckhamLink', exact: true }).press('Enter');
+  await page.locator('section.stage').getByRole('link', { name: 'OckhamLink', exact: true }).press('Enter');
 
   await expect.poll(() => opacity(page, 'OckhamLink')).toBe(1);
   await expect.poll(() => opacity(page, 'VSentinel')).toBe(0);
@@ -59,7 +59,7 @@ test('goes straight to a project, without showing the others on the way', async 
     };
     look();
   });
-  await page.locator('.stage').getByRole('link', { name: 'TiaBete', exact: true }).press('Enter');
+  await page.locator('section.stage').getByRole('link', { name: 'TiaBete', exact: true }).press('Enter');
   await expect.poll(() => opacity(page, 'TiaBete')).toBe(1);
 
   expect(await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen])).toEqual([
@@ -69,7 +69,7 @@ test('goes straight to a project, without showing the others on the way', async 
 
 test('the back button returns to the orbit', async ({ page }) => {
   await ready(page);
-  await page.locator('.stage').getByRole('link', { name: 'Data Portal', exact: true }).press('Enter');
+  await page.locator('section.stage').getByRole('link', { name: 'Data Portal', exact: true }).press('Enter');
   await expect.poll(() => opacity(page, 'Data Portal')).toBe(1);
 
   await page.goBack();
@@ -93,11 +93,11 @@ test('another screen of the project can take the large place', async ({ page }) 
   await expect.poll(() => opacity(page, 'VSentinel')).toBe(1);
   const width = (screen: number) =>
     page
-      .locator(`.sheet[data-project="0"][data-screen="${screen}"]`)
+      .locator(`section.stage .sheet[data-project="0"][data-screen="${screen}"]`)
       .evaluate((element) => element.getBoundingClientRect().width);
   expect(await width(0)).toBeGreaterThan(2 * (await width(1)));
 
-  const second = await page.locator('.sheet[data-project="0"][data-screen="1"]').boundingBox();
+  const second = await page.locator('section.stage .sheet[data-project="0"][data-screen="1"]').boundingBox();
   await page.mouse.click(
     (second?.x ?? 0) + (second?.width ?? 0) / 2,
     (second?.y ?? 0) + (second?.height ?? 0) / 2,
@@ -111,7 +111,7 @@ test('another screen of the project can take the large place', async ({ page }) 
 test('a finished screen is sharp, and the lens magnifies it instead of drawing over it', async ({ page }) => {
   await ready(page, '/#vsentinel');
   await expect(real(page, 'VSentinel')).toHaveCSS('clip-path', 'none');
-  const main = page.locator('.sheet[data-project="0"][data-screen="0"]');
+  const main = page.locator('section.stage .sheet[data-project="0"][data-screen="0"]');
 
   // Painted at least as large as it is shown, with an image that has enough pixels.
   await expect
@@ -151,7 +151,7 @@ test.describe('on a phone', () => {
     await expect.poll(() => opacity(page, 'Data Portal')).toBe(1);
 
     const screen = await page
-      .locator('.stage')
+      .locator('section.stage')
       .getByRole('link', { name: 'Data Portal', exact: true })
       .boundingBox();
     const text = await project(page, 'Data Portal').boundingBox();
@@ -168,7 +168,7 @@ for (const { name, width, height } of [
     await page.setViewportSize({ width, height });
     await ready(page);
 
-    const face = await page.locator('.stage canvas').boundingBox();
+    const face = await page.locator('section.stage canvas').boundingBox();
     const intro = await page.locator('.stage-corner[data-intro]').boundingBox();
     if (!face || !intro) throw new Error('The stage is not on the page');
     const below = intro.y > face.y + face.height * 0.95;

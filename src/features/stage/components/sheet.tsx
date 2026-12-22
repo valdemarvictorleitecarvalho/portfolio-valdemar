@@ -10,6 +10,8 @@ type SheetProps = {
   /** Position of the project in the list, and of the screen in the project. */
   project: number;
   position: number;
+  /** For the closing scene, where the keyboard and screen readers have already met every project. */
+  decorative?: boolean;
 };
 
 /**
@@ -19,7 +21,7 @@ type SheetProps = {
  * It is a router link and not a plain one. A plain link to a hash leaves no mark in the history, and the router
  * would then bring back the scroll position of another page over it.
  */
-export function Sheet({ screen, slug, title, project, position }: SheetProps) {
+export function Sheet({ screen, slug, title, project, position, decorative = false }: SheetProps) {
   const { width, height, src, srcSet, sketch, drawing } = screen;
   const style = {
     '--ratio': width / height,
@@ -35,7 +37,7 @@ export function Sheet({ screen, slug, title, project, position }: SheetProps) {
       data-screen={position}
       data-drawing={drawing}
       draggable={false}
-      {...(position === 0 ? { 'aria-label': title } : { 'aria-hidden': true, tabIndex: -1 })}
+      {...(position === 0 && !decorative ? { 'aria-label': title } : { 'aria-hidden': true, tabIndex: -1 })}
     >
       <span className="sheet-drawing">
         <span className="sheet-ink" />

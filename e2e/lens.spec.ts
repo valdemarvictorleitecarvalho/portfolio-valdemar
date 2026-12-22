@@ -22,7 +22,7 @@ const patch = (page: Page, x: number, y: number) =>
 /** The portrait assembles on load, so tests wait until it is whole. */
 const ready = async (page: Page) => {
   await page.goto('/');
-  await expect(page.locator('.stage')).toHaveAttribute('data-ready', '');
+  await expect(page.locator('section.stage')).toHaveAttribute('data-ready', '');
 };
 
 test('the lens brings detail to where the pointer is', async ({ page }) => {

@@ -15,11 +15,12 @@
     "portrait:build": "node scripts/generate-ascii.ts",
     "commits:collect": "node scripts/collect-commits.ts",
     "screens:build": "node scripts/generate-screens.ts",
+    "check:output": "node scripts/check-output.ts",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check": "pnpm lint && pnpm test && pnpm build"
+    "check": "pnpm lint && pnpm test && pnpm build && pnpm check:output"
   },
   "dependencies": {
     "country-flag-icons": "^1.6.20",

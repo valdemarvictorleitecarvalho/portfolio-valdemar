@@ -1,0 +1,13 @@
+/* All the labels share one place, so the button never changes width. */
+.copy-labels {
+  display: grid;
+}
+
+.copy-labels > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.copy-labels > [data-current] {
+  visibility: visible;
+}

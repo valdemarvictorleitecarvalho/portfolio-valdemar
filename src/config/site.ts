@@ -5,6 +5,10 @@ export const owner = {
   timeZone: 'America/Fortaleza',
   github: 'https://github.com/valdemarvictorleitecarvalho',
   linkedin: 'https://linkedin.com/in/valdemar-victor-carvalho',
+  /** In base64, because the plain address must not be in any file of the site. `pnpm check` looks for it. */
+  encodedEmail: 'dmFsZGVtYXJ2aWN0b3JsZWl0ZUBnbWFpbC5jb20=',
+  /** File in `public`. The link appears once it is there. It must not have the phone number. */
+  resume: 'valdemar-carvalho-resume.pdf',
 } as const;
 
 /** Facts about the site itself. */

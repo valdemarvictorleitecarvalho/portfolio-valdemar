@@ -58,3 +58,25 @@ export function sceneAt(scroll: number, projects: number): Scene {
     }),
   };
 }
+
+/**
+ * How far the closing scene is, by how much of a screen is left until it fills the window. The face comes back
+ * first, and the projects follow it into the orbit.
+ */
+export function gathering(left: number): { scatter: number; orbiting: number } {
+  const arrived = 1 - clamp(left);
+  return { scatter: 1 - smooth(arrived / 0.85), orbiting: smooth((arrived - 0.55) / 0.4) };
+}
+
+/** A rectangle on the stage, by its middle and half of each side. */
+export type Area = { x: number; y: number; halfWidth: number; halfHeight: number };
+
+/** Pixels between a sheet and the text where the sheet starts to fade. */
+const FADE = 72;
+
+/** How visible a sheet can be next to a text, from 0, over it, to 1, clear of it. Text always wins. */
+export function clearOf(text: Area, sheet: Area): number {
+  const sideways = Math.abs(sheet.x - text.x) - sheet.halfWidth - text.halfWidth;
+  const upwards = Math.abs(sheet.y - text.y) - sheet.halfHeight - text.halfHeight;
+  return smooth(Math.max(sideways, upwards) / FADE + 0.5);
+}

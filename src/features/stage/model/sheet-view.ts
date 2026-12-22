@@ -115,7 +115,7 @@ export function placeSheet(sheet: SheetView, moment: SheetMoment) {
   pen.style.transform = `translateX(${reveal * sheet.layout}px)`;
 
   // Over a drawing the lens shows the real screen. Over a finished screen there is nothing to reveal, so it magnifies.
-  const magnifying = finished && large && radius > 1;
+  const magnifying = finished && seen && radius > 1;
   zoom.style.visibility = magnifying ? 'visible' : 'hidden';
   if (!magnifying) return;
   const sizes = `${Math.ceil(sheet.layout * MAGNIFY)}px`;

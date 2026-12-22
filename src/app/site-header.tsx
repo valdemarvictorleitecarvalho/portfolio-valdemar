@@ -13,6 +13,14 @@ export function SiteHeader() {
       <Link className="mr-auto py-2" to={home} aria-label={messages.header.home}>
         {owner.name}
       </Link>
+      <nav className="mr-4 hidden gap-6 tablet:flex">
+        <Link className="py-2" to={`${home}#work`}>
+          {messages.header.work}
+        </Link>
+        <Link className="py-2" to={`${home}#contact`}>
+          {messages.header.contact}
+        </Link>
+      </nav>
       <LanguageMenu />
       <ThemeToggle labels={messages.header} />
     </header>

@@ -1,10 +1,11 @@
 import { expect, type Page, test } from '@playwright/test';
 
 const names = ['VSentinel', 'OckhamLink', 'Data Portal', 'TiaBete'];
-const sheet = (page: Page, name: string) => page.locator('.stage').getByRole('link', { name, exact: true });
+const sheet = (page: Page, name: string) =>
+  page.locator('section.stage').getByRole('link', { name, exact: true });
 const ready = async (page: Page) => {
   await page.goto('/');
-  await expect(page.locator('.stage')).toHaveAttribute('data-ready', '', { timeout: 15_000 });
+  await expect(page.locator('section.stage')).toHaveAttribute('data-ready', '', { timeout: 15_000 });
 };
 /** Back to the orbit, with the picture settled. */
 const backToOrbit = async (page: Page) => {
@@ -22,7 +23,9 @@ const onStage = (page: Page) =>
 const pointOn = (page: Page, project: number, screen: number) =>
   page.evaluate(
     ([project, screen]) => {
-      const element = document.querySelector(`.sheet[data-project="${project}"][data-screen="${screen}"]`);
+      const element = document.querySelector(
+        `section.stage .sheet[data-project="${project}"][data-screen="${screen}"]`,
+      );
       const box = element?.getBoundingClientRect();
       if (!element || !box) return null;
       for (const [across, down] of [
@@ -44,7 +47,7 @@ const pointOn = (page: Page, project: number, screen: number) =>
 
 test('projects pass behind and in front of the head', async ({ page }) => {
   await ready(page);
-  const layers = await page.locator('.stage').evaluate((stage) => {
+  const layers = await page.locator('section.stage').evaluate((stage) => {
     const layer = (element: Element | null) => Number(element && getComputedStyle(element).zIndex);
     const head = layer(stage.querySelector('canvas'));
     const sheets = [...stage.querySelectorAll('.sheet')].map(layer);
@@ -59,7 +62,7 @@ test('every screen in the orbit opens its own project', async ({ page }) => {
   test.setTimeout(120_000);
   await ready(page);
   const screens = await page
-    .locator('.sheet')
+    .locator('section.stage .sheet')
     .evaluateAll((sheets) =>
       sheets.map((element) => [
         Number((element as HTMLElement).dataset.project),
@@ -74,8 +77,9 @@ test('every screen in the orbit opens its own project', async ({ page }) => {
     const covered = await page.evaluate(
       ([project, screen]) =>
         Number(
-          document.querySelector<HTMLElement>(`.sheet[data-project="${project}"][data-screen="${screen}"]`)
-            ?.style.zIndex,
+          document.querySelector<HTMLElement>(
+            `section.stage .sheet[data-project="${project}"][data-screen="${screen}"]`,
+          )?.style.zIndex,
         ) < 3,
       [project, screen],
     );
@@ -145,7 +149,7 @@ test('with the keyboard, the lens goes to each project in order and Enter opens 
     await expect
       .poll(async () => {
         const box = await sheet(page, name).boundingBox();
-        const lens = await page.locator('.stage-lens').boundingBox();
+        const lens = await page.locator('section.stage .stage-lens').boundingBox();
         if (!box || !lens) return Number.POSITIVE_INFINITY;
         const across = lens.x + lens.width / 2 - box.x - box.width / 2;
         return Math.hypot(across, lens.y + lens.height / 2 - box.y - box.height / 2);
@@ -178,7 +182,7 @@ test.describe('with reduced motion', () => {
 
   test('there is no orbit, only the list (CA5)', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.sheet')).toHaveCount(0);
+    await expect(page.locator('section.stage .sheet')).toHaveCount(0);
     for (const name of names) await expect(page.getByRole('article', { name })).toBeVisible();
   });
 });

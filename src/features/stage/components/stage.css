@@ -22,6 +22,34 @@
   container-type: size;
 }
 
+.finale {
+  position: relative;
+}
+
+.finale .stage {
+  height: 72svh;
+}
+
+.finale-text {
+  padding: var(--spacing-6) var(--spacing-4) var(--spacing-16);
+}
+
+@media (width >= 1024px) {
+  /* Taller than a short window, so the text always has room below the orbit. */
+  .finale .stage {
+    height: max(100svh, 840px);
+  }
+
+  .finale-text {
+    position: absolute;
+    bottom: var(--spacing-12);
+    left: var(--spacing-12);
+    z-index: 10;
+    max-width: var(--container-lede);
+    padding: 0;
+  }
+}
+
 .stage-track[data-scrolls] {
   /* The scroll of the scenes plus the screen that shows them. */
   height: calc((var(--length) + 1) * 100svh);
@@ -54,6 +82,10 @@
   /* The fill covers the inner half of the stroke, which leaves a clean outline of half this width. */
   -webkit-text-stroke: 3px var(--color-ink);
   paint-order: stroke fill;
+}
+
+.finale .stage-name {
+  color: var(--color-ink);
 }
 
 .stage-name-solid {
@@ -151,6 +183,11 @@
   display: none;
 }
 
+/* On a phone the text of the closing scene is below it, so the face can use the whole height. */
+.finale .stage-scene {
+  --face-size: min(116cqw, 86cqh);
+}
+
 .stage-face {
   position: absolute;
   z-index: 3;
@@ -181,6 +218,10 @@
 @media (width >= 1024px) {
   .stage-scene {
     --margin: var(--spacing-12);
+  }
+
+  .stage-scene,
+  .finale .stage-scene {
     --face-size: min(84cqh, 60cqw);
   }
 

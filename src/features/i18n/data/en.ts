@@ -19,6 +19,15 @@ export const en = {
     codeOf: 'Read the code of {title}',
     sampleData: 'Sample data',
   },
+  contact: {
+    heading: 'Write to me',
+    lead: 'I read email in English, Portuguese and basic Spanish. I live in Campina Grande, Brazil (UTC-3), and I am open to remote work.',
+    copy: 'Copy email',
+    copied: 'Copied',
+    blocked: 'Select it instead',
+    resume: 'Resume (PDF)',
+    noScript: 'My address only shows up with JavaScript on. LinkedIn works without it.',
+  },
   build: {
     built: 'This page was built from commit {commit} on {date}.',
     clock: 'It is {time} in Campina Grande.',
@@ -26,6 +35,8 @@ export const en = {
   header: {
     home: 'Valdemar Carvalho, home',
     language: 'Language',
+    work: 'Work',
+    contact: 'Contact',
     toDark: 'Switch to dark theme',
     toLight: 'Switch to light theme',
   },

@@ -1,7 +1,7 @@
 /** Below this width the orbit is larger than the screen, so sheets come and go at the sides. */
 const NARROW = 1024;
 /** The path leans to one side, which leaves room for the text in the bottom left corner. */
-const TILT = (8 * Math.PI) / 180;
+const TILT = 8;
 /** How far sheets move towards the viewer in front, and away behind the head. */
 const DEPTH = 160;
 /** Most degrees a sheet turns to follow the curve. It turns the other way, and less, behind the head. */
@@ -25,7 +25,8 @@ export type StageGeometry = {
   screensInOrbit: number;
 };
 
-export function stageGeometry(width: number, height: number): StageGeometry {
+/** `tilt` is in degrees. The closing scene leans more, because its text is taller. */
+export function stageGeometry(width: number, height: number, tilt = TILT): StageGeometry {
   const narrow = width < NARROW;
   const radiusX = narrow ? width * 0.62 : Math.min(width * 0.43, height * 0.86);
   const wide = narrow ? width * 0.27 : Math.min(width / 1440, height / 900) * 208;
@@ -37,7 +38,7 @@ export function stageGeometry(width: number, height: number): StageGeometry {
     centreY: height * (narrow ? 0.47 : 0.555),
     radiusX,
     radiusY: narrow ? width * 0.2 : radiusX * 0.29,
-    tilt: TILT,
+    tilt: (tilt * Math.PI) / 180,
     sheetWidth: { wide, upright: wide * 0.52 },
     screensInOrbit: narrow ? 2 : Number.POSITIVE_INFINITY,
   };

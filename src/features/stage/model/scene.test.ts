@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sceneAt, stopOf, trackLength } from './scene';
+import { clearOf, gathering, sceneAt, stopOf, trackLength } from './scene';
 
 const PROJECTS = 4;
 const at = (scroll: number) => sceneAt(scroll, PROJECTS);
@@ -52,5 +52,32 @@ describe('sceneAt', () => {
     const end = at(trackLength(PROJECTS));
     expect(end.focus).toBe(3);
     expect(end.text[3]).toBe(1);
+  });
+});
+
+describe('gathering', () => {
+  it('starts empty and ends complete, with the whole face there before the projects', () => {
+    expect(gathering(1)).toEqual({ scatter: 1, orbiting: 0 });
+    expect(gathering(0.4).orbiting).toBeLessThan(0.1);
+    expect(gathering(0)).toEqual({ scatter: 0, orbiting: 1 });
+    // Past the end, for example with a rubber band scroll.
+    expect(gathering(-0.2)).toEqual({ scatter: 0, orbiting: 1 });
+  });
+});
+
+describe('clearOf', () => {
+  const text = { x: 0, y: 0, halfWidth: 100, halfHeight: 50 };
+  const sheet = { x: 0, y: 0, halfWidth: 40, halfHeight: 20 };
+
+  it('hides a sheet that would cover the text, and leaves the others alone', () => {
+    expect(clearOf(text, sheet)).toBe(0);
+    expect(clearOf(text, { ...sheet, x: 200 })).toBe(1);
+    expect(clearOf(text, { ...sheet, y: -120 })).toBe(1);
+  });
+
+  it('fades on the way', () => {
+    const near = clearOf(text, { ...sheet, x: 140 });
+    expect(near).toBeGreaterThan(0);
+    expect(near).toBeLessThan(1);
   });
 });
