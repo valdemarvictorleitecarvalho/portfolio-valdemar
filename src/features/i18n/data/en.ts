@@ -6,6 +6,7 @@ export const en = {
       'Software engineer in Campina Grande, Brazil. I led a team of 4 engineers building the backend of an AI code review platform.',
     role: 'Software engineer.',
     lede: 'I led a team of 4 engineers building the backend of an AI code review platform.',
+    work: 'See the work',
   },
   stage: {
     portrait: 'Portrait of Valdemar Carvalho drawn with text characters',

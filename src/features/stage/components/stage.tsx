@@ -1,58 +1,113 @@
-import { Fragment, type ReactNode, useRef } from 'react';
+import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef } from 'react';
 import { owner } from '@/config/site';
 import { useLocale } from '@/features/i18n';
-import type { Project } from '@/features/projects';
+import { type Project, ProjectList, ProjectText } from '@/features/projects';
 import { useReducedMotion } from '@/shared/lib/motion';
 import { useStage } from '../hooks/use-stage';
+import { stopOf, trackLength } from '../model/scene';
 import { Lens } from './lens';
 import { OrbitPath } from './orbit-path';
 import { DetailSheet, ProjectSheet } from './sheet';
 import './stage.css';
 import './sheet.css';
 
+/** Invisible marks along the scroll, one per project, so links and the address bar can point to a project. */
+function Stops({ projects }: { projects: Project[] }) {
+  const at = (index: number) => ({ '--at': stopOf(index) }) as CSSProperties;
+  return (
+    <>
+      <span id="work" className="stage-stop-work" style={at(0)} />
+      {projects.map(({ slug }, i) => (
+        <span key={slug} id={slug} className="stage-stop" style={at(i)} />
+      ))}
+    </>
+  );
+}
+
 /**
- * First screen: the name as an outline, the portrait in front of it with the projects in orbit, and the
- * introduction in the corner. With reduced motion there is no orbit, since the project list tells the same.
+ * First screen and selected work: the name as an outline, the portrait in front of it and the projects in orbit.
+ * Scrolling takes each project out of the orbit and turns its drawing into the real screen.
+ *
+ * With reduced motion or without JavaScript, the first screen is still and the projects are a plain list below it.
  */
 export function Stage({ projects, children }: { projects: Project[]; children: ReactNode }) {
-  const reducedMotion = useReducedMotion();
-  const { stage: text } = useLocale().messages;
+  const { stage: text, projects: projectText } = useLocale().messages;
   const [firstName] = owner.name.split(' ');
+  const reducedMotion = useReducedMotion();
+  const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const lens = useRef<SVGSVGElement>(null);
-  const solidName = useRef<HTMLSpanElement>(null);
-  const { writing, retype } = useStage({ stage, canvas, lens, solidName });
+  const { writing, retype } = useStage({ track, stage, reducedMotion });
+
+  // The page arrives with the plain list, so a link to a project has to be followed again once the stage exists.
+  useEffect(() => {
+    if (reducedMotion || !location.hash) return;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  }, [reducedMotion]);
 
   return (
-    <section ref={stage} className="stage">
-      <div className="stage-scene">
-        <h1 className="sr-only">{owner.name}</h1>
-        <div className="stage-name" aria-hidden="true">
-          {firstName}
-          <span ref={solidName} className="stage-name-solid">
-            {firstName}
-          </span>
-        </div>
-        <canvas ref={canvas} role="img" aria-label={text.portrait} className="stage-face" />
-        {!reducedMotion && (
-          <>
-            <OrbitPath half="back" />
-            <OrbitPath half="front" />
-            {projects.map((project) => (
-              <Fragment key={project.slug}>
-                <ProjectSheet project={project} />
-                <DetailSheet project={project} />
-              </Fragment>
-            ))}
-          </>
-        )}
-        <Lens ref={lens} />
-        <div className="stage-lede max-w-lede">{children}</div>
-        <button type="button" className="stage-retype link" onClick={() => retype()}>
-          {writing === 'characters' ? text.toCommits : text.toCharacters}
-        </button>
+    <>
+      <div
+        ref={track}
+        className="stage-track"
+        data-scrolls={reducedMotion ? undefined : ''}
+        style={{ '--length': trackLength(projects.length) } as CSSProperties}
+      >
+        {!reducedMotion && <Stops projects={projects} />}
+        <section ref={stage} className="stage">
+          <div className="stage-scene">
+            <h1 className="sr-only">{owner.name}</h1>
+            <div className="stage-name" aria-hidden="true">
+              {firstName}
+              <span className="stage-name-solid">{firstName}</span>
+            </div>
+            <canvas role="img" aria-label={text.portrait} className="stage-face" />
+            {!reducedMotion && (
+              <>
+                <OrbitPath half="back" />
+                <OrbitPath half="front" />
+                <h2 className="sr-only">{projectText.heading}</h2>
+                {projects.map((project, i) => (
+                  <Fragment key={project.slug}>
+                    <ProjectSheet project={project} index={i} />
+                    <DetailSheet project={project} index={i} />
+                  </Fragment>
+                ))}
+              </>
+            )}
+            <Lens />
+            <div data-intro="" className="stage-corner max-w-lede">
+              {children}
+            </div>
+            <button type="button" data-intro="" className="stage-retype link" onClick={() => retype()}>
+              {writing === 'characters' ? text.toCommits : text.toCharacters}
+            </button>
+            {!reducedMotion &&
+              projects.map((project, i) => (
+                <article
+                  key={project.slug}
+                  data-project={i}
+                  data-project-text=""
+                  aria-labelledby={`${project.slug}-title`}
+                  className="stage-corner stage-project max-w-project"
+                >
+                  <ProjectText project={project} />
+                </article>
+              ))}
+          </div>
+        </section>
       </div>
-    </section>
+      {reducedMotion && (
+        <section
+          id="work"
+          aria-labelledby="work-title"
+          className="mx-auto max-w-page scroll-mt-24 px-4 py-32 tablet:px-8 desktop:px-12"
+        >
+          <h2 id="work-title" className="sr-only">
+            {projectText.heading}
+          </h2>
+          <ProjectList projects={projects} />
+        </section>
+      )}
+    </>
   );
 }

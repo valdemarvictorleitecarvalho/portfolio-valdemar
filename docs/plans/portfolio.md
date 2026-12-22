@@ -30,7 +30,7 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
       Covers: R4 / CA13        Test: `pnpm test orbit && pnpm test:e2e orbit`
       Likely files: `src/features/stage/{model,hooks,components}/*`
       Track: delegated
-- [ ] F8: Scroll takes each project out of the orbit and turns its drawing into the screen
+- [x] F8: Scroll takes each project out of the orbit and turns its drawing into the screen
       Covers: R3, R4 / CA5        Test: `pnpm test scene && pnpm test:e2e scroll`
       Likely files: `src/features/stage/model/scene.ts`, `scripts/generate-drawings.ts`
       Track: delegated

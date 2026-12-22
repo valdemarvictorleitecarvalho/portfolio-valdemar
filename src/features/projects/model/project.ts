@@ -12,7 +12,14 @@ const diagram = size.extend({
   accent: z.array(z.string()).default([]),
   /** Named parts. Names are product or technical terms, so they are the same in every language. */
   nodes: z.array(
-    size.extend({ label: z.string().min(1), x: z.number(), y: z.number(), round: z.boolean().optional() }),
+    size.extend({
+      label: z.string().min(1),
+      x: z.number(),
+      y: z.number(),
+      round: z.boolean().optional(),
+      /** Only the name, for a part that already has a shape in the paths. */
+      bare: z.boolean().optional(),
+    }),
   ),
 });
 

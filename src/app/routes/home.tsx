@@ -1,6 +1,5 @@
 import { owner } from '@/config/site';
 import { localeFromPath, useLocale } from '@/features/i18n';
-import { ProjectList } from '@/features/projects';
 import { projectsFor } from '@/features/projects/index.server';
 import { Stage } from '@/features/stage';
 import type { Route } from './+types/home';
@@ -16,7 +15,7 @@ export function loader({ url }: Route.LoaderArgs) {
 
 /** Home page. */
 export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderData'>) {
-  const { home, projects } = useLocale().messages;
+  const { home } = useLocale().messages;
 
   return (
     <main>
@@ -26,7 +25,12 @@ export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderD
         <p className="text-lead">
           <strong className="font-strong">{home.role}</strong> {home.lede}
         </p>
-        <ul className="mt-4 flex gap-6">
+        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+          <li>
+            <a className="link" href="#work">
+              {home.work}
+            </a>
+          </li>
           {profiles.map(({ label, href }) => (
             <li key={label}>
               <a className="link" href={href}>
@@ -36,16 +40,6 @@ export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderD
           ))}
         </ul>
       </Stage>
-      <section
-        id="work"
-        aria-labelledby="work-title"
-        className="mx-auto max-w-page scroll-mt-24 px-4 py-32 tablet:px-8 desktop:px-12"
-      >
-        <h2 id="work-title" className="sr-only">
-          {projects.heading}
-        </h2>
-        <ProjectList projects={loaderData.projects} />
-      </section>
     </main>
   );
 }

@@ -20,9 +20,9 @@ export function Diagram({ diagram, built }: { diagram: ProjectDiagram; built: bo
       {accent.map((path) => (
         <path key={path} className="diagram-accent" d={path} />
       ))}
-      {nodes.map(({ label, x, y, width: w, height: h, round }) => (
+      {nodes.map(({ label, x, y, width: w, height: h, round, bare }) => (
         <g key={label}>
-          <rect x={x} y={y} width={w} height={h} rx={round ? h / 2 : 0} />
+          {!bare && <rect x={x} y={y} width={w} height={h} rx={round ? h / 2 : 0} />}
           {built && (
             <text x={x + w / 2} y={y + h / 2}>
               {label}

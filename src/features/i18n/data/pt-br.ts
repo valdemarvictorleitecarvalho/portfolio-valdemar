@@ -7,6 +7,7 @@ export const ptBr: Messages = {
       'Engenheiro de software em Campina Grande. Liderei um time de 4 engenheiros no backend de uma plataforma de code review com IA.',
     role: 'Engenheiro de software.',
     lede: 'Liderei um time de 4 engenheiros no backend de uma plataforma de code review com IA.',
+    work: 'Ver os projetos',
   },
   stage: {
     portrait: 'Retrato de Valdemar Carvalho desenhado com caracteres',

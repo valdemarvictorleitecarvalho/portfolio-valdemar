@@ -33,6 +33,8 @@ export type FaceMoment = {
   now: number;
   /** From 0, an empty canvas, to 1, the whole face. */
   assembly: number;
+  /** From 0, the whole face, to 1, when its characters have flown away. */
+  scatter: number;
   /** Where the fine face shows through. */
   lens: (Point & { radius: number }) | null;
 };
@@ -44,8 +46,8 @@ export type Face = {
   /** Draws the finished face, with nothing moving. */
   drawStill: () => void;
   draw: (moment: FaceMoment) => void;
-  /** Rewrites the face from a point outwards, and says what it is written with from now on. */
-  retype: (from: Point) => Writing;
+  /** Rewrites the face from a point outwards, or from its middle, and says what it is written with from now on. */
+  retype: (from?: Point) => Writing;
   dispose: () => void;
 };
 
@@ -157,6 +159,23 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
     }
   }
 
+  /** The characters leave from the top down, each at its own moment, away from the middle and thinner. */
+  function drawScatter(amount: number) {
+    context.globalAlpha = Math.max(0, 1 - amount * 4);
+    context.drawImage(silhouette, 0, 0);
+    context.globalAlpha = 1;
+    for (const cell of cells) {
+      const { x, y } = cell;
+      const own = amount * 1.5 - scramble(x, y) * 0.5 - (1 - y / grid.rows) * 0.12;
+      if (own >= 1) continue;
+      const gone = Math.max(0, own);
+      const [right, down] = [x / grid.columns - 0.5, y / grid.rows - 0.5];
+      const drift = gone * gone * canvas.width * 0.45;
+      const level = Math.round(levelOf(cell) * (1 - gone));
+      stamp(context, atlas, level, x * atlas.width + right * drift, y * atlas.height + down * drift * 0.7);
+    }
+  }
+
   function drawRipple(now: number, { x, y, start, to }: NonNullable<typeof ripple>) {
     const size = canvas.width;
     const radius = ((now - start) / RETYPE_TIME) * size * 1.25;
@@ -245,15 +264,17 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.drawImage(pageOf(writing), 0, 0);
     },
-    draw({ now, assembly, lens }) {
+    draw({ now, assembly, scatter, lens }) {
       context.clearRect(0, 0, canvas.width, canvas.height);
       if (assembly < 1) return drawAssembly(now, assembly);
+      if (scatter > 0) return drawScatter(scatter);
       context.drawImage(pageOf(writing), 0, 0);
       if (ripple) drawRipple(now, ripple);
       else if (writing === 'characters') drawTwinkle(now);
       if (lens) drawLens(lens);
     },
-    retype({ x, y }) {
+    retype(from) {
+      const { x, y } = from ?? { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 };
       const to = (ripple?.to ?? writing) === 'characters' ? 'commits' : 'characters';
       if (ripple) writing = ripple.to;
       ripple = { x, y, to, start: performance.now() };

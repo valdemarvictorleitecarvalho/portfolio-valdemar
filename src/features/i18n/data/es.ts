@@ -8,6 +8,7 @@ export const es: Messages = {
       'Ingeniero de software en Campina Grande, Brasil. Lideré un equipo de 4 ingenieros en el backend de una plataforma de revisión de código con IA.',
     role: 'Ingeniero de software.',
     lede: 'Lideré un equipo de 4 ingenieros en el backend de una plataforma de revisión de código con IA.',
+    work: 'Ver los proyectos',
   },
   stage: {
     portrait: 'Retrato de Valdemar Carvalho dibujado con caracteres',

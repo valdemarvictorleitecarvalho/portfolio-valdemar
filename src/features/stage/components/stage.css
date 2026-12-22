@@ -2,6 +2,16 @@
  * The stage fills the first screen. Its measures depend on the screen and not on the spacing scale,
  * so they live here, named, and nowhere else.
  */
+.stage-track {
+  position: relative;
+}
+
+.stage-stop,
+.stage-stop-work {
+  position: absolute;
+  top: calc(var(--at) * 100svh);
+}
+
 .stage {
   position: relative;
   height: 100svh;
@@ -10,6 +20,16 @@
   touch-action: pan-y;
   user-select: none;
   container-type: size;
+}
+
+.stage-track[data-scrolls] {
+  /* The scroll of the scenes plus the screen that shows them. */
+  height: calc((var(--length) + 1) * 100svh);
+}
+
+.stage-track[data-scrolls] .stage {
+  position: sticky;
+  top: 0;
 }
 
 .stage-scene {
@@ -102,12 +122,18 @@
   height: var(--face-size);
 }
 
-.stage-lede,
+.stage-corner,
 .stage-retype {
   z-index: 8;
 }
 
-.stage-lede {
+.stage-project {
+  /* Shown by the scroll. */
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage-corner {
   position: absolute;
   inset: auto var(--margin) var(--spacing-6);
 }
@@ -124,7 +150,7 @@
     bottom: calc(var(--face-size) * -0.015);
   }
 
-  .stage-lede {
+  .stage-corner {
     bottom: var(--spacing-12);
   }
 }
@@ -160,5 +186,9 @@
 
   .stage[data-dragging] {
     cursor: grabbing;
+  }
+
+  html:has(.stage[data-ready]) {
+    scroll-behavior: smooth;
   }
 }

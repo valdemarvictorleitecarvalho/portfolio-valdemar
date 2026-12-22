@@ -66,7 +66,11 @@ test('nothing is drawn while the stage is off screen (CA14)', async ({ page }) =
   const before = await frames();
   await expect.poll(frames).toBeGreaterThan(before);
 
-  await page.getByRole('article', { name: 'TiaBete' }).scrollIntoViewIfNeeded();
+  // Something after the stage, tall enough to push it off the screen.
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML('beforeend', '<div style="height: 200vh"></div>');
+    scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
+  });
   await page.waitForTimeout(300);
   const away = await frames();
   await page.waitForTimeout(1000);
