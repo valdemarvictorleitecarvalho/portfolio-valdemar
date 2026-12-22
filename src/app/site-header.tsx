@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { owner } from '@/config/site';
 import { LanguageMenu, localeFromPath, localizedPath, useLocale } from '@/features/i18n';
 import { ThemeToggle } from '@/features/theme';
 
 /** Header of every page. It fades into the page instead of drawing a bar over the stage. */
-export function SiteHeader() {
+export function SiteHeader({ children }: { children?: ReactNode }) {
   const { messages } = useLocale();
   const home = localizedPath('/', localeFromPath(useLocation().pathname));
 
@@ -21,6 +22,7 @@ export function SiteHeader() {
           {messages.header.contact}
         </Link>
       </nav>
+      {children}
       <LanguageMenu />
       <ThemeToggle labels={messages.header} />
     </header>

@@ -5,12 +5,25 @@ import check from '@phosphor-icons/core/regular/check.svg?url';
 import copy from '@phosphor-icons/core/regular/copy.svg?url';
 import eyes from '@phosphor-icons/core/regular/eyes.svg?url';
 import gitMerge from '@phosphor-icons/core/regular/git-merge.svg?url';
+import magnifyingGlass from '@phosphor-icons/core/regular/magnifying-glass.svg?url';
 import moon from '@phosphor-icons/core/regular/moon.svg?url';
 import sun from '@phosphor-icons/core/regular/sun.svg?url';
 import x from '@phosphor-icons/core/regular/x.svg?url';
 import type { CSSProperties } from 'react';
 
-const icons = { arrowLeft, arrowUpRight, caretDown, check, copy, eyes, gitMerge, moon, sun, x };
+const icons = {
+  arrowLeft,
+  arrowUpRight,
+  caretDown,
+  check,
+  copy,
+  eyes,
+  gitMerge,
+  magnifyingGlass,
+  moon,
+  sun,
+  x,
+};
 
 /** Names of the Phosphor icons in use. Add one by importing its SVG above. */
 export type IconName = keyof typeof icons;

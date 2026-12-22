@@ -5,6 +5,7 @@ import { enabledLocales, locales } from '../config/locales';
 export default enabledLocales.map((locale) =>
   route(locales[locale].segment, 'routes/locale.tsx', { id: `locale-${locale}` }, [
     index('routes/home.tsx', { id: `home-${locale}` }),
+    route('about-this-site', 'routes/about.tsx', { id: `about-${locale}` }),
     route('work/:slug', 'routes/work.tsx', { id: `work-${locale}` }),
   ]),
 ) satisfies RouteConfig;

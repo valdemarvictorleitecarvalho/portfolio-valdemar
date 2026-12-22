@@ -15,3 +15,15 @@ export const owner = {
 export const site = {
   repository: 'https://github.com/valdemarvictorleitecarvalho/portfolio-valdemar',
 } as const;
+
+/** Results of `pnpm measure --save`, shown on the page about the site. They are never written by hand. */
+export type Measured = {
+  /** Day of the measurement, as `2026-12-22`. */
+  date: string;
+  performance: number;
+  accessibility: number;
+  bestPractices: number;
+  seo: number;
+  scriptKilobytes: number;
+  tests: number;
+};

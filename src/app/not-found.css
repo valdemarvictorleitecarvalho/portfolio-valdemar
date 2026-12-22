@@ -1,0 +1,32 @@
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: 100svh;
+  padding: var(--spacing-12) var(--spacing-4);
+}
+
+/* The number is as large as the name on the home, and the pointer is the same lens. */
+.not-found-number {
+  position: relative;
+  margin-block: auto;
+  font: var(--font-weight-name) clamp(160px, 40vw, 560px) / 0.8 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+  color: var(--color-paper);
+  -webkit-text-stroke: 3px var(--color-ink);
+  paint-order: stroke fill;
+}
+
+.not-found-number > span {
+  position: absolute;
+  inset: 0;
+  color: var(--color-ink);
+  clip-path: circle(96px at var(--x, 24%) var(--y, 46%));
+}
+
+@media (width >= 1024px) {
+  .not-found {
+    padding: var(--spacing-12);
+  }
+}

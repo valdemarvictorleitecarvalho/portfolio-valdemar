@@ -117,6 +117,30 @@
     outline-offset: 2px;
   }
 
+  .slider {
+    width: 100%;
+    height: var(--spacing-6);
+    background: linear-gradient(var(--color-control) 0 0) center / 100% 2px no-repeat;
+    appearance: none;
+    cursor: ew-resize;
+  }
+
+  .slider::-webkit-slider-thumb {
+    width: var(--spacing-4);
+    height: var(--spacing-4);
+    border-radius: 50%;
+    background: var(--color-redline);
+    appearance: none;
+  }
+
+  .slider::-moz-range-thumb {
+    width: var(--spacing-4);
+    height: var(--spacing-4);
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-redline);
+  }
+
   .press {
     transition: transform var(--duration-press) var(--ease-out);
   }

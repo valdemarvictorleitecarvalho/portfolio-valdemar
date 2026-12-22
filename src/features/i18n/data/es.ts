@@ -50,6 +50,28 @@ export const es: Messages = {
     resume: 'Currículum (PDF)',
     noScript: 'Mi dirección solo aparece con JavaScript activado. LinkedIn funciona sin él.',
   },
+  palette: {
+    label: 'Ir a o hacer algo',
+    placeholder: 'Página, proyecto o acción',
+    shortcut: 'Ctrl K o Command K',
+    nothing: 'Nada con ese nombre.',
+    goTo: 'Ir a',
+    open: 'Abrir',
+    do: 'Hacer',
+    project: 'Proyecto',
+    theme: 'Cambiar el tema',
+    practice: 'Cómo trabajo',
+    experience: 'Experiencia',
+    skills: 'Mapa de habilidades',
+    autofix: {
+      plan: 'Plan de auto-fix para {commit}: 1 de 1 sugerencia tiene un plan.',
+      does: 'A tu equipo le falta un ingeniero de software. La corrección es un correo.',
+      apply: 'Aplicarlo',
+    },
+  },
+  footer: {
+    about: 'Cómo se hizo este sitio',
+  },
   build: {
     built: 'Esta página salió del commit {commit} el {date}.',
     clock: 'Ahora son las {time} en Campina Grande.',

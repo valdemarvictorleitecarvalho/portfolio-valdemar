@@ -49,6 +49,28 @@ export const ptBr: Messages = {
     resume: 'Currículo (PDF)',
     noScript: 'Meu endereço só aparece com o JavaScript ligado. O LinkedIn funciona sem ele.',
   },
+  palette: {
+    label: 'Ir para ou fazer algo',
+    placeholder: 'Página, projeto ou ação',
+    shortcut: 'Ctrl K ou Command K',
+    nothing: 'Nada com esse nome.',
+    goTo: 'Ir para',
+    open: 'Abrir',
+    do: 'Fazer',
+    project: 'Projeto',
+    theme: 'Mudar o tema',
+    practice: 'Como eu trabalho',
+    experience: 'Experiência',
+    skills: 'Mapa de habilidades',
+    autofix: {
+      plan: 'Plano do auto-fix para {commit}: 1 de 1 sugestão tem um plano.',
+      does: 'Falta um engenheiro de software no seu time. A correção é um e-mail.',
+      apply: 'Aplicar',
+    },
+  },
+  footer: {
+    about: 'Como este site foi feito',
+  },
   build: {
     built: 'Esta página saiu do commit {commit} em {date}.',
     clock: 'Agora são {time} em Campina Grande.',

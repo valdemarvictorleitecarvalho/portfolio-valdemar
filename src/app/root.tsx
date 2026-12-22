@@ -6,6 +6,7 @@ import { enabledLocales, locales } from '@/config/locales';
 import { localeFromPath, localeScript } from '@/features/i18n';
 import { themeScript } from '@/features/theme';
 import type { Route } from './+types/root';
+import { NotFound } from './not-found';
 import './app.css';
 
 // Only the two fonts of the first screen are preloaded: they decide the largest paint.
@@ -46,3 +47,9 @@ export function Layout({ children }: { children: ReactNode }) {
 export default function App() {
   return <Outlet />;
 }
+
+/** What an unknown address receives before JavaScript runs. The host serves it as the 404 page. */
+export const HydrateFallback = NotFound;
+
+/** Any address without a page. A real failure stops here too, since every page is a finished file. */
+export const ErrorBoundary = NotFound;

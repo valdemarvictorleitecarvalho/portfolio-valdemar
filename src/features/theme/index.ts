@@ -1,2 +1,2 @@
 export { ThemeToggle } from './components/theme-toggle';
-export { currentTheme, subscribeToTheme, themeScript } from './model/theme';
+export { chooseTheme, currentTheme, subscribeToTheme, themeScript } from './model/theme';

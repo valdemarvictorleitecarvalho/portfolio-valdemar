@@ -1,0 +1,56 @@
+.palette {
+  width: min(560px, 100vw - 2 * var(--spacing-4));
+  max-height: none;
+  margin: 12svh auto auto;
+  padding: 0;
+  border: 1px solid var(--color-ink);
+  background: var(--color-sheet);
+  color: var(--color-ink);
+}
+
+.palette::backdrop {
+  background: var(--color-paper);
+  opacity: 0.72;
+}
+
+.palette input {
+  width: 100%;
+  padding: var(--spacing-4) var(--spacing-6);
+  border-bottom: 1px solid var(--color-line);
+  background: transparent;
+  font-size: var(--text-lead);
+}
+
+/* The box always has the focus while the palette is open, so the outline would only be noise. */
+.palette input:focus-visible {
+  outline: none;
+}
+
+.palette [role="listbox"]:not([hidden]) {
+  max-height: 52svh;
+  padding: var(--spacing-2);
+  overflow-y: auto;
+}
+
+.palette [role="listbox"]:empty {
+  display: none;
+}
+
+.palette [role="option"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-4);
+  border-left: 3px solid transparent;
+  cursor: pointer;
+}
+
+.palette [role="option"][aria-selected="true"] {
+  border-color: var(--color-redline);
+  background: var(--color-grid);
+}
+
+.palette-status:not(:empty) {
+  padding: var(--spacing-6);
+}

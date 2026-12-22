@@ -8,7 +8,11 @@ const projectsWithPage = () =>
   readdirSync(PROJECTS).filter((slug) => existsSync(`${PROJECTS}/${slug}/page.ts`));
 
 /** Pages of the site, without the language. Empty is the home. */
-export const pages = (): string[] => ['', ...projectsWithPage().map((slug) => `work/${slug}/`)];
+export const pages = (): string[] => [
+  '',
+  ...projectsWithPage().map((slug) => `work/${slug}/`),
+  'about-this-site/',
+];
 
 /** Address of a page in a language. */
 export const addressOf = (page: string, locale: Locale) => `${homeAddress(locale)}${page}`;

@@ -48,6 +48,28 @@ export const en = {
     resume: 'Resume (PDF)',
     noScript: 'My address only shows up with JavaScript on. LinkedIn works without it.',
   },
+  palette: {
+    label: 'Go to or do something',
+    placeholder: 'A page, a project or an action',
+    shortcut: 'Ctrl K or Command K',
+    nothing: 'Nothing with this name.',
+    goTo: 'Go to',
+    open: 'Open',
+    do: 'Do',
+    project: 'Project',
+    theme: 'Switch theme',
+    practice: 'How I work',
+    experience: 'Experience',
+    skills: 'Skills map',
+    autofix: {
+      plan: 'Auto-fix plan for {commit}: 1 of 1 suggestions has a plan.',
+      does: 'Your team is missing a software engineer. The fix is one email.',
+      apply: 'Apply it',
+    },
+  },
+  footer: {
+    about: 'How this site was made',
+  },
   build: {
     built: 'This page was built from commit {commit} on {date}.',
     clock: 'It is {time} in Campina Grande.',
