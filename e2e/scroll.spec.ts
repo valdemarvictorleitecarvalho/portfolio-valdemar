@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
+import sharp from 'sharp';
 
 const project = (page: Page, name: string) => page.getByRole('article', { name });
 const real = (page: Page, name: string) =>
@@ -135,6 +136,51 @@ test('a finished screen is sharp, and the lens magnifies it instead of drawing o
   // The real screen covers the drawing completely, so only one writing can be seen.
   await expect(real(page, 'VSentinel')).toHaveCSS('clip-path', 'none');
 });
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+]) {
+  test(`the edges of a tilted screen are smooth and even at ${viewport.width}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await ready(page, '/#vsentinel');
+    await expect(real(page, 'VSentinel')).toHaveCSS('clip-path', 'none');
+    await page.waitForTimeout(700);
+    const box = await page.locator('section.stage .sheet[data-project="0"][data-screen="0"]').boundingBox();
+    if (!box) throw new Error('The screen is not on stage');
+
+    const { data, info } = await sharp(await page.screenshot())
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const at = (x: number, y: number) => data[(y * info.width + x) * info.channels] ?? 0;
+    const start = Math.round(box.x + box.width * 0.25);
+    const columns = Array.from({ length: Math.round(box.width * 0.35) }, (_, i) => start + i);
+    /** Going towards the screen from outside: the first pixel that is not the page, and the few after it. */
+    const enter = (from: number, step: 1 | -1) =>
+      columns.map((x) => {
+        const page = at(x, from);
+        let y = from;
+        while (Math.abs(at(x, y) - page) < 5) y += step;
+        return [0, 1, 2, 3].map((i) => at(x, y + i * step) - page);
+      });
+    const top = enter(Math.round(box.y) - 12, 1);
+    const bottom = enter(Math.round(box.y + box.height) + 12, -1);
+
+    // A step always starts with the full line. A smooth edge starts faint in about half of the columns.
+    for (const edge of [top, bottom]) {
+      const first = edge.map(([value = 0]) => value);
+      const full = Math.max(...first);
+      expect(first.filter((value) => value < full * 0.6).length / first.length).toBeGreaterThan(0.25);
+    }
+    // The line keeps its brightness along the way, instead of pulsing like a rope.
+    const peaks = top.map((values) => Math.max(...values)).sort((a, b) => a - b);
+    const [low = 0, high = 1] = [0.05, 0.95].map((part) => peaks[Math.floor(peaks.length * part)]);
+    expect(low / high).toBeGreaterThan(0.9);
+  });
+}
 
 test('a project on stage has no serious accessibility violations', async ({ page }) => {
   await ready(page, '/#vsentinel');

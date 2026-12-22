@@ -7,7 +7,19 @@
   width: var(--sheet-width);
   height: var(--sheet-height);
   margin: calc(var(--sheet-height) / -2) 0 0 calc(var(--sheet-width) / -2);
-  outline: 1px solid var(--color-control);
+  /*
+   * A tilted line of one pixel falls whole on one row and then in halves on two, so it pulses and looks jagged. With
+   * two there is always a whole one. The tone is softer to weigh the same.
+   */
+  --edge-width: 2px;
+  --edge-color: color-mix(in srgb, var(--color-control) 75%, transparent);
+
+  box-shadow: 0 0 0 var(--edge-width) var(--edge-color);
+  /*
+   * A margin that nobody sees. The browser moves a sheet as a finished picture and only smooths what is inside it, so
+   * the line cannot be the last pixel. Fully transparent, the browser would leave the margin out.
+   */
+  outline: var(--spacing-1) solid color-mix(in srgb, var(--color-control) 1%, transparent);
   background: var(--color-sheet);
   will-change: transform;
   /* Placed by the loop. Without it a sheet would sit in the middle of the face. */
@@ -15,7 +27,15 @@
 }
 
 .sheet:focus-visible {
-  outline: 3px solid var(--color-redline);
+  --edge-width: 3px;
+  --edge-color: var(--color-redline);
+}
+
+/* Here one pixel of the page is already two or more of the screen. */
+@media (resolution >= 2dppx) {
+  .sheet:not(:focus-visible) {
+    --edge-width: 1px;
+  }
 }
 
 .sheet > span:not(.sheet-pen) {
