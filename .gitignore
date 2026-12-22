@@ -12,7 +12,10 @@ docs/private/
 
 # Dependencies and build output
 node_modules/
+.pnpm-store/
+build/
 dist/
+.react-router/
 coverage/
 .vercel/
 

@@ -1,0 +1,38 @@
+@import "../shared/design/tokens.css";
+
+@font-face {
+  font-family: "Archivo";
+  src: url("../assets/fonts/archivo-body.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Archivo Heading";
+  src: url("../assets/fonts/archivo-heading.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Archivo Name";
+  src: url("../assets/fonts/archivo-name.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-redline);
+    outline-offset: 4px;
+  }
+}

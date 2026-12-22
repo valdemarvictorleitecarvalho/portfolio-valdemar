@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/*
+ * The only place where raw values are allowed. Reasons and contrast ratios are in
+ * docs/design/research.md. Resetting the Tailwind scales makes anything outside
+ * this file fail to produce a class.
+ */
+@theme {
+  --spacing: initial;
+  --spacing-*: initial;
+  --spacing-0: 0;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+  --spacing-24: 96px;
+  --spacing-32: 128px;
+
+  --container-*: initial;
+  --container-page: 1200px;
+  --container-prose: 68ch;
+  --container-lede: 368px;
+
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 640px;
+  --breakpoint-desktop: 1024px;
+
+  --radius-*: initial;
+  --radius-control: 4px;
+
+  --font-*: initial;
+  --font-body: "Archivo", system-ui, sans-serif;
+  --font-heading: "Archivo Heading", "Archivo", system-ui, sans-serif;
+  --font-name: "Archivo Name", "Archivo", system-ui, sans-serif;
+
+  --font-weight-*: initial;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-strong: 600;
+  --font-weight-name: 700;
+
+  --text-*: initial;
+  --text-small: 14px;
+  --text-small--line-height: 1.45;
+  --text-body: 16px;
+  --text-body--line-height: 1.5;
+  --text-lead: 20px;
+  --text-lead--line-height: 1.4;
+  --text-name: clamp(56px, 14vw, 192px);
+  --text-name--line-height: 0.86;
+  --text-name--letter-spacing: -0.045em;
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-control: var(--control);
+  --color-line: var(--line);
+  --color-grid: var(--grid);
+  --color-redline: var(--redline);
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f5f7f9;
+  --sheet: #ffffff;
+  --ink: #121a26;
+  --muted: #56616e;
+  --control: #7c8794;
+  --line: #c9d1da;
+  --grid: #e3e8ed;
+  --redline: #c4122f;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0f1620;
+  --sheet: #16202c;
+  --ink: #e6ecf2;
+  --muted: #9dacbb;
+  --control: #6c7d8f;
+  --line: #334252;
+  --grid: #1c2734;
+  --redline: #ff6b6b;
+}
