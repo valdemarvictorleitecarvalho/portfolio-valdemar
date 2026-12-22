@@ -5,14 +5,14 @@ import Home from './home';
 
 describe('home', () => {
   it('leads with the name and "Software engineer"', () => {
-    renderPage(<Home />);
+    renderPage(<Home loaderData={{ projects: [] }} />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Valdemar Carvalho');
     expect(screen.getByText(/^Software engineer\./)).toBeInTheDocument();
   });
 
   it('links to the public profiles', () => {
-    renderPage(<Home />);
+    renderPage(<Home loaderData={{ projects: [] }} />);
 
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',

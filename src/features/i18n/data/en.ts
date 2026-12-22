@@ -7,6 +7,12 @@ export const en = {
     role: 'Software engineer.',
     lede: 'I led a team of 4 engineers building the backend of an AI code review platform.',
   },
+  projects: {
+    heading: 'Work',
+    code: 'Read the code',
+    codeOf: 'Read the code of {title}',
+    sampleData: 'Sample data',
+  },
   header: {
     home: 'Valdemar Carvalho, home',
     language: 'Language',

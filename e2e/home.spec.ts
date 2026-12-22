@@ -10,6 +10,9 @@ test.describe('without JavaScript', () => {
     await expect(page).toHaveTitle('Valdemar Carvalho, software engineer');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Valdemar Carvalho');
     await expect(page.getByText(/^Software engineer\./)).toBeVisible();
+    for (const name of ['VSentinel', 'OckhamLink', 'Data Portal', 'TiaBete']) {
+      await expect(page.getByRole('article', { name })).toBeVisible();
+    }
   });
 });
 

@@ -27,6 +27,8 @@
   --container-prose: 68ch;
   --container-lede: 368px;
 
+  --max-height-screen-image: 80svh;
+
   --breakpoint-*: initial;
   --breakpoint-tablet: 640px;
   --breakpoint-desktop: 1024px;
@@ -52,6 +54,9 @@
   --text-body--line-height: 1.5;
   --text-lead: 20px;
   --text-lead--line-height: 1.4;
+  --text-title: clamp(44px, 5vw, 72px);
+  --text-title--line-height: 0.98;
+  --text-title--letter-spacing: -0.035em;
   --text-name: clamp(56px, 14vw, 192px);
   --text-name--line-height: 0.86;
   --text-name--letter-spacing: -0.045em;

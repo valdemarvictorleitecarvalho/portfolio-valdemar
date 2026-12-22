@@ -9,6 +9,12 @@ export const es: Messages = {
     role: 'Ingeniero de software.',
     lede: 'Lideré un equipo de 4 ingenieros en el backend de una plataforma de revisión de código con IA.',
   },
+  projects: {
+    heading: 'Proyectos',
+    code: 'Leer el código',
+    codeOf: 'Leer el código de {title}',
+    sampleData: 'Datos de ejemplo',
+  },
   header: {
     home: 'Valdemar Carvalho, inicio',
     language: 'Idioma',

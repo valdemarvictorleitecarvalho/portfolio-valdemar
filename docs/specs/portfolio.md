@@ -81,7 +81,7 @@ Lighthouse mobile: performance ≥ 95, accessibility 100, best practices and SEO
 
 ## Risks and open questions
 
-- **Q1** Are there live URLs for OckhamLink and TiaBete? None were found in their repositories.
+- **Q1** Is there a live URL for TiaBete? None was found. OckhamLink's site is offline (403).
 - **Q2** Who reviews the Spanish?
 - **Q3** Resume PDF without the phone number: to be exported by Valdemar.
 - **Q4** New photo before promotion: side light, plain wall, at least 1200×1200.
