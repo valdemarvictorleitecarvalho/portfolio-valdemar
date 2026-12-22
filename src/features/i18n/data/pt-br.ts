@@ -8,6 +8,9 @@ export const ptBr: Messages = {
     role: 'Engenheiro de software.',
     lede: 'Liderei um time de 4 engenheiros no backend de uma plataforma de code review com IA.',
   },
+  stage: {
+    portrait: 'Retrato de Valdemar Carvalho desenhado com caracteres',
+  },
   projects: {
     heading: 'Projetos',
     code: 'Ler o código',

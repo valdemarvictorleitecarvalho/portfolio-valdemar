@@ -7,3 +7,7 @@ afterEach(cleanup);
 // jsdom has no matchMedia. Tests that care about a query stub it themselves.
 window.matchMedia ??= (query) =>
   Object.assign(new EventTarget(), { matches: false, media: query }) as unknown as MediaQueryList;
+
+// jsdom has no fonts and cannot draw. Waiting forever for the font keeps the canvas blank here,
+// and the drawing itself is tested in a real browser (e2e/portrait.spec.ts).
+Object.defineProperty(document, 'fonts', { value: { load: () => new Promise(() => {}) } });

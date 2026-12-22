@@ -1,0 +1,68 @@
+import sharp from 'sharp';
+import { describe, expect, it } from 'vitest';
+import { decodeGrid } from '../src/features/portrait/model/grid';
+import { buildGrids } from './generate-ascii';
+
+/** A made-up photo: light wall, a grey shadow on it, dark hair, a face lit from the right, a dark shirt. */
+const photo = (faceX = 200) =>
+  sharp(
+    Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
+      <rect width="400" height="400" fill="#e8e8e6"/>
+      <ellipse cx="${faceX - 70}" cy="200" rx="60" ry="120" fill="#a8a9a4"/>
+      <rect x="${faceX - 130}" y="320" width="260" height="80" fill="#3c4b46"/>
+      <ellipse cx="${faceX}" cy="190" rx="80" ry="130" fill="#c99d84"/>
+      <rect x="${faceX - 80}" y="150" width="80" height="120" fill="#8c6450"/>
+      <ellipse cx="${faceX}" cy="90" rx="80" ry="45" fill="#070601"/>
+    </svg>`),
+  )
+    .png()
+    .toBuffer();
+
+const cellsOf = async (image: Buffer) => {
+  const [grid] = await buildGrids(image, [80]);
+  if (!grid) throw new Error('no grid');
+  const cells = decodeGrid(grid);
+  return {
+    grid,
+    cells,
+    /** Tone at a fraction of the portrait, or undefined on the wall. */
+    at: (x: number, y: number) =>
+      cells.find((cell) => cell.x === Math.floor(x * grid.columns) && cell.y === Math.floor(y * grid.rows))
+        ?.tone,
+  };
+};
+
+describe('buildGrids', () => {
+  it('removes the wall and the shadow on it, and keeps the person', async () => {
+    const { at } = await cellsOf(await photo());
+
+    expect(at(0.03, 0.03)).toBeUndefined();
+    expect(at(0.97, 0.4)).toBeUndefined();
+    expect(at(0.2, 0.45)).toBeUndefined();
+    expect(at(0.5, 0.45)).toBeDefined();
+    expect(at(0.5, 0.95)).toBeDefined();
+  });
+
+  it('keeps the order of the tones: hair, shaded skin, lit skin', async () => {
+    const { at } = await cellsOf(await photo());
+    const [hair = 9, shaded = 9, lit = 0] = [at(0.5, 0.1), at(0.42, 0.45), at(0.58, 0.45)];
+
+    expect(hair).toBeLessThan(shaded);
+    expect(shaded).toBeLessThan(lit);
+  });
+
+  it('follows the head when the person is not centred (CA4)', async () => {
+    const { at } = await cellsOf(await photo(170));
+
+    expect(at(0.5, 0.45)).toBeDefined();
+    expect(at(0.5, 0.1)).toBeLessThan(0.2);
+  });
+
+  it('explains what is wrong with a photo without a plain light wall', async () => {
+    const dark = await sharp({ create: { width: 200, height: 200, channels: 3, background: '#223' } })
+      .png()
+      .toBuffer();
+
+    await expect(buildGrids(dark, [80])).rejects.toThrow(/plain, light wall/);
+  });
+});

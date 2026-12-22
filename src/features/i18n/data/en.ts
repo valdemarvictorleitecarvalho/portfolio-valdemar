@@ -7,6 +7,9 @@ export const en = {
     role: 'Software engineer.',
     lede: 'I led a team of 4 engineers building the backend of an AI code review platform.',
   },
+  stage: {
+    portrait: 'Portrait of Valdemar Carvalho drawn with text characters',
+  },
   projects: {
     heading: 'Work',
     code: 'Read the code',

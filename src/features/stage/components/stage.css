@@ -1,0 +1,70 @@
+/*
+ * The stage fills the first screen. Its measures depend on the screen and not on the spacing scale,
+ * so they live here, named, and nowhere else.
+ */
+.stage {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  container-type: size;
+}
+
+.stage-scene {
+  --margin: var(--spacing-4);
+  /* "Valdemar" is 5.42 times as wide as its font size. */
+  --name-size: min((100cqw - 2 * var(--margin)) / 5.45, 34cqh);
+  --face-size: min(116cqw, 62cqh);
+
+  position: absolute;
+  inset: 0;
+}
+
+.stage-name {
+  position: absolute;
+  inset: var(--spacing-16) 0 auto;
+  padding-top: var(--spacing-2);
+  font: var(--font-weight-name) var(--name-size) / 0.8 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-paper);
+  /* The fill covers the inner half of the stroke, which leaves a clean outline of half this width. */
+  -webkit-text-stroke: 3px var(--color-ink);
+  paint-order: stroke fill;
+}
+
+.stage-face {
+  position: absolute;
+  top: 15cqh;
+  left: calc(50% - var(--face-size) / 2);
+  width: var(--face-size);
+  height: var(--face-size);
+}
+
+.stage-lede {
+  position: absolute;
+  inset: auto var(--margin) var(--spacing-6);
+}
+
+@media (width >= 640px) {
+  .stage-scene {
+    --margin: var(--spacing-8);
+    --face-size: min(84cqh, 60cqw);
+  }
+
+  .stage-face {
+    top: auto;
+    /* Lets the shoulders run off the screen instead of ending in a straight line. */
+    bottom: calc(var(--face-size) * -0.015);
+  }
+
+  .stage-lede {
+    bottom: var(--spacing-12);
+  }
+}
+
+@media (width >= 1024px) {
+  .stage-scene {
+    --margin: var(--spacing-12);
+  }
+}

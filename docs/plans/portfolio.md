@@ -18,7 +18,7 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
       Covers: R4, R5, R6, R7 / CA1, CA3, CA15        Test: `pnpm test projects`
       Likely files: `src/features/projects/{model,data,components}/*`, `src/assets/projects/*`
       Track: delegated
-- [ ] F5: `pnpm portrait:build` and the static portrait in both themes
+- [x] F5: `pnpm portrait:build` and the static portrait in both themes
       Covers: R9 / CA4, CA5        Test: `pnpm test portrait`
       Likely files: `scripts/generate-ascii.ts`, `src/config/portrait.ts`, `src/features/hero/*`
       Track: delegated

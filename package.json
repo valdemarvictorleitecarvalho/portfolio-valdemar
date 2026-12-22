@@ -12,6 +12,7 @@
     "build": "pnpm typecheck && react-router build",
     "preview": "sirv build/client --port 4173 --host 127.0.0.1",
     "typecheck": "react-router typegen && tsc --noEmit",
+    "portrait:build": "node scripts/generate-ascii.ts",
     "drawings:build": "node scripts/generate-drawings.ts",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
