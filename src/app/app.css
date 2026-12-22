@@ -98,6 +98,25 @@
     color: var(--color-ink);
   }
 
+  /* One of a few options. The input is inside, hidden, and the label is what the visitor sees. */
+  .choice {
+    padding: var(--spacing-2) var(--spacing-3);
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-control);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+  }
+
+  .choice:has(:checked) {
+    border-color: var(--color-redline);
+    color: var(--color-redline);
+  }
+
+  .choice:has(:focus-visible) {
+    outline: 2px solid var(--color-redline);
+    outline-offset: 2px;
+  }
+
   .press {
     transition: transform var(--duration-press) var(--ease-out);
   }
@@ -108,5 +127,19 @@
 
   .site-header {
     background: linear-gradient(var(--color-paper) 60%, transparent);
+  }
+}
+
+/* From a screen on the stage to the same screen on the page of the project, and back. */
+::view-transition-group(project-screen) {
+  animation-duration: var(--duration-page);
+  animation-timing-function: var(--ease-in-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
   }
 }

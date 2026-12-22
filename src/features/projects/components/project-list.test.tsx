@@ -10,6 +10,7 @@ const project = (changes: Partial<Project>): Project => ({
   order: 1,
   summary: 'A small demo.',
   sampleData: false,
+  hasPage: false,
   screens: [
     {
       name: 'home',

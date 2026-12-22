@@ -20,7 +20,7 @@ export default defineConfig({
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
-      testMatch: /(contact|language|orbit|scroll|sections)\.spec\.ts/,
+      testMatch: /(contact|language|orbit|scroll|sections|work)\.spec\.ts/,
     },
   ],
   webServer: { command: `pnpm exec sirv build/client --port ${port} --host 127.0.0.1`, url },

@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { enabledLocales } from '@/config/locales';
+import { pageFor, projectsFor } from '../index.server';
+import { buildPage } from './page';
+
+const facts = {
+  title: 'Demo',
+  order: 1,
+  sampleData: false,
+  screens: [{ name: 'home', width: 2560, height: 1600 }],
+};
+const images = Object.fromEntries(
+  ['1280.avif', 'drawing.webp', 'sketch.webp'].map((suffix) => [`home.${suffix}`, `/home.${suffix}`]),
+);
+const page = {
+  stack: ['TypeScript'],
+  flow: {
+    nodes: [
+      { id: 'app', at: [0, 0] },
+      { id: 'server', at: [2, 0] },
+    ],
+    scenarios: [{ id: 'visit', steps: [{ from: 'app', to: 'server' }] }],
+  },
+};
+const words = {
+  role: 'Everything',
+  period: '2026',
+  problem: 'There was a problem.',
+  how: 'It works.',
+  nodes: { app: 'App', server: 'Server' },
+  scenarios: { visit: { name: 'A visit', steps: ['The app asks.'] } },
+  decisions: [{ title: 'One server', text: 'It is enough.', cost: 'It can stop.' }],
+  result: 'It works well.',
+};
+const build = (changes: { page?: object; words?: object; slug?: string } = {}) =>
+  buildPage('en', changes.slug ?? 'demo', {
+    demo: {
+      facts,
+      images,
+      text: { en: { summary: 'A demo.', screens: { home: 'The demo.' } } },
+      page: { ...page, ...changes.page },
+      pageText: { en: { ...words, ...changes.words } },
+    },
+  });
+
+describe('buildPage', () => {
+  it('joins the facts and the words, with no other project to go to', () => {
+    const built = build();
+    expect(built?.flow.scenarios).toEqual([
+      { id: 'visit', name: 'A visit', steps: [{ from: 'app', to: 'server', text: 'The app asks.' }] },
+    ]);
+    expect(built?.flow.nodes[1]).toEqual({ id: 'server', name: 'Server', at: [2, 0] });
+    expect(built?.next).toBeUndefined();
+  });
+
+  it('is not a page for an unknown project', () => {
+    expect(build({ slug: 'nothing' })).toBeUndefined();
+  });
+
+  it('names the file and the field when something is wrong (CA3)', () => {
+    expect(() => build({ words: { result: '' } })).toThrow(/demo \(page\.en\.ts\).*result/s);
+    expect(() => build({ page: { stack: [] } })).toThrow(/demo \(page\.ts\).*stack/s);
+  });
+
+  it('refuses a step without words, and a step that goes nowhere', () => {
+    expect(() => build({ words: { scenarios: { visit: { name: 'A visit', steps: [] } } } })).toThrow(
+      /needs 1 steps/,
+    );
+    const lost = { ...page.flow, scenarios: [{ id: 'visit', steps: [{ from: 'app', to: 'moon' }] }] };
+    expect(() => build({ page: { flow: lost } })).toThrow(/no node moon/);
+  });
+});
+
+describe.each(enabledLocales)('the pages in %s', (locale) => {
+  const withPage = projectsFor(locale).filter(({ hasPage }) => hasPage);
+
+  it('are the ones of VSentinel and TiaBete, and lead to each other', () => {
+    expect(withPage.map(({ slug }) => slug)).toEqual(['vsentinel', 'tiabete']);
+    expect(pageFor(locale, 'vsentinel')?.next?.slug).toBe('tiabete');
+    expect(pageFor(locale, 'tiabete')?.next?.slug).toBe('vsentinel');
+    expect(pageFor(locale, 'data-portal')).toBeUndefined();
+  });
+
+  it('credit the author of the assistant of TiaBete (R6)', () => {
+    expect(pageFor(locale, 'tiabete')?.credit?.address).toBe('https://github.com/Joaogomesbrandao');
+  });
+});

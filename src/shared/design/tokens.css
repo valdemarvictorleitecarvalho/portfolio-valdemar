@@ -67,6 +67,7 @@
   --text-title: clamp(44px, 5vw, 72px);
   --text-title--line-height: 0.98;
   --text-title--letter-spacing: -0.035em;
+  --text-project: clamp(48px, 11vw, 144px);
   --text-name: clamp(56px, 14vw, 192px);
   --text-name--line-height: 0.86;
   --text-name--letter-spacing: -0.045em;
@@ -78,6 +79,7 @@
   --duration-press: 120ms;
   --duration-hover: 160ms;
   --duration-menu: 180ms;
+  --duration-page: 350ms;
   --duration-move: 420ms;
   --duration-draw: 700ms;
   --duration-theme: 620ms;

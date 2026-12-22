@@ -124,15 +124,30 @@ export function useStage({ track, stage, reducedMotion }: Options) {
         onClick(at, event) {
           const target = event.target as Element;
           const sheet = sheets.find(({ root: element }) => element.contains(target));
+          const story = target.closest('[data-story]');
+          if (story) {
+            // The page of the project starts with the same screen, so the browser moves one into the other.
+            const owner = texts.findIndex((text) => text.contains(story));
+            const main = sheets.find((candidate) => candidate.project === owner && slotOf(candidate) === 0);
+            main?.root.style.setProperty('view-transition-name', 'project-screen');
+            return;
+          }
           // The keyboard only reaches links that go where they say.
           if (event.detail === 0 || (!sheet && target.closest('a, button'))) return;
           if (onHead(at) && !sheetAt(at)) {
             event.preventDefault();
             retype({ x: at.x - box.left, y: at.y - box.top });
-          } else if (sheet && staged > 0.5 && sheet.project === Math.round(focus) && slotOf(sheet) > 0) {
-            event.preventDefault();
-            lead[sheet.project] = sheet.screen;
-            swapped = true;
+          } else if (sheet && staged > 0.5 && sheet.project === Math.round(focus)) {
+            const link = texts[sheet.project]?.querySelector<HTMLElement>('[data-story]');
+            if (slotOf(sheet) > 0) {
+              event.preventDefault();
+              lead[sheet.project] = sheet.screen;
+              swapped = true;
+            } else if (link) {
+              // The large screen opens the page of the project, when there is one.
+              event.preventDefault();
+              link.click();
+            }
           }
         },
       });

@@ -1,14 +1,21 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
 import { useReducedMotion } from '../lib/motion';
 import { drawnAcross, usePen } from '../lib/pen';
 import { sketchOf } from '../lib/sketch';
 import './drafted.css';
 
+type DraftedProps = {
+  className?: string;
+  /** Image of the drawing. Without one, the drawing is made from what is on the page. */
+  drawing?: string;
+  children: ReactNode;
+};
+
 /**
  * Shows its content first as a drawing, which the red pen turns into the real thing as it comes into view.
  * The content is always there and always works. The drawing is only a cover, made in the browser.
  */
-export function Drafted({ className = '', children }: { className?: string; children: ReactNode }) {
+export function Drafted({ className = '', drawing, children }: DraftedProps) {
   const root = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
@@ -16,7 +23,7 @@ export function Drafted({ className = '', children }: { className?: string; chil
 
   useEffect(() => {
     const [element, target] = [root.current, cover.current];
-    if (!element || !target || reducedMotion) return;
+    if (!element || !target || reducedMotion || drawing) return;
     const draw = () => {
       target.replaceChildren();
       const { left, top } = element.getBoundingClientRect();
@@ -44,12 +51,16 @@ export function Drafted({ className = '', children }: { className?: string; chil
       resize.disconnect();
       target.replaceChildren();
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, drawing]);
 
   return (
     <div ref={root} className={`drafted ${className}`}>
       {children}
-      <div ref={cover} className="drafted-cover" aria-hidden="true" />
+      <div ref={cover} className="drafted-cover" aria-hidden="true">
+        {drawing && !reducedMotion && (
+          <span className="drafted-image" style={{ '--drawing': `url("${drawing}")` } as CSSProperties} />
+        )}
+      </div>
       <span className="drafted-pen" aria-hidden="true" />
     </div>
   );

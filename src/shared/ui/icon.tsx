@@ -1,3 +1,4 @@
+import arrowLeft from '@phosphor-icons/core/regular/arrow-left.svg?url';
 import arrowUpRight from '@phosphor-icons/core/regular/arrow-up-right.svg?url';
 import caretDown from '@phosphor-icons/core/regular/caret-down.svg?url';
 import check from '@phosphor-icons/core/regular/check.svg?url';
@@ -9,7 +10,7 @@ import sun from '@phosphor-icons/core/regular/sun.svg?url';
 import x from '@phosphor-icons/core/regular/x.svg?url';
 import type { CSSProperties } from 'react';
 
-const icons = { arrowUpRight, caretDown, check, copy, eyes, gitMerge, moon, sun, x };
+const icons = { arrowLeft, arrowUpRight, caretDown, check, copy, eyes, gitMerge, moon, sun, x };
 
 /** Names of the Phosphor icons in use. Add one by importing its SVG above. */
 export type IconName = keyof typeof icons;

@@ -19,3 +19,14 @@ class QuietObserver {
   disconnect() {}
 }
 Object.assign(window, { ResizeObserver: QuietObserver, IntersectionObserver: QuietObserver });
+
+// jsdom does not animate. The end of an animation is always the state that React already rendered.
+Element.prototype.animate ??= () => ({ cancel() {} }) as Animation;
+// It also has no modal dialogs, only the element.
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
+  this.open = false;
+  this.dispatchEvent(new Event('close'));
+};

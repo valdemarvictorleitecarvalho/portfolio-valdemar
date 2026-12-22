@@ -106,11 +106,18 @@ export async function drawScreen(
 
 if (import.meta.main) {
   const folder = process.argv[2];
-  if (!folder) throw new Error('Which folder has the screenshots? pnpm screens:build <folder>');
+  if (!folder)
+    throw new Error('Which folder has the screenshots? pnpm screens:build <folder> [project] [screen]');
   for (const project of readdirSync(DATA).filter((name) => existsSync(join(DATA, name, 'project.ts')))) {
     if (process.argv[3] && process.argv[3] !== project) continue;
-    const { default: facts } = await import(join(process.cwd(), DATA, project, 'project.ts'));
-    for (const { name } of facts.screens as { name: string }[]) {
+    const read = async (file: string) => {
+      const path = join(process.cwd(), DATA, project, file);
+      return existsSync(path) ? (await import(path)).default : {};
+    };
+    const { screens = [] } = await read('project.ts');
+    const { gallery = [] } = await read('page.ts');
+    for (const { name } of [...screens, ...gallery] as { name: string }[]) {
+      if (process.argv[4] && process.argv[4] !== name) continue;
       const source = join(folder, `${project}-${name}.png`);
       const { width = 0, height = 0 } = await sharp(source).metadata();
       const format = width > height ? FORMATS.wide : FORMATS.phone;

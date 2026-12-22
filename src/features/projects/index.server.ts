@@ -1,4 +1,5 @@
 import type { Locale } from '@/config/locales';
+import { buildPage, type ProjectPage } from './model/page';
 import { buildProjects, type Project, type ProjectSource } from './model/project';
 
 // Found by folder, so adding a project never touches the code: see "Add a project" in the README.
@@ -21,8 +22,11 @@ const sourceOf = (path: string) => {
 
 for (const [path, module] of Object.entries(modules)) {
   const { source, name } = sourceOf(path);
-  if (name === 'project.ts') source.facts = module.default;
-  else source.text[name.replace('.ts', '') as Locale] = module.default;
+  const [kind = '', language] = name.replace(/\.ts$/, '').split('.');
+  if (kind === 'project') source.facts = module.default;
+  else if (kind !== 'page') source.text[kind as Locale] = module.default;
+  else if (language) source.pageText = { ...source.pageText, [language]: module.default };
+  else source.page = module.default;
 }
 for (const [path, address] of Object.entries(images)) {
   const { source, name } = sourceOf(path);
@@ -31,3 +35,7 @@ for (const [path, address] of Object.entries(images)) {
 
 /** Every project in one language, validated while the page is prerendered. */
 export const projectsFor = (locale: Locale): Project[] => buildProjects(locale, sources);
+
+/** The page of a project in one language, or nothing when the address is not of a project with a page. */
+export const pageFor = (locale: Locale, slug: string): ProjectPage | undefined =>
+  buildPage(locale, slug, sources);
