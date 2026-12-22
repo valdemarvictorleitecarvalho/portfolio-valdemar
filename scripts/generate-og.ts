@@ -10,7 +10,7 @@ import { serve } from './serve.ts';
  */
 const PORT = 4175;
 const SIZE = { width: 1200, height: 630 };
-const HIDDEN = '.site-header, .stage-retype, .stage-corner ul { visibility: hidden !important }';
+const HIDDEN = '.site-header, .stage-controls, .stage-foot ul { visibility: hidden !important }';
 
 const server = serve(PORT);
 const browser = await chromium.launch();

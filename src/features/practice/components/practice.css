@@ -28,8 +28,6 @@
   flex-direction: column;
   width: calc(var(--bend) + 2px);
   color: var(--color-redline);
-  /* The pen draws it downwards. */
-  clip-path: inset(0 0 calc((1 - var(--pen, 1)) * 100%) -2px);
   transition: color var(--duration-draw) ease;
 }
 
@@ -391,6 +389,7 @@
 .thread {
   height: 280px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-top: 1px solid var(--color-line);
 }
 

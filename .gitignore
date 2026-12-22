@@ -22,7 +22,7 @@ coverage/
 # Test reports
 playwright-report/
 test-results/
-.lighthouseci/
+.lighthouse/
 
 # OS and logs
 .DS_Store

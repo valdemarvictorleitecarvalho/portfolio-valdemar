@@ -179,8 +179,11 @@
   opacity: 1;
 }
 
-.stage-retype {
-  display: none;
+/* On a small phone the introduction takes more lines, so the face leaves room for them. */
+@container (width < 1024px) and (height < 700px) {
+  .stage-scene {
+    --face-size: min(100cqw, 46cqh);
+  }
 }
 
 /* On a phone the text of the closing scene is below it, so the face can use the whole height. */
@@ -200,8 +203,50 @@
 }
 
 .stage-corner,
-.stage-retype {
+.stage-foot,
+.stage-controls {
   z-index: 10;
+}
+
+/* The introduction on one side and the controls on the other. The space between them still belongs to the orbit. */
+.stage-foot {
+  position: absolute;
+  inset: auto var(--margin) var(--spacing-6);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  pointer-events: none;
+}
+
+.stage-foot > * {
+  pointer-events: auto;
+}
+
+.stage-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.stage-controls > button {
+  background: var(--color-paper);
+}
+
+.finale .stage-controls {
+  position: absolute;
+  right: var(--margin);
+  bottom: var(--spacing-6);
+}
+
+/* Until the stage is ready there is nothing to control. */
+.stage:not([data-ready]) .stage-controls {
+  visibility: hidden;
+}
+
+/* On a phone a tap on the face does the same, and there is no room for the words. */
+.stage-retype {
+  display: none;
 }
 
 .stage-project {
@@ -231,8 +276,15 @@
     bottom: calc(var(--face-size) * -0.015);
   }
 
-  .stage-corner {
+  .stage-corner,
+  .stage-foot,
+  .finale .stage-controls {
     bottom: var(--spacing-12);
+  }
+
+  .stage-retype {
+    display: inline-flex;
+    cursor: pointer;
   }
 }
 
@@ -241,16 +293,6 @@
   .stage-lens,
   .stage-name-solid {
     display: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) and (width >= 1024px) {
-  .stage[data-ready] .stage-retype {
-    display: inline-flex;
-    position: absolute;
-    right: var(--margin);
-    bottom: var(--spacing-12);
-    cursor: pointer;
   }
 }
 

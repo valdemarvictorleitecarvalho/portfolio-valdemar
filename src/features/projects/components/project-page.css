@@ -102,8 +102,21 @@
   clip-path: inset(0 100% 0 0);
 }
 
-.work-next:is(:hover, :focus-visible) > .work-title::after {
+.work-next:focus-visible > .work-title::after {
   clip-path: inset(0 -1% -10% 0);
+}
+
+@media (hover: hover) {
+  .work-next:hover > .work-title::after {
+    clip-path: inset(0 -1% -10% 0);
+  }
+}
+
+/* Without a pointer to look with, the name is simply there. */
+@media (hover: none) {
+  .work-next > .work-title::after {
+    clip-path: none;
+  }
 }
 
 @media (width >= 1024px) {

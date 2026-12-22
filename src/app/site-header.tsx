@@ -10,21 +10,26 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
   const home = localizedPath('/', localeFromPath(useLocation().pathname));
 
   return (
-    <header className="site-header fixed inset-x-0 top-0 z-20 flex items-center gap-2 px-4 py-3 font-medium desktop:px-12 desktop:py-4">
-      <Link className="mr-auto py-2" to={home} aria-label={messages.header.home}>
-        {owner.name}
+    <>
+      <Link className="skip" to="#content">
+        {messages.header.skip}
       </Link>
-      <nav className="mr-4 hidden gap-6 tablet:flex">
-        <Link className="py-2" to={`${home}#work`}>
-          {messages.header.work}
+      <header className="site-header fixed inset-x-0 top-0 z-20 flex items-center gap-2 px-4 py-3 font-medium desktop:px-12 desktop:py-4">
+        <Link className="mr-auto py-2" to={home} aria-label={messages.header.home}>
+          {owner.name}
         </Link>
-        <Link className="py-2" to={`${home}#contact`}>
-          {messages.header.contact}
-        </Link>
-      </nav>
-      {children}
-      <LanguageMenu />
-      <ThemeToggle labels={messages.header} />
-    </header>
+        <nav className="mr-4 hidden gap-6 tablet:flex">
+          <Link className="py-2" to={`${home}#work`}>
+            {messages.header.work}
+          </Link>
+          <Link className="py-2" to={`${home}#contact`}>
+            {messages.header.contact}
+          </Link>
+        </nav>
+        {children}
+        <LanguageMenu />
+        <ThemeToggle labels={messages.header} />
+      </header>
+    </>
   );
 }

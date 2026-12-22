@@ -5,6 +5,7 @@ import { useReducedMotion } from '@/shared/lib/motion';
 import { useFinale } from '../hooks/use-finale';
 import { Lens } from './lens';
 import { OrbitPath } from './orbit-path';
+import { PauseButton } from './pause-button';
 import { Sheet } from './sheet';
 import './stage.css';
 import './sheet.css';
@@ -55,6 +56,11 @@ export function Finale({ id, projects, children }: FinaleProps) {
             </>
           )}
           <Lens />
+          {!reducedMotion && (
+            <div className="stage-controls">
+              <PauseButton />
+            </div>
+          )}
         </div>
       </div>
       <div className="finale-text">{children}</div>

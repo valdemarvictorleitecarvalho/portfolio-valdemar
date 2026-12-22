@@ -1,0 +1,67 @@
+# Portfolio of Valdemar Carvalho
+
+A static site in three languages. It opens on a portrait written with characters, with my projects orbiting it as drawings. One rule organizes the page: **everything starts as a drawing and becomes real when you look at it.**
+
+How it was decided: [specification](docs/specs/portfolio.md), [plan](docs/plans/portfolio.md), [design research](docs/design/research.md) and [decisions](docs/adr).
+
+## Run it
+
+Needs Node 24 and pnpm 10.
+
+```bash
+pnpm install
+pnpm dev                      # while writing code
+pnpm build && pnpm preview    # the finished site, at http://127.0.0.1:4173
+```
+
+| Command         | What it does                                                                                  |
+| --------------- | --------------------------------------------------------------------------------------------- |
+| `pnpm check`    | Lint, types, unit tests, build, and a search for private data in the result                   |
+| `pnpm test:e2e` | Browser tests, in Chromium and Firefox. Needs a build                                         |
+| `pnpm measure`  | Lighthouse against the budgets of the specification. `--save` updates the numbers on the site |
+
+## Change the photo
+
+1. Replace `assets/source/portrait.png`: one person, a plain light wall, light from one side, at least 1200×1200.
+2. If the name is different, change `source` in `src/config/portrait.ts`.
+3. Run `pnpm portrait:build`.
+4. If the lens does not rest on the eye, change `focus` in the same file.
+5. Run `pnpm build && pnpm og:build` to update the image of shared links.
+
+## Add a project
+
+No component changes. Create `src/features/projects/data/<slug>/` with:
+
+- `project.ts`: title, order, link to the code and the list of screens;
+- `en.ts`, `pt-br.ts`, `es.ts`: the summary, and what each screen shows;
+- the images, made by `pnpm screens:build <folder> <slug>` from `<slug>-<screen>.png` files in that folder. Use fictional data.
+
+For a page of its own, add `page.ts` (technologies, the parts of the system and what goes through them) and `page.<language>.ts` (the story). A mistake in any of these files stops the build and names the field.
+
+## Add a language
+
+1. Describe it in `src/config/locales.ts`, and give it a flag in `src/features/i18n/components/language-menu.tsx`.
+2. Write its texts next to the others. TypeScript lists every file that is missing.
+3. Add it to `enabledLocales`. Taking it out removes its pages, links and menu item.
+
+## Add the resume
+
+Put the PDF in `public/valdemar-carvalho-resume.pdf`, without the phone number. The link appears in the next build.
+
+## Publish
+
+`vercel.json` has everything that Vercel needs. The address of the site comes from Vercel during the build, so there is nothing to configure when the domain changes.
+
+## Structure
+
+```
+src/app        pages, header, footer and what connects the features
+src/config     languages, portrait, owner and addresses
+src/features   one folder per part of the site. They only talk through index.ts
+src/shared     design tokens, and small pieces that any feature can use
+scripts        what turns photos, screenshots and commits into data, and the checks
+```
+
+## Credits
+
+[Archivo](https://github.com/Omnibus-Type/Archivo) and [Martian Mono](https://github.com/evilmartians/mono) (OFL), [Phosphor Icons](https://phosphoricons.com) (MIT), [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) (MIT). Food photos in the TiaBete screens come from [Unsplash](https://unsplash.com).

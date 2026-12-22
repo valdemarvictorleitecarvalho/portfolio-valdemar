@@ -79,6 +79,25 @@ test('the introduction stays readable while the orbit turns', async ({ page }) =
   }
 });
 
+test('the visitor can stop what moves by itself, and it stays stopped', async ({ page }) => {
+  await ready(page);
+  await page.locator('section.stage').getByRole('button', { name: 'Stop the movement' }).click();
+  await page.mouse.move(700, 80);
+  await page.waitForTimeout(1200);
+  const where = () =>
+    page
+      .locator('section.stage .sheet')
+      .evaluateAll((sheets) => sheets.map((sheet) => (sheet as HTMLElement).style.transform));
+  const before = await where();
+  await page.waitForTimeout(500);
+  expect(await where()).toEqual(before);
+
+  await page.reload();
+  await expect(
+    page.locator('section.stage').getByRole('button', { name: 'Start the movement' }),
+  ).toBeVisible();
+});
+
 test('every screen in the orbit opens its own project', async ({ page }) => {
   test.setTimeout(120_000);
   await ready(page);

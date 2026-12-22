@@ -38,6 +38,14 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  a,
+  button,
+  label,
+  input {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   p {
     text-wrap: pretty;
   }
@@ -51,6 +59,11 @@
   :focus-visible {
     outline: 2px solid var(--color-redline);
     outline-offset: 4px;
+  }
+
+  /* The header stays over the page, so what gets the focus stops below it. The stage takes care of its own. */
+  main :focus-visible:not(.stage *) {
+    scroll-margin-block: var(--spacing-24);
   }
 }
 
@@ -74,7 +87,9 @@
   }
 
   @media (hover: hover) {
-    .link:hover {
+    .link:hover,
+    .button:hover,
+    .choice:hover {
       border-color: var(--color-redline);
     }
   }
@@ -147,6 +162,22 @@
 
   .press:active {
     transform: scale(0.97);
+  }
+
+  /* Appears only when the keyboard reaches it. */
+  .skip {
+    position: fixed;
+    top: var(--spacing-3);
+    left: var(--spacing-4);
+    z-index: 30;
+    padding: var(--spacing-2) var(--spacing-4);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .skip:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
   }
 
   .site-header {

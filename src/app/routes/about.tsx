@@ -17,7 +17,7 @@ export default function AboutPage({
   loaderData: { text, measured },
 }: Pick<Route.ComponentProps, 'loaderData'>) {
   return (
-    <main>
+    <main id="content" tabIndex={-1} className="outline-none">
       <PageMeta title={`${text.title}, ${owner.name}`} description={text.lead} />
       <About text={text} measured={measured} />
     </main>

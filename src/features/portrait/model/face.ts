@@ -35,6 +35,8 @@ export type FaceMoment = {
   assembly: number;
   /** From 0, the whole face, to 1, when its characters have flown away. */
   scatter: number;
+  /** The visitor asked for no movement that is not an answer to them. */
+  still?: boolean;
   /** Where the fine face shows through. */
   lens: (Point & { radius: number }) | null;
 };
@@ -274,13 +276,13 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.drawImage(pageOf(writing), 0, 0);
     },
-    draw({ now, assembly, scatter, lens }) {
+    draw({ now, assembly, scatter, lens, still = false }) {
       context.clearRect(0, 0, canvas.width, canvas.height);
       if (assembly < 1) return drawAssembly(now, assembly);
       if (scatter > 0) return drawScatter(scatter);
       context.drawImage(pageOf(writing), 0, 0);
       if (ripple) drawRipple(now, ripple);
-      else if (writing === 'characters') drawTwinkle(now);
+      else if (writing === 'characters' && !still) drawTwinkle(now);
       if (lens) drawLens(lens);
     },
     retype(from) {

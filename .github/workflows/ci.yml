@@ -27,8 +27,15 @@ jobs:
       - run: pnpm check
       - run: pnpm exec playwright install --with-deps chromium firefox
       - run: pnpm test:e2e
+      - run: pnpm measure
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
           path: playwright-report
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse
+          path: .lighthouse
+          include-hidden-files: true

@@ -9,6 +9,7 @@ import { stopOf, trackLength } from '../model/scene';
 import { Lens } from './lens';
 import { OrbitNote } from './orbit-note';
 import { OrbitPath } from './orbit-path';
+import { PauseButton } from './pause-button';
 import { Sheet } from './sheet';
 import './stage.css';
 import './sheet.css';
@@ -92,12 +93,19 @@ export function Stage({
               </>
             )}
             <Lens />
-            <div data-intro="" className="stage-corner max-w-lede">
-              {children}
+            <div className="stage-foot">
+              <div data-intro="" className="max-w-lede">
+                {children}
+              </div>
+              {!reducedMotion && (
+                <div data-intro="" className="stage-controls">
+                  <button type="button" className="stage-retype link" onClick={() => retype()}>
+                    {writing === 'characters' ? text.toCommits : text.toCharacters}
+                  </button>
+                  <PauseButton />
+                </div>
+              )}
             </div>
-            <button type="button" data-intro="" className="stage-retype link" onClick={() => retype()}>
-              {writing === 'characters' ? text.toCommits : text.toCharacters}
-            </button>
             {!reducedMotion &&
               projects.map((project, i) => (
                 <article

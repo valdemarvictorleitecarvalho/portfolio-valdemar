@@ -12,6 +12,8 @@ export const en = {
     portrait: 'Portrait of Valdemar Carvalho drawn with text characters',
     toCommits: 'Write my face in commits',
     toCharacters: 'Back to characters',
+    pause: 'Stop the movement',
+    play: 'Start the movement',
   },
   projects: {
     heading: 'Work',
@@ -75,6 +77,7 @@ export const en = {
     clock: 'It is {time} in Campina Grande.',
   },
   header: {
+    skip: 'Skip to the content',
     home: 'Valdemar Carvalho, home',
     language: 'Language',
     work: 'Work',

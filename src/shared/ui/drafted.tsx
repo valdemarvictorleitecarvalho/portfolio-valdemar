@@ -19,7 +19,19 @@ export function Drafted({ className = '', drawing, children }: DraftedProps) {
   const root = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
-  usePen(root, drawnAcross);
+  const pen = useRef<HTMLSpanElement>(null);
+  usePen(root, drawnAcross, () => ({
+    paint(amount) {
+      if (cover.current) cover.current.style.clipPath = `inset(0 0 0 ${amount * 100}%)`;
+      if (!pen.current) return;
+      pen.current.style.transform = `translateX(${amount * 100}%)`;
+      pen.current.style.opacity = amount > 0 && amount < 1 ? '1' : '0';
+    },
+    finish() {
+      cover.current?.removeAttribute('style');
+      pen.current?.removeAttribute('style');
+    },
+  }));
 
   useEffect(() => {
     const [element, target] = [root.current, cover.current];
@@ -61,7 +73,7 @@ export function Drafted({ className = '', drawing, children }: DraftedProps) {
           <span className="drafted-image" style={{ '--drawing': `url("${drawing}")` } as CSSProperties} />
         )}
       </div>
-      <span className="drafted-pen" aria-hidden="true" />
+      <span ref={pen} className="drafted-pen" aria-hidden="true" />
     </div>
   );
 }

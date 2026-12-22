@@ -37,7 +37,7 @@ export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderD
   const { build } = usePageContext();
 
   return (
-    <main>
+    <main id="content" tabIndex={-1} className="outline-none">
       <PageMeta
         title={home.title}
         description={home.description}

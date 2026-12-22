@@ -14,7 +14,7 @@
     linear-gradient(var(--color-grid) 1px, transparent 1px) 0 0 / var(--spacing-6) var(--spacing-6),
     linear-gradient(90deg, var(--color-grid) 1px, transparent 1px) 0 0 / var(--spacing-6) var(--spacing-6),
     var(--color-paper);
-  clip-path: inset(0 0 0 calc(var(--pen, 1) * 100%));
+  clip-path: inset(0 0 0 100%);
   pointer-events: none;
 }
 
@@ -49,11 +49,6 @@
   inset: calc(var(--spacing-3) * -1) 0;
   z-index: 6;
   border-left: 3px solid var(--color-redline);
-  transform: translateX(calc(var(--pen, 0) * 100%));
   opacity: 0;
   pointer-events: none;
-}
-
-.drafted[data-drawing] > .drafted-pen {
-  opacity: 1;
 }

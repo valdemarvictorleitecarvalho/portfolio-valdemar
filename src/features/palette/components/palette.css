@@ -30,6 +30,7 @@
   max-height: 52svh;
   padding: var(--spacing-2);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .palette [role="listbox"]:empty {

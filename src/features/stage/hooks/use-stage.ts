@@ -19,6 +19,7 @@ import {
   warmUp,
 } from '../model/sheet-view';
 import { mixPoses, stagedPose } from '../model/staged';
+import { isStill } from '../model/stillness';
 
 const ASSEMBLY_TIME = 1200;
 /** Seconds the lens takes to cover most of the way to the pointer, and back to its rest. */
@@ -204,7 +205,7 @@ export function useStage({ track, stage, reducedMotion }: Options) {
 
         const focused =
           staged < 0.5 ? sheets.find(({ root: element }) => element.matches(':focus-visible')) : undefined;
-        spin.advance(step, { paused: Boolean(hover.sheet ?? focused), held: pressed });
+        spin.advance(step, { paused: isStill() || Boolean(hover.sheet ?? focused), held: pressed });
 
         const live = sceneAt(scroll, texts.length);
         const inFront: boolean[] = [];
@@ -283,6 +284,7 @@ export function useStage({ track, stage, reducedMotion }: Options) {
           created.draw({
             now,
             assembly,
+            still: isStill(),
             scatter: staged,
             lens: { x: at.x - box.left, y: at.y - box.top, radius },
           });

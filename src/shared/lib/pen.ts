@@ -14,38 +14,55 @@ export const drawnDown = (top: number, height: number, viewport: number) =>
 export const drawnAcross = (top: number, height: number, viewport: number) =>
   clamp((viewport * 0.92 - top) / Math.min(height, viewport * 0.6));
 
+type Pen = {
+  element: HTMLElement;
+  drawn: typeof drawnDown;
+  paint: (amount: number) => void;
+  last: number;
+};
+
+const pens = new Set<Pen>();
+
+/** Measures every drawing before it changes any. Mixing the two would make the browser calculate the page each time. */
+function drawAll() {
+  const amounts = [...pens].map((pen) => {
+    const { top, height } = pen.element.getBoundingClientRect();
+    return { pen, amount: Math.round(pen.drawn(top, height, innerHeight) * 1000) / 1000 };
+  });
+  for (const { pen, amount } of amounts) {
+    if (amount === pen.last) continue;
+    pen.last = amount;
+    pen.paint(amount);
+  }
+}
+
 /**
- * Ties the red pen to the scroll: writes how much of an element is drawn in its `--pen` property, from 0 to 1.
- * CSS decides what that means. Without JavaScript or with reduced motion the property is absent, which must mean
- * finished.
+ * Ties the red pen to the scroll. `paint` receives how much of the element is drawn, from 0 to 1, and writes it to
+ * the parts that move. It returns how to leave the drawing finished, which is also how the page arrives: without
+ * JavaScript or with reduced motion the pen never runs.
  */
 export function usePen(
   element: RefObject<HTMLElement | null>,
-  drawn: typeof drawnDown | typeof drawnAcross,
+  drawn: typeof drawnDown,
+  start: (element: HTMLElement) => { paint: (amount: number) => void; finish: () => void },
 ): void {
   const reducedMotion = useReducedMotion();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `start` only finds the parts, which never change
   useEffect(() => {
     const target = element.current;
     if (!target || reducedMotion) return;
-    let last = -1;
-    const draw = () => {
-      const { top, height } = target.getBoundingClientRect();
-      const pen = Math.round(drawn(top, height, innerHeight) * 1000) / 1000;
-      if (pen === last) return;
-      last = pen;
-      target.style.setProperty('--pen', `${pen}`);
-      target.toggleAttribute('data-drawing', pen > 0 && pen < 1);
-    };
-    // Browsers send one scroll event per frame, so the pen needs no loop of its own.
-    addEventListener('scroll', draw, { passive: true });
-    const resize = new ResizeObserver(draw);
+    const { paint, finish } = start(target);
+    const pen: Pen = { element: target, drawn, paint, last: -1 };
+    // Browsers send one scroll event per frame, so one listener serves every drawing and there is no loop.
+    if (!pens.size) addEventListener('scroll', drawAll, { passive: true });
+    pens.add(pen);
+    const resize = new ResizeObserver(drawAll);
     resize.observe(target);
-    draw();
     return () => {
-      removeEventListener('scroll', draw);
       resize.disconnect();
-      target.style.removeProperty('--pen');
-      target.removeAttribute('data-drawing');
+      pens.delete(pen);
+      if (!pens.size) removeEventListener('scroll', drawAll);
+      finish();
     };
   }, [element, drawn, reducedMotion]);
 }

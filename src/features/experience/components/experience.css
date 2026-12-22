@@ -171,7 +171,7 @@
   background: var(--color-redline);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform var(--duration-move) var(--ease-out);
+  transition: transform var(--duration-menu) var(--ease-out);
 }
 
 .role[data-active]::before {

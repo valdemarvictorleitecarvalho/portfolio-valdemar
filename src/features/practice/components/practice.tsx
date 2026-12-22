@@ -47,7 +47,13 @@ export function Practice({ text }: { text: PracticeText }) {
   const [step, setStep] = useState<Step>('written');
   const [fixed, setFixed] = useState(false);
   const [merged, setMerged] = useState(false);
-  usePen(branch, drawnDown);
+  usePen(branch, drawnDown, (element) => {
+    const line = element.querySelector<HTMLElement>('.branch-line');
+    return {
+      paint: (amount) => line?.style.setProperty('clip-path', `inset(0 0 ${(1 - amount) * 100}% -2px)`),
+      finish: () => line?.removeAttribute('style'),
+    };
+  });
 
   return (
     <Section id="practice" heading={text.heading} lead={text.lead}>

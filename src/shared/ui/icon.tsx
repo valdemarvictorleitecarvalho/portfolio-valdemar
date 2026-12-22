@@ -7,6 +7,8 @@ import eyes from '@phosphor-icons/core/regular/eyes.svg?url';
 import gitMerge from '@phosphor-icons/core/regular/git-merge.svg?url';
 import magnifyingGlass from '@phosphor-icons/core/regular/magnifying-glass.svg?url';
 import moon from '@phosphor-icons/core/regular/moon.svg?url';
+import pause from '@phosphor-icons/core/regular/pause.svg?url';
+import play from '@phosphor-icons/core/regular/play.svg?url';
 import sun from '@phosphor-icons/core/regular/sun.svg?url';
 import x from '@phosphor-icons/core/regular/x.svg?url';
 import type { CSSProperties } from 'react';
@@ -21,6 +23,8 @@ const icons = {
   gitMerge,
   magnifyingGlass,
   moon,
+  pause,
+  play,
   sun,
   x,
 };

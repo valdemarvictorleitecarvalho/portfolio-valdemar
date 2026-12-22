@@ -14,6 +14,8 @@ export const es: Messages = {
     portrait: 'Retrato de Valdemar Carvalho dibujado con caracteres',
     toCommits: 'Escribir con mis commits',
     toCharacters: 'Volver a los caracteres',
+    pause: 'Detener el movimiento',
+    play: 'Reanudar el movimiento',
   },
   projects: {
     heading: 'Proyectos',
@@ -77,6 +79,7 @@ export const es: Messages = {
     clock: 'Ahora son las {time} en Campina Grande.',
   },
   header: {
+    skip: 'Saltar al contenido',
     home: 'Valdemar Carvalho, inicio',
     language: 'Idioma',
     work: 'Proyectos',

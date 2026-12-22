@@ -169,7 +169,7 @@ for (const { name, width, height } of [
     await ready(page);
 
     const face = await page.locator('section.stage canvas').boundingBox();
-    const intro = await page.locator('.stage-corner[data-intro]').boundingBox();
+    const intro = await page.locator('.stage-foot > [data-intro]').first().boundingBox();
     if (!face || !intro) throw new Error('The stage is not on the page');
     const below = intro.y > face.y + face.height * 0.95;
     const beside = intro.x + intro.width < face.x + face.width * 0.35;

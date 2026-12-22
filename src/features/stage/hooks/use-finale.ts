@@ -9,6 +9,7 @@ import { createSpin, orbitOrder, orbitPose, stageGeometry } from '../model/orbit
 import type { Area } from '../model/projection';
 import { clearOf, gathering } from '../model/scene';
 import { areaOf, areaOfPose, drawOrbit, findSheets, placeSheet } from '../model/sheet-view';
+import { isStill } from '../model/stillness';
 
 const LENS_TIME = { following: 0.08, resting: 0.22 };
 const LENS_RADIUS = 0.125;
@@ -82,7 +83,7 @@ export function useFinale(stage: RefObject<HTMLElement | null>, reducedMotion: b
       const stop = runWhileVisible(root, (now, step) => {
         const { scatter, orbiting } = gathering(root.getBoundingClientRect().top / innerHeight);
         const { pointer, movedAt, pressed } = input;
-        spin.advance(step, { paused: Boolean(pointer && sheetAt(pointer)), held: pressed });
+        spin.advance(step, { paused: isStill() || Boolean(pointer && sheetAt(pointer)), held: pressed });
 
         const rest = {
           x: box.left + box.size * portrait.focus.x,
@@ -123,6 +124,7 @@ export function useFinale(stage: RefObject<HTMLElement | null>, reducedMotion: b
         face.draw({
           now,
           assembly: 1,
+          still: isStill(),
           scatter,
           lens: { x: at.x - box.left, y: at.y - box.top, radius },
         });

@@ -13,6 +13,8 @@ export const ptBr: Messages = {
     portrait: 'Retrato de Valdemar Carvalho desenhado com caracteres',
     toCommits: 'Escrever com meus commits',
     toCharacters: 'Voltar aos caracteres',
+    pause: 'Parar o movimento',
+    play: 'Voltar o movimento',
   },
   projects: {
     heading: 'Projetos',
@@ -76,6 +78,7 @@ export const ptBr: Messages = {
     clock: 'Agora são {time} em Campina Grande.',
   },
   header: {
+    skip: 'Pular para o conteúdo',
     home: 'Valdemar Carvalho, início',
     language: 'Idioma',
     work: 'Projetos',

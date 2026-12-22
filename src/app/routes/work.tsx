@@ -16,7 +16,7 @@ export function loader({ url, params }: Route.LoaderArgs) {
 export default function Work({ loaderData: page }: Pick<Route.ComponentProps, 'loaderData'>) {
   const { title, summary } = page.project;
   return (
-    <main>
+    <main id="content" tabIndex={-1} className="outline-none">
       <PageMeta title={`${title}, ${owner.name}`} description={summary} />
       {/* A new key, so that going to the next project starts its page from the beginning. */}
       <ProjectPageView key={page.project.slug} page={page} />
