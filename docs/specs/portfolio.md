@@ -30,10 +30,10 @@ A fast, memorable, static site that opens with "Software Engineer" and backs it 
 - **R9 Portrait.** Behaves as described in "Portrait behaviour" below. Swapping the photo takes one config file and `pnpm portrait:build`.
 - **R10 Languages.** `/` in American English, `/pt-br/`, `/es/`, on every page. Flags US, BR and ES, always with the language name. A first visit to `/` follows the browser language or the saved choice; a direct link keeps its own language. A missing key fails the build.
 - **R11 Languages can be switched off.** A language that is described but not enabled gets no page, link or menu item. Spanish is live from the start, so that the reviewer can read it on the site.
-- **R12 Prerendering.** Each page and locale ships as HTML with its own title, meta, Open Graph and `hreflang`.
+- **R12 Prerendering.** Each page and locale ships as HTML with its own title, meta, Open Graph and `hreflang`. There is a sitemap, and the picture of shared links is made from the site.
 - **R13 Contact.** Email (assembled in the browser, with a copy button), LinkedIn, GitHub and a resume PDF without the phone number.
 - **R14 Other pages.** 404 and `/about-this-site`, plus a `⌘K` palette with a small `/autofix` easter egg.
-- **R15 Budgets.** Section "Budgets" below. Only `transform` and `opacity` animate, plus `clip-path` for the lens, the pen line and the theme change. `prefers-reduced-motion` is honoured.
+- **R15 Budgets.** Section "Budgets" below. Only `transform` and `opacity` animate, plus `clip-path` for the lens, the pen line and the theme change. `prefers-reduced-motion` is honoured. A button stops what moves by itself, and the choice is remembered.
 - **R16 Delivery.** Public repository, GitHub Actions, Vercel. The site URL lives in one config value.
 
 ### Portrait behaviour
@@ -59,12 +59,15 @@ Lighthouse mobile: performance ≥ 95, accessibility 100, best practices and SEO
 - **CA9 (R13)** Given the built output, when it is searched, then the phone number and the plain email address are absent from HTML and JS.
 - **CA10 (R4, R14)** Given only a keyboard, when a visitor uses the header, palette and project pages, then everything is reachable with visible focus.
 - **CA11 (R8)** Given a CI build, when the build note and footer render, then they match that build's commit and date.
-- **CA12 (R15)** Given the production build, when Lighthouse CI runs, then every budget passes and the report is attached.
+- **CA12 (R15)** Given the production build, when `pnpm measure` runs, here or in CI, then every budget passes and the report is kept.
 - **CA13 (R4)** Given only a keyboard, when a visitor tabs through the stage, then each project gets focus in order, the lens moves to it, and Enter goes to it.
 - **CA14 (R9)** Given the stage is off-screen or the tab is hidden, when a second passes, then no frame is drawn.
 - **CA15 (R7)** Given a screenshot in the build, when it is reviewed, then its data is fictional and a caption says so. Real names of integrated tools may appear.
 - **CA16 (R4)** Given any screen in the orbit, when it is pressed in Chrome or Firefox, even right after a throw, then its own project opens.
 - **CA17 (R4)** Given a finished screen, when it is on stage, then its image has at least as many pixels as it is shown with, and no drawing appears over it.
+- **CA18 (R6)** Given the test on the page, when the unit tests run, then the code shown and the code that runs behave the same.
+- **CA19 (R15)** Given the orbit is turning, when the visitor stops it, then nothing moves by itself, also after a reload.
+- **CA20 (R4)** Given a sheet is about to cover the introduction or the contact, when it gets close, then it fades before the text.
 
 ## Edge cases
 
@@ -78,7 +81,7 @@ Lighthouse mobile: performance ≥ 95, accessibility 100, best practices and SEO
 
 - Vitest and Testing Library: content schema, locale resolution, portrait conversion, theme, plus one smoke test per feature.
 - Playwright with axe: CA1, CA2, CA5, CA6, CA10, CA13 and CA14, in both themes and every enabled locale.
-- Build checks: CA3, CA7, CA8, CA9 and CA11. Lighthouse CI: CA12. Manual review: CA15.
+- Build checks: CA3, CA7, CA8, CA9 and CA11. `pnpm measure`: CA12. Manual review: CA15.
 - `pnpm check` runs typecheck, lint, test and build.
 
 ## Risks and open questions
@@ -87,7 +90,9 @@ Lighthouse mobile: performance ≥ 95, accessibility 100, best practices and SEO
 - **Q2** Who reviews the Spanish?
 - **Q3** Resume PDF without the phone number: to be exported by Valdemar.
 - **Q4** New photo before promotion: side light, plain wall, at least 1200×1200.
-- **Q5** VSentinel's README says "Clean Architecture" and the resume says "hexagonal". Confirm in code and use one term.
+- **Q5** Answered: the backend of VSentinel has `application/ports` and `infrastructure/adapters`, so the site says hexagonal.
 - **Q6** Data Portal's 1,109 users: keep the resume's wording and confirm what the number counts.
+- **Q7** What would Valdemar change in VSentinel and in TiaBete? The pages can have a part for it.
+- **Q8** The resume says that TiaBete calculates insulin doses. The public code stores the ratio and the doses, but no calculation was found. The page only says what the code does.
 - **Risk** The stage was measured on an emulated phone only. A real phone may need a lighter version.
 - **Risk** Two VTEX flagships have no public code, so their pages depend on clear reasoning and safe screenshots.

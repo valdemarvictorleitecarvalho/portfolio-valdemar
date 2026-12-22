@@ -11,6 +11,7 @@ Portfolio of Valdemar Carvalho. Read `docs/specs/portfolio.md` first: it holds t
 - Use design tokens only (4px base). No magic numbers, no new colours outside `tokens.css`.
 - Animate `transform` and `opacity` only; honour `prefers-reduced-motion`. `clip-path` is allowed for the lens, the pen line and the theme change.
 - Project screens come from `pnpm screens:build <folder>`, with fictional data only. Never edit the images by hand.
+- Numbers on the page about the site come from `pnpm measure --save`. Never write them by hand. After changing the first screen, run `pnpm og:build`.
 - Links inside a page use the router `Link`. A plain `#hash` link breaks the scroll position in Firefox.
 - Icons come from Phosphor (`light` and `regular`), flags from `country-flag-icons`. No emoji.
 - `docs/private/prototype` shows the approved feel. Rebuild it properly; do not port its code.

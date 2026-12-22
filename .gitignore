@@ -23,6 +23,7 @@ coverage/
 playwright-report/
 test-results/
 .lighthouse/
+.vitest/
 
 # OS and logs
 .DS_Store

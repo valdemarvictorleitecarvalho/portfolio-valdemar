@@ -38,34 +38,35 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
       Covers: R8 / CA11        Test: `pnpm test build-info`
       Likely files: `src/features/build-info/*`, `vite.config.ts`
       Track: delegated
-- [ ] F10: How I work, experience and skills map
-      Covers: R3, R6        Test: `pnpm test sections`
+- [x] F10: How I work, experience and skills map
+      Covers: R3, R6        Test: `pnpm test practice experience skills && pnpm test:e2e sections`
       Likely files: `src/features/{practice,experience,skills}/*`
       Track: delegated. Valdemar reviews the copy
-- [ ] F11: Closing scene with contact and the resume
+- [x] F11: Closing scene with contact and the resume
       Covers: R3, R13 / CA9        Test: `pnpm test contact && pnpm check:output`
       Likely files: `src/features/contact/*`, `scripts/check-output.ts`, `public/*.pdf`
-      Track: delegated. Needs the PDF without the phone number
-- [ ] F12: Project pages for VSentinel and TiaBete
+      Track: delegated. The link to the resume appears once the PDF is in `public`
+- [x] F12: Project pages for VSentinel and TiaBete
       Covers: R4, R5 / CA3, CA10        Test: `pnpm test:e2e work`
       Likely files: `src/app/routes/work.tsx`, `src/features/projects/components/case/*`
       Track: delegated. Valdemar reviews the copy
-- [ ] F13: `⌘K` palette with the `/autofix` easter egg
+- [x] F13: `⌘K` palette with the `/autofix` easter egg
       Covers: R14 / CA10        Test: `pnpm test palette && pnpm test:e2e palette`
       Likely files: `src/features/palette/*`
       Track: delegated
-- [ ] F14: 404 and `/about-this-site`
+- [x] F14: 404 and `/about-this-site`
       Covers: R14        Test: `pnpm test:e2e pages`
       Likely files: `src/app/routes/{not-found,about}.tsx`
       Track: delegated
-- [ ] F15: Search and sharing: portrait image, `hreflang`, sitemap, structured data
+- [x] F15: Search and sharing: portrait image, `hreflang`, sitemap, structured data
       Covers: R12 / CA8        Test: `pnpm check:output`
       Likely files: `scripts/generate-og.ts`, `src/shared/seo/*`
       Track: delegated
 - [ ] F16: Launch: budgets, accessibility, a real phone, README
-      Covers: R11, R15, R16 / CA10, CA12        Test: `pnpm lhci && pnpm test:e2e`
-      Likely files: `lighthouserc.json`, `README.md`
-      Track: delegated. Needs the Spanish review and the new photo
+      Covers: R11, R15, R16 / CA10, CA12        Test: `pnpm measure && pnpm test:e2e`
+      Likely files: `scripts/measure.ts`, `README.md`
+      Track: delegated. Budgets, accessibility and README are done. It still needs the first publication,
+      a real phone, the Spanish review and the new photo
 
 ## Decisions made along the way
 
@@ -90,3 +91,14 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
   - The language menu asked for data the build had not written. A test now reads the page after each change of language.
   - Spanish is live, so that it can be reviewed on the site.
 - End-to-end tests of links, scrolling and languages also run in Firefox. Chrome alone hid the worst of these bugs.
+- F10: "How I work" is one change that leaves the main branch and comes back. The test on the page really runs, and a unit test checks that the code shown is the code that runs.
+- F10: the timeline is to scale, and the red line is a native range input. In the skills map each project is a line with its own dash pattern, so no new colours were needed.
+- F11: the closing scene reuses the parts of the stage and only prepares itself when the visitor is one screen away. A sheet fades before it covers a text, there and on the first screen.
+- F11: `pnpm check:output` looks for the plain email address, for phone numbers and for the JavaScript budget in the finished files.
+- F12: the diagrams became systems to follow step by step, with a scenario where something fails. The old static diagrams were removed.
+- F12: pages have no "what I would change" yet. That is an opinion, so it has to come from Valdemar.
+- F12: ideas for later are in `docs/design/project-page-motion-backlog.md`.
+- F14: unknown addresses get `404.html`, a copy of the fallback page of the router. It arrives in English and changes to the language of the address.
+- F15: the picture of shared links is a photo of the site itself, made by `pnpm og:build`. The address of the site comes from Vercel during the build.
+- F16: `scripts/measure.ts` runs Lighthouse instead of Lighthouse CI, so the same command works here and in CI, and can save the numbers that the site shows. `scripts/serve.ts` replaced `sirv` because it also compresses and answers with the 404 page, like the host.
+- Review with the animation and interface skills: the pen now measures everything before it writes, the orbit can be stopped, and there is a link to skip the header.

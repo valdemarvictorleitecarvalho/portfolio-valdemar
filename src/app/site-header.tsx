@@ -11,7 +11,8 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
 
   return (
     <>
-      <Link className="skip" to="#content">
+      {/* The router only scrolls to the content. The focus has to go too, or the next Tab would come back here. */}
+      <Link className="skip" to="#content" onClick={() => document.getElementById('content')?.focus()}>
         {messages.header.skip}
       </Link>
       <header className="site-header fixed inset-x-0 top-0 z-20 flex items-center gap-2 px-4 py-3 font-medium desktop:px-12 desktop:py-4">

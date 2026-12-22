@@ -64,13 +64,15 @@ async function measure(address: string, port: number): Promise<{ result: Result;
   };
 }
 
-/** Number of tests, counted by the tools that run them. */
+/** Number of tests: the unit ones that pass, and the browser ones that exist. */
 function countTests(): number {
   const ask = (...command: string[]) => execFileSync('pnpm', ['exec', ...command], { encoding: 'utf8' });
-  const unit = ask('vitest', 'list').trim().split('\n').length;
+  const report = join(REPORTS, 'tests.json');
+  ask('vitest', 'run', '--reporter=json', `--outputFile=${report}`);
+  const unit: { numPassedTests: number } = JSON.parse(readFileSync(report, 'utf8'));
   const [, browser] =
     ask('playwright', 'test', '--list', '--project=chromium').match(/Total: (\d+) test/) ?? [];
-  return unit + Number(browser);
+  return unit.numPassedTests + Number(browser);
 }
 
 async function main() {
