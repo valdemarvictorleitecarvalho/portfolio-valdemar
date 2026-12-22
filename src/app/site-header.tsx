@@ -1,14 +1,20 @@
+import { Link, useLocation } from 'react-router';
 import { owner } from '@/config/site';
+import { LanguageMenu, localeFromPath, localizedPath, useLocale } from '@/features/i18n';
 import { ThemeToggle } from '@/features/theme';
 
 /** Header of every page. It fades into the page instead of drawing a bar over the stage. */
 export function SiteHeader() {
+  const { messages } = useLocale();
+  const home = localizedPath('/', localeFromPath(useLocation().pathname));
+
   return (
-    <header className="site-header fixed inset-x-0 top-0 z-20 flex items-center gap-4 px-4 py-3 font-medium desktop:px-12 desktop:py-4">
-      <a className="mr-auto py-2" href="/">
+    <header className="site-header fixed inset-x-0 top-0 z-20 flex items-center gap-2 px-4 py-3 font-medium desktop:px-12 desktop:py-4">
+      <Link className="mr-auto py-2" to={home} aria-label={messages.header.home}>
         {owner.name}
-      </a>
-      <ThemeToggle labels={{ toDark: 'Switch to dark theme', toLight: 'Switch to light theme' }} />
+      </Link>
+      <LanguageMenu />
+      <ThemeToggle labels={messages.header} />
     </header>
   );
 }

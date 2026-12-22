@@ -1,3 +1,9 @@
-import { index, type RouteConfig } from '@react-router/dev/routes';
+import { index, type RouteConfig, route } from '@react-router/dev/routes';
+import { enabledLocales, locales } from '../config/locales';
 
-export default [index('routes/home.tsx')] satisfies RouteConfig;
+// The same files serve every language. Each one needs its own id because React Router uses the file as the default.
+export default enabledLocales.map((locale) =>
+  route(locales[locale].segment, 'routes/locale.tsx', { id: `locale-${locale}` }, [
+    index('routes/home.tsx', { id: `home-${locale}` }),
+  ]),
+) satisfies RouteConfig;

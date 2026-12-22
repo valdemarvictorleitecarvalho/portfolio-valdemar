@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
 import bodyFont from '@/assets/fonts/archivo-body.woff2?url';
 import nameFont from '@/assets/fonts/archivo-name.woff2?url';
+import { enabledLocales, locales } from '@/config/locales';
+import { localeFromPath, localeScript } from '@/features/i18n';
 import { themeScript } from '@/features/theme';
 import type { Route } from './+types/root';
-import { SiteHeader } from './site-header';
 import './app.css';
 
 // Only the two fonts of the first screen are preloaded: they decide the largest paint.
@@ -17,16 +18,19 @@ export const links: Route.LinksFunction = () =>
     crossOrigin: 'anonymous',
   }));
 
+const headScript = `${localeScript(enabledLocales)};${themeScript}`;
+
 /** The HTML document shared by every page, prerendered at build time. */
 export function Layout({ children }: { children: ReactNode }) {
+  const { lang } = locales[localeFromPath(useLocation().pathname)];
   return (
     // The head script sets data-theme before React runs, so the attribute differs from the HTML on purpose.
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own constant, and it must run before the first paint */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own constants, and they must run before the first paint */}
+        <script dangerouslySetInnerHTML={{ __html: headScript }} />
         <Meta />
         <Links />
       </head>
@@ -40,10 +44,5 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  return (
-    <>
-      <SiteHeader />
-      <Outlet />
-    </>
-  );
+  return <Outlet />;
 }

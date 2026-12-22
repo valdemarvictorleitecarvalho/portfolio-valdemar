@@ -3,6 +3,7 @@
   "framework": null,
   "buildCommand": "pnpm build",
   "outputDirectory": "build/client",
+  "trailingSlash": true,
   "headers": [
     {
       "source": "/assets/(.*)",

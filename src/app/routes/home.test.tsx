@@ -1,17 +1,18 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { renderPage } from '../../../tests/render-page';
 import Home from './home';
 
 describe('home', () => {
   it('leads with the name and "Software engineer"', () => {
-    render(<Home />);
+    renderPage(<Home />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Valdemar Carvalho');
     expect(screen.getByText(/^Software engineer\./)).toBeInTheDocument();
   });
 
   it('links to the public profiles', () => {
-    render(<Home />);
+    renderPage(<Home />);
 
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',

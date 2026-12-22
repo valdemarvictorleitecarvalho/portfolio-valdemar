@@ -10,7 +10,7 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
       Covers: R2 / CA2        Test: `pnpm test theme && pnpm test:e2e theme`
       Likely files: `src/features/theme/*`, `src/app/root.tsx`
       Track: delegated
-- [ ] F3: One URL per language, a menu with flags, and a build that fails on a missing key
+- [x] F3: One URL per language, a menu with flags, and a build that fails on a missing key
       Covers: R10, R11 / CA6, CA7, CA8        Test: `pnpm test i18n && pnpm test:e2e language`
       Likely files: `src/features/i18n/*`, `src/config/site.ts`, `react-router.config.ts`
       Track: delegated
@@ -74,4 +74,5 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
 - No Motion, Lenis or WebGL in v1: [ADR 0002](../adr/0002-draw-the-stage-without-animation-libraries.md).
 - VSentinel's screen keeps the real tool names, since the integrations are real. Its numbers are mock data, so the screen carries a "sample data" caption.
 - Data Portal screens come from a patched temporary copy running on its own mocks. The original repository was not changed.
-- F1: the framework alone takes 112 KB of the 150 KB (gzip) allowed on first load. F3 has to measure i18next before adopting it, and the stage code has to stay small or load after the first paint.
+- F1: the framework alone takes 112 KB of the 150 KB (gzip) allowed on first load. The stage code has to stay small or load after the first paint.
+- F3: i18next measured 20.5 KB, so the messages come in the prerendered HTML instead: [ADR 0003](../adr/0003-serve-each-language-without-i18next.md).
