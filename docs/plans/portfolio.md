@@ -76,7 +76,7 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
 - Data Portal screens come from a patched temporary copy running on its own mocks. The original repository was not changed.
 - F1: the framework alone takes 112 KB of the 150 KB (gzip) allowed on first load. The stage code has to stay small or load after the first paint.
 - F3: i18next measured 20.5 KB, so the messages come in the prerendered HTML instead: [ADR 0003](../adr/0003-serve-each-language-without-i18next.md).
-- F4: OckhamLink deploys to Google Cloud without stored keys, but its AWS workflow still uses an access key. The site claims it only for the API. The resume should say the same, or the AWS workflow should move to OIDC.
+- F4: OckhamLink deploys to Google Cloud without stored keys, but its AWS workflow still uses an access key. The site claims it only for the API.
 - F4: OckhamLink's public site answers 403, so its card links to the code only.
 - F6: inviting the visitor to click the face is a real button, so it also works with the keyboard.
 - F7: sheets used to flip 83 degrees at the sides of the orbit in the prototype. They now swing continuously, and a test guards it.
