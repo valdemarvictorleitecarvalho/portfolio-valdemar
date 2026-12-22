@@ -1,0 +1,52 @@
+.drafted {
+  position: relative;
+  /* The box of the pen leaves on the right, and would make the page wider. */
+  overflow-x: clip;
+}
+
+/* Without a pen the drawing is finished, which means that the cover is completely cut away. */
+.drafted-cover {
+  position: absolute;
+  inset: -1px;
+  z-index: 5;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--color-grid) 1px, transparent 1px) 0 0 / var(--spacing-6) var(--spacing-6),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px) 0 0 / var(--spacing-6) var(--spacing-6),
+    var(--color-paper);
+  clip-path: inset(0 0 0 calc(var(--pen, 1) * 100%));
+  pointer-events: none;
+}
+
+.drafted-cover svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-control);
+}
+
+.drafted-text {
+  stroke-width: 5px;
+  opacity: 0.45;
+}
+
+.drafted-boxes {
+  stroke-dasharray: 9 5;
+}
+
+/* As wide as the drawing, so moving it by a percentage moves its edge across. */
+.drafted-pen {
+  position: absolute;
+  inset: calc(var(--spacing-3) * -1) 0;
+  z-index: 6;
+  border-left: 3px solid var(--color-redline);
+  transform: translateX(calc(var(--pen, 0) * 100%));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.drafted[data-drawing] > .drafted-pen {
+  opacity: 1;
+}

@@ -1,0 +1,431 @@
+/* The main branch and the one that leaves it. The lines and the marks of the commits share these two columns. */
+.history {
+  --main: 7px;
+  --bend: 12px;
+  --side: calc(var(--main) + var(--bend));
+  --gutter: 40px;
+
+  position: relative;
+}
+
+.history-main {
+  position: absolute;
+  inset: 0 auto 0 var(--main);
+  width: 2px;
+  background: var(--color-ink);
+}
+
+.branch {
+  position: relative;
+  padding: var(--spacing-12) 0 0 var(--gutter);
+}
+
+.branch-line {
+  position: absolute;
+  /* It ends in the mark of the merge, just below. */
+  inset: 0 auto calc(var(--spacing-4) * -1) calc(var(--main) + 1px);
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--bend) + 2px);
+  color: var(--color-redline);
+  /* The pen draws it downwards. */
+  clip-path: inset(0 0 calc((1 - var(--pen, 1)) * 100%) -2px);
+  transition: color var(--duration-draw) ease;
+}
+
+/* Once merged, the branch is only another line of the history. */
+.history[data-merged] .branch-line {
+  color: var(--color-ink);
+}
+
+.branch-line svg {
+  flex: none;
+  width: var(--bend);
+  height: 48px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+
+.branch-line > span {
+  flex: 1;
+  width: 3px;
+  margin-left: calc(var(--bend) - 1.5px);
+  background: currentColor;
+}
+
+.commit {
+  display: grid;
+  gap: var(--spacing-8);
+  padding-bottom: var(--spacing-24);
+}
+
+.commit > * {
+  min-width: 0;
+}
+
+.commit-text {
+  position: relative;
+}
+
+/* The mark of the commit on the branch: an empty circle until it is ready. */
+.commit-text::before {
+  content: "";
+  position: absolute;
+  top: var(--spacing-2);
+  left: calc(var(--side) - var(--gutter) - 7px);
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+  border: 3px solid var(--color-redline);
+  border-radius: 50%;
+  background: var(--color-paper);
+}
+
+.commit[data-done] > .commit-text::before {
+  background: var(--color-redline);
+}
+
+.merge {
+  margin-left: var(--gutter);
+  padding-bottom: var(--spacing-12);
+}
+
+.merge::before {
+  left: calc(var(--main) - var(--gutter) - 7px);
+  border-color: var(--color-ink);
+}
+
+.history[data-merged] .merge::before {
+  background: var(--color-ink);
+}
+
+@media (width >= 640px) {
+  .history {
+    --bend: 24px;
+    --gutter: var(--spacing-16);
+  }
+}
+
+@media (width >= 1024px) {
+  .commit {
+    grid-template-columns: 4fr 7fr;
+    gap: var(--spacing-16);
+    padding-bottom: var(--spacing-32);
+  }
+
+  .commit > .commit-text {
+    align-self: start;
+    position: sticky;
+    top: var(--spacing-24);
+  }
+}
+
+/* A working piece, drawn on its own sheet. */
+.piece {
+  outline: 1px solid var(--color-control);
+  background: var(--color-sheet);
+  container-type: inline-size;
+}
+
+.piece-head,
+.piece-foot,
+.code,
+.thread {
+  padding: var(--spacing-4) var(--spacing-6);
+}
+
+.piece-head {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.piece-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3) var(--spacing-4);
+  min-height: calc(var(--spacing-24) - var(--spacing-3));
+  border-top: 1px solid var(--color-line);
+}
+
+.piece-foot .icon {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
+}
+
+[data-result="failed"] > span {
+  color: var(--color-redline);
+}
+
+.code + .code {
+  border-top: 1px dashed var(--color-line);
+}
+
+.code pre {
+  margin-top: var(--spacing-2);
+  font-family: var(--font-code);
+  font-size: var(--text-code);
+  line-height: var(--text-code--line-height);
+  white-space: pre-wrap;
+  tab-size: 2;
+}
+
+/* Room for the lines that are still going to be written, so that nothing moves when they arrive. */
+.code[data-grows] pre {
+  min-height: calc(var(--room) * 1lh);
+}
+
+.code b {
+  font-weight: 700;
+}
+
+.code-line {
+  position: relative;
+  display: block;
+  min-height: 1lh;
+  overflow-x: clip;
+}
+
+.code-ink {
+  display: block;
+}
+
+/* Lines that were just written. The pen goes across them, one after the other. */
+@media (prefers-reduced-motion: no-preference) {
+  .code-line[data-added] > .code-ink {
+    animation: write var(--duration-move) linear both;
+  }
+
+  .code-line[data-added]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-left: 2px solid var(--color-redline);
+    animation: write-tip var(--duration-move) linear both;
+  }
+
+  .code-line[data-added]:nth-child(2) > *,
+  .code-line[data-added]:nth-child(2)::after {
+    animation-delay: calc(var(--duration-move) * 0.7);
+  }
+
+  .code-line[data-added]:nth-child(3) > *,
+  .code-line[data-added]:nth-child(3)::after {
+    animation-delay: calc(var(--duration-move) * 1.4);
+  }
+
+  .code-line[data-added]:nth-child(4) > *,
+  .code-line[data-added]:nth-child(4)::after {
+    animation-delay: calc(var(--duration-move) * 2.1);
+  }
+}
+
+@keyframes write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes write-tip {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  99% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+/* The hexagon and the rack of plugs. */
+.port {
+  display: grid;
+  gap: var(--spacing-24);
+  padding: var(--spacing-8) var(--spacing-6);
+}
+
+.port-rule {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 220px;
+  height: 220px;
+  margin-inline: auto;
+}
+
+.port-rule > * {
+  grid-area: 1 / 1;
+}
+
+.port-rule svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--color-paper);
+  stroke: var(--color-ink);
+  stroke-width: 3;
+}
+
+.port-rule .port-core {
+  fill: var(--color-sheet);
+  stroke: var(--color-redline);
+}
+
+.port-rule p {
+  z-index: 1;
+  display: grid;
+  text-align: center;
+}
+
+/* Where a plug lands: on the right edge, or below the hexagon when the screen is narrow. */
+.port-socket {
+  position: absolute;
+  top: calc(100% + var(--spacing-4));
+  left: calc(50% - 80px);
+  width: 0;
+  height: 0;
+}
+
+.port-rack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 160px);
+  gap: var(--spacing-3);
+  align-content: center;
+  justify-content: center;
+}
+
+/* The place a plug leaves stays drawn. */
+.port-slot {
+  width: 160px;
+  height: var(--spacing-12);
+  outline: 1px dashed var(--color-line);
+  outline-offset: -1px;
+}
+
+.port-plug {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: var(--spacing-6) var(--spacing-3);
+  border: 1px solid var(--color-ink);
+  background: var(--color-sheet);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform var(--duration-move) var(--ease-in-out);
+}
+
+/* The pin is the same in all of them, which is the point of a port. */
+.port-plug::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+  border: 1px solid var(--color-ink);
+  background: var(--color-sheet);
+}
+
+.port-plug:has(:focus-visible) {
+  outline: 2px solid var(--color-redline);
+  outline-offset: 4px;
+}
+
+.port-slot[data-plugged] > .port-plug,
+.port-slot[data-plugged] > .port-plug::before {
+  border-color: var(--color-redline);
+}
+
+.port-slot[data-plugged] > .port-plug::before {
+  background: var(--color-redline);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .port-slot:not([data-plugged]) > .port-plug:hover::before {
+    background: var(--color-redline);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .port-plug {
+    transition: none;
+  }
+}
+
+@container (width >= 600px) {
+  .port {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: var(--spacing-8);
+  }
+
+  .port-rule {
+    margin-inline: 0;
+  }
+
+  .port-rack {
+    grid-template-columns: 160px;
+  }
+
+  .port-socket {
+    top: 50%;
+    left: calc(100% - var(--spacing-4));
+  }
+}
+
+/* The conversation in the pull request. */
+.thread {
+  height: 280px;
+  overflow-y: auto;
+  border-top: 1px solid var(--color-line);
+}
+
+.thread > ol {
+  display: grid;
+  gap: var(--spacing-4);
+}
+
+.thread-seen {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-1);
+}
+
+.thread-seen .icon {
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+}
+
+.thread-reply {
+  margin-top: var(--spacing-3);
+  padding-left: var(--spacing-4);
+  border-left: 2px solid var(--color-ink);
+}
+
+.thread-reply[data-reply="refused"] {
+  border-color: var(--color-redline);
+}
+
+.comment-box {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-control);
+  background: var(--color-paper);
+}

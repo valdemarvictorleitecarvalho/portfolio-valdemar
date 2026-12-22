@@ -1,0 +1,25 @@
+import type { TrackId } from '../data/tracks';
+
+/** A place where I worked or studied, as it appears on the page. */
+export type Role = {
+  /** Tracks of the timeline that belong to it. */
+  track: TrackId;
+  place: string;
+  title: string;
+  /** Written by hand, because "present" and "expected" are words. */
+  period: string;
+  points: readonly string[];
+};
+
+/** Everything the section says in one language. */
+export type ExperienceText = {
+  heading: string;
+  lead: string;
+  /** Label of the control that moves through the months. */
+  month: string;
+  /** Said when nothing was going on, for screen readers. */
+  nothing: string;
+  /** Short names for the drawing. */
+  names: Record<TrackId, string>;
+  roles: readonly Role[];
+};

@@ -40,6 +40,8 @@
   --font-body: "Archivo", system-ui, sans-serif;
   --font-heading: "Archivo Heading", "Archivo", system-ui, sans-serif;
   --font-name: "Archivo Name", "Archivo", system-ui, sans-serif;
+  /* Only for the portrait and for text that comes from a machine: code, commits, test output. */
+  --font-code: "Martian Mono", ui-monospace, monospace;
 
   --font-weight-*: initial;
   --font-weight-regular: 400;
@@ -54,6 +56,14 @@
   --text-body--line-height: 1.5;
   --text-lead: 20px;
   --text-lead--line-height: 1.4;
+  --text-code: 13px;
+  --text-code--line-height: 1.7;
+  --text-heading: clamp(24px, 2.4vw, 32px);
+  --text-heading--line-height: 1.15;
+  --text-heading--letter-spacing: -0.02em;
+  --text-section: clamp(36px, 4.4vw, 56px);
+  --text-section--line-height: 1.02;
+  --text-section--letter-spacing: -0.03em;
   --text-title: clamp(44px, 5vw, 72px);
   --text-title--line-height: 0.98;
   --text-title--letter-spacing: -0.035em;
@@ -68,6 +78,8 @@
   --duration-press: 120ms;
   --duration-hover: 160ms;
   --duration-menu: 180ms;
+  --duration-move: 420ms;
+  --duration-draw: 700ms;
   --duration-theme: 620ms;
 }
 

@@ -1,5 +1,8 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { experienceFor } from '@/features/experience/index.server';
+import { practiceFor } from '@/features/practice/index.server';
+import { skillsFor } from '@/features/skills/index.server';
 import { renderPage } from '../../../tests/render-page';
 import Home from './home';
 
@@ -8,16 +11,23 @@ vi.mock('react-router', async (original) => ({
   useOutletContext: () => ({ commit: '0123456', address: '', date: '' }),
 }));
 
+const loaderData = {
+  projects: [],
+  practice: practiceFor('en'),
+  experience: experienceFor('en'),
+  skills: skillsFor('en'),
+};
+
 describe('home', () => {
   it('leads with the name and "Software engineer"', () => {
-    renderPage(<Home loaderData={{ projects: [] }} />);
+    renderPage(<Home loaderData={loaderData} />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Valdemar Carvalho');
     expect(screen.getByText(/^Software engineer\./)).toBeInTheDocument();
   });
 
   it('links to the public profiles', () => {
-    renderPage(<Home loaderData={{ projects: [] }} />);
+    renderPage(<Home loaderData={loaderData} />);
 
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
       'href',

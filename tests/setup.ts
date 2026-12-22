@@ -11,3 +11,10 @@ window.matchMedia ??= (query) =>
 // jsdom has no fonts and cannot draw. Waiting forever for the font keeps the canvas blank here,
 // and the drawing itself is tested in a real browser (e2e/portrait.spec.ts).
 Object.defineProperty(document, 'fonts', { value: { load: () => new Promise(() => {}) } });
+
+// jsdom lays nothing out, so there is never a new size to report.
+window.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

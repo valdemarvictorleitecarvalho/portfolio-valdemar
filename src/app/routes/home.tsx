@@ -1,8 +1,14 @@
 import { Link, useOutletContext } from 'react-router';
 import { owner } from '@/config/site';
 import type { BuildInfo } from '@/features/build-info';
+import { Experience } from '@/features/experience';
+import { experienceFor } from '@/features/experience/index.server';
 import { localeFromPath, useLocale } from '@/features/i18n';
+import { Practice } from '@/features/practice';
+import { practiceFor } from '@/features/practice/index.server';
 import { projectsFor } from '@/features/projects/index.server';
+import { SkillsMap } from '@/features/skills';
+import { skillsFor } from '@/features/skills/index.server';
 import { Stage } from '@/features/stage';
 import type { Route } from './+types/home';
 
@@ -12,7 +18,13 @@ const profiles = [
 ];
 
 export function loader({ url }: Route.LoaderArgs) {
-  return { projects: projectsFor(localeFromPath(url.pathname)) };
+  const locale = localeFromPath(url.pathname);
+  return {
+    projects: projectsFor(locale),
+    practice: practiceFor(locale),
+    experience: experienceFor(locale),
+    skills: skillsFor(locale),
+  };
 }
 
 /** Home page. */
@@ -43,6 +55,9 @@ export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderD
           ))}
         </ul>
       </Stage>
+      <Practice text={loaderData.practice} />
+      <Experience content={loaderData.experience} />
+      <SkillsMap text={loaderData.skills} />
     </main>
   );
 }

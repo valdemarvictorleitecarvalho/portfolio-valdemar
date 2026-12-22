@@ -1,0 +1,192 @@
+.timeline {
+  position: relative;
+  padding-bottom: var(--spacing-12);
+}
+
+.timeline-years {
+  position: relative;
+  height: var(--spacing-8);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  font-feature-settings: "tnum";
+}
+
+/* A tick at the start of each year, as long as the drawing. */
+.timeline-years > span {
+  position: absolute;
+  left: calc(var(--start) * 100%);
+  padding-left: var(--spacing-2);
+}
+
+.timeline-years > span::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: calc(var(--spacing-32) * 3);
+  background: var(--color-line);
+}
+
+.timeline-track {
+  position: relative;
+  height: var(--spacing-16);
+}
+
+.timeline-name {
+  position: absolute;
+  bottom: calc(var(--spacing-4) + var(--spacing-2));
+  left: calc(var(--start) * 100%);
+  padding-inline: var(--spacing-1);
+  background: var(--color-paper);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.timeline-name[data-end] {
+  right: calc((1 - var(--start)) * 100%);
+  left: auto;
+}
+
+/* A dimension line: a stroke between two marks. */
+.timeline-piece {
+  position: absolute;
+  bottom: var(--spacing-1);
+  left: calc(var(--start) * 100%);
+  width: calc(var(--length) * 100%);
+  height: var(--spacing-3);
+  border: solid var(--color-ink);
+  border-width: 0 2px;
+}
+
+.timeline-piece::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1.5px) 0 auto;
+  border-top: 3px solid var(--color-ink);
+}
+
+.timeline-piece[data-ahead] {
+  border-left: 0;
+  border-right-color: var(--color-control);
+}
+
+.timeline-piece[data-ahead]::before {
+  border-top: 2px dashed var(--color-control);
+}
+
+.timeline-track[data-active] > .timeline-piece:not([data-ahead])::before {
+  border-color: var(--color-redline);
+}
+
+/* The month travels with the red line, and turns to the other side before the edge. */
+.timeline-month {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-strong);
+  transform: translateX(calc(var(--start) * 100%));
+  pointer-events: none;
+}
+
+.timeline-month > span {
+  display: inline-block;
+  padding: var(--spacing-1) var(--spacing-2);
+  background: var(--color-paper);
+  white-space: nowrap;
+  transform: translateX(calc(var(--start) * -100%));
+}
+
+/* The red line is the thumb of the input, as tall as the drawing. */
+.timeline > input {
+  --thumb: 24px;
+  /* A line with a grip at its foot, to show that it can be dragged. */
+  --line:
+    radial-gradient(circle, var(--color-redline) 7px, transparent 7.5px) center 100% / 24px 24px no-repeat,
+    linear-gradient(var(--color-redline) 0 0) center top / 3px calc(100% - 12px) no-repeat;
+
+  position: absolute;
+  inset: 0 calc(var(--thumb) / -2) var(--spacing-8);
+  width: calc(100% + var(--thumb));
+  height: calc(100% - var(--spacing-8));
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.timeline > input::-webkit-slider-runnable-track {
+  height: 100%;
+}
+
+.timeline > input::-moz-range-track {
+  height: 100%;
+}
+
+.timeline > input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: 100%;
+  appearance: none;
+  background: var(--line);
+}
+
+.timeline > input::-moz-range-thumb {
+  width: var(--thumb);
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--line);
+}
+
+.timeline > input:focus-visible {
+  outline: none;
+}
+
+.timeline > input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-redline);
+}
+
+.timeline > input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--color-redline);
+}
+
+.role {
+  position: relative;
+  display: grid;
+  gap: var(--spacing-4);
+  padding-top: var(--spacing-6);
+  border-top: 1px solid var(--color-line);
+}
+
+/* Shows which of the places the red line is crossing. */
+.role::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 3px;
+  background: var(--color-redline);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-move) var(--ease-out);
+}
+
+.role[data-active]::before {
+  transform: none;
+}
+
+@media (width >= 1024px) {
+  .role {
+    grid-template-columns: 4fr 7fr;
+    gap: var(--spacing-16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role::before {
+    transition: none;
+  }
+}
