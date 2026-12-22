@@ -1,7 +1,12 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderPage } from '../../../tests/render-page';
 import Home from './home';
+
+vi.mock('react-router', async (original) => ({
+  ...(await original<typeof import('react-router')>()),
+  useOutletContext: () => ({ commit: '0123456', address: '', date: '' }),
+}));
 
 describe('home', () => {
   it('leads with the name and "Software engineer"', () => {

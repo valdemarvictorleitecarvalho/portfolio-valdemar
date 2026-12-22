@@ -68,4 +68,14 @@ export function drawOrbit(stage: HTMLElement, geometry: StageGeometry) {
   for (const half of ['back', 'front'] as const) {
     stage.querySelector(`[data-orbit="${half}"] path`)?.setAttribute('d', orbitPath(geometry, half));
   }
+  const { narrow, height } = geometry;
+  const note = stage.querySelector('[data-orbit="note"]');
+  note
+    ?.querySelector('path')
+    ?.setAttribute('d', orbitPath(geometry, 'front', height * (narrow ? 0.07 : 0.125)));
+  // From the chest to the right, away from the text in the corner. On a narrow there is no text beside it.
+  for (const line of note?.querySelectorAll('textPath') ?? []) {
+    line.setAttribute('startOffset', narrow ? '50%' : '46%');
+    line.setAttribute('text-anchor', narrow ? 'middle' : 'start');
+  }
 }

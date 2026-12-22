@@ -1,7 +1,7 @@
 import type { Pose } from './projection';
 
 /** Below this width the orbit is larger than the screen, so sheets come and go at the sides. */
-const PHONE_WIDTH = 640;
+const NARROW = 1024;
 /** The path leans to one side, which leaves room for the text in the bottom left corner. */
 const TILT = (8 * Math.PI) / 180;
 /** How far sheets move towards the viewer in front, and away behind the head. */
@@ -15,7 +15,7 @@ const SWING = 0.35;
 export type StageGeometry = {
   width: number;
   height: number;
-  phone: boolean;
+  narrow: boolean;
   centreX: number;
   centreY: number;
   radiusX: number;
@@ -26,18 +26,18 @@ export type StageGeometry = {
 };
 
 export function stageGeometry(width: number, height: number): StageGeometry {
-  const phone = width < PHONE_WIDTH;
-  const radiusX = phone ? width * 0.62 : Math.min(width * 0.43, height * 0.86);
+  const narrow = width < NARROW;
+  const radiusX = narrow ? width * 0.62 : Math.min(width * 0.43, height * 0.86);
   return {
     width,
     height,
-    phone,
+    narrow,
     centreX: width / 2,
-    centreY: height * (phone ? 0.47 : 0.555),
+    centreY: height * (narrow ? 0.47 : 0.555),
     radiusX,
-    radiusY: phone ? width * 0.2 : radiusX * 0.29,
+    radiusY: narrow ? width * 0.2 : radiusX * 0.29,
     tilt: TILT,
-    sheetScale: Math.min(width / 1440, height / 900) * (phone ? 0.5 : 0.36),
+    sheetScale: Math.min(width / 1440, height / 900) * (narrow ? 0.5 : 0.36),
   };
 }
 

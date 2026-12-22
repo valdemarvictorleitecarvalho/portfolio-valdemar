@@ -34,7 +34,7 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
       Covers: R3, R4 / CA5        Test: `pnpm test scene && pnpm test:e2e scroll`
       Likely files: `src/features/stage/model/scene.ts`, `scripts/generate-drawings.ts`
       Track: delegated
-- [ ] F9: The build note along the orbit, and the footer
+- [x] F9: The build note along the orbit, and the footer
       Covers: R8 / CA11        Test: `pnpm test build-info`
       Likely files: `src/features/build-info/*`, `vite.config.ts`
       Track: delegated
@@ -78,3 +78,8 @@ Approved by Valdemar on 2026-12-22, with every slice delegated. Each slice ends 
 - F3: i18next measured 20.5 KB, so the messages come in the prerendered HTML instead: [ADR 0003](../adr/0003-serve-each-language-without-i18next.md).
 - F4: OckhamLink deploys to Google Cloud without stored keys, but its AWS workflow still uses an access key. The site claims it only for the API. The resume should say the same, or the AWS workflow should move to OIDC.
 - F4: OckhamLink's public site answers 403, so its card links to the code only.
+- F6: inviting the visitor to click the face is a real button, so it also works with the keyboard.
+- F7: sheets used to flip 83 degrees at the sides of the orbit in the prototype. They now swing continuously, and a test guards it.
+- F8: on a finished screen the lens works backwards and shows the drawing.
+- F9: the test count is not in the build note yet. It needs CI to pass it to the build (F16).
+- F9: end-to-end tests run 3 browsers at a time. With 7, software drawing starves and tests fail at random.

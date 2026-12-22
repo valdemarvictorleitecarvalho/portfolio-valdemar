@@ -67,3 +67,22 @@ test.describe('on a phone', () => {
     expect((screen?.y ?? 0) + (screen?.height ?? 0)).toBeLessThan(text?.y ?? 0);
   });
 });
+
+for (const { name, width, height } of [
+  { name: 'a tablet held upright', width: 820, height: 1180 },
+  { name: 'a small laptop', width: 1280, height: 640 },
+  { name: 'a phone', width: 390, height: 844 },
+]) {
+  test(`on ${name}, the introduction stays clear of the shoulders and fits the screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await ready(page);
+
+    const face = await page.locator('.stage canvas').boundingBox();
+    const intro = await page.locator('.stage-corner[data-intro]').boundingBox();
+    if (!face || !intro) throw new Error('The stage is not on the page');
+    const below = intro.y > face.y + face.height * 0.95;
+    const beside = intro.x + intro.width < face.x + face.width * 0.35;
+    expect(below || beside).toBe(true);
+    expect(intro.y + intro.height).toBeLessThanOrEqual(height);
+  });
+}

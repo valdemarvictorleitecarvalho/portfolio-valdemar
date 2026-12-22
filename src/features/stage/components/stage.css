@@ -83,6 +83,44 @@
   z-index: 4;
 }
 
+.stage-note {
+  z-index: 4;
+  stroke: none;
+  stroke-dasharray: none;
+  fill: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.stage-note path {
+  fill: none;
+}
+
+/* Clears the characters of the portrait under the letters. */
+.stage-note-halo {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 12px;
+  stroke-linejoin: round;
+}
+
+.stage-note-built {
+  display: none;
+}
+
+@media (width >= 1024px) {
+  .stage-note-built {
+    display: inline;
+  }
+}
+
+/* On a short screen it would cross the button in the corner. The footer still says it. */
+@container (height < 700px) {
+  .stage-note {
+    display: none;
+  }
+}
+
 .stage-lens {
   /* The viewBox is 120 wide and the circle has a radius of 50. */
   --size: calc(var(--radius, 0px) * 2.4);
@@ -138,9 +176,9 @@
   inset: auto var(--margin) var(--spacing-6);
 }
 
-@media (width >= 640px) {
+@media (width >= 1024px) {
   .stage-scene {
-    --margin: var(--spacing-8);
+    --margin: var(--spacing-12);
     --face-size: min(84cqh, 60cqw);
   }
 
@@ -163,19 +201,13 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) and (width >= 640px) {
+@media (prefers-reduced-motion: no-preference) and (width >= 1024px) {
   .stage[data-ready] .stage-retype {
     display: inline-flex;
     position: absolute;
     right: var(--margin);
     bottom: var(--spacing-12);
     cursor: pointer;
-  }
-}
-
-@media (width >= 1024px) {
-  .stage-scene {
-    --margin: var(--spacing-12);
   }
 }
 

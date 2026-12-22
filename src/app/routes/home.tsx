@@ -1,4 +1,6 @@
+import { useOutletContext } from 'react-router';
 import { owner } from '@/config/site';
+import type { BuildInfo } from '@/features/build-info';
 import { localeFromPath, useLocale } from '@/features/i18n';
 import { projectsFor } from '@/features/projects/index.server';
 import { Stage } from '@/features/stage';
@@ -16,12 +18,13 @@ export function loader({ url }: Route.LoaderArgs) {
 /** Home page. */
 export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderData'>) {
   const { home } = useLocale().messages;
+  const build = useOutletContext<BuildInfo>();
 
   return (
     <main>
       <title>{home.title}</title>
       <meta name="description" content={home.description} />
-      <Stage projects={loaderData.projects}>
+      <Stage projects={loaderData.projects} build={build}>
         <p className="text-lead">
           <strong className="font-strong">{home.role}</strong> {home.lede}
         </p>

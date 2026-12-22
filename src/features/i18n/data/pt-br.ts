@@ -11,7 +11,7 @@ export const ptBr: Messages = {
   },
   stage: {
     portrait: 'Retrato de Valdemar Carvalho desenhado com caracteres',
-    toCommits: 'Reescrever meu rosto com meus commits',
+    toCommits: 'Escrever com meus commits',
     toCharacters: 'Voltar aos caracteres',
   },
   projects: {
@@ -19,6 +19,10 @@ export const ptBr: Messages = {
     code: 'Ler o código',
     codeOf: 'Ler o código do {title}',
     sampleData: 'Dados de exemplo',
+  },
+  build: {
+    built: 'Esta página saiu do commit {commit} em {date}.',
+    clock: 'Agora são {time} em Campina Grande.',
   },
   header: {
     home: 'Valdemar Carvalho, início',

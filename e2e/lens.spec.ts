@@ -38,7 +38,7 @@ test('the lens brings detail to where the pointer is', async ({ page }) => {
 
 test('the face can be rewritten with commits, by button or by click, and back', async ({ page }) => {
   await ready(page);
-  const toCommits = page.getByRole('button', { name: 'Rewrite my face with my commits' });
+  const toCommits = page.getByRole('button', { name: 'Write my face in commits' });
   const toCharacters = page.getByRole('button', { name: 'Back to characters' });
 
   await toCommits.press('Enter');

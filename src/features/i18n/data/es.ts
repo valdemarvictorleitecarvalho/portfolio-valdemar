@@ -12,7 +12,7 @@ export const es: Messages = {
   },
   stage: {
     portrait: 'Retrato de Valdemar Carvalho dibujado con caracteres',
-    toCommits: 'Reescribir mi cara con mis commits',
+    toCommits: 'Escribir con mis commits',
     toCharacters: 'Volver a los caracteres',
   },
   projects: {
@@ -20,6 +20,10 @@ export const es: Messages = {
     code: 'Leer el código',
     codeOf: 'Leer el código de {title}',
     sampleData: 'Datos de ejemplo',
+  },
+  build: {
+    built: 'Esta página salió del commit {commit} el {date}.',
+    clock: 'Ahora son las {time} en Campina Grande.',
   },
   header: {
     home: 'Valdemar Carvalho, inicio',

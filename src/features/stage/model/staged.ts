@@ -17,19 +17,19 @@ export function stagedPose(
   distance: number,
   stage: StageGeometry,
 ): VisiblePose {
-  const { width: w, height: h, phone } = stage;
+  const { width: w, height: h, narrow } = stage;
   const upright = height > width;
   // The previous project leaves early, because it goes over the corner of the text.
   const opacity = distance < 0 ? clamp(1.35 + distance * 1.7) : clamp(1.9 - distance * 1.3);
 
   if (kind === 'main') {
-    const shownWidth = phone ? w * 0.86 : Math.min(w * 0.56, h * 1.02);
-    const shownHeight = h * (phone ? 0.52 : 0.72);
+    const shownWidth = narrow ? w * 0.86 : Math.min(w * 0.56, h * 1.02);
+    const shownHeight = h * (narrow ? 0.52 : 0.72);
     return {
-      x: distance * w * 0.82 + (phone ? 0 : w * 0.13),
-      y: h * (phone ? -0.16 : -0.05),
+      x: distance * w * 0.82 + (narrow ? 0 : w * 0.13),
+      y: h * (narrow ? -0.16 : -0.05),
       z: -Math.abs(distance) * 260,
-      turn: -distance * 40 - (phone ? 0 : 7),
+      turn: -distance * 40 - (narrow ? 0 : 7),
       roll: 0,
       scale: upright ? shownHeight / height : shownWidth / width,
       opacity,
@@ -38,12 +38,12 @@ export function stagedPose(
 
   const beside = upright ? w * 0.36 : -w * 0.29;
   return {
-    x: distance * w * 1.25 + (phone ? w * 0.2 : beside),
-    y: h * (phone ? -0.3 : upright ? -0.02 : -0.2),
+    x: distance * w * 1.25 + (narrow ? w * 0.2 : beside),
+    y: h * (narrow ? -0.3 : upright ? -0.02 : -0.2),
     z: -Math.abs(distance) * 120 - 40,
     turn: (upright ? -24 : 20) - distance * 30,
     roll: upright ? 0 : -3,
-    scale: upright ? (h * (phone ? 0.3 : 0.56)) / height : phone ? 0.2 : 0.62 * Math.min(w / 1440, h / 900),
+    scale: upright ? (h * (narrow ? 0.3 : 0.56)) / height : narrow ? 0.2 : 0.62 * Math.min(w / 1440, h / 900),
     opacity,
   };
 }

@@ -1,11 +1,13 @@
 import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef } from 'react';
 import { owner } from '@/config/site';
+import type { BuildInfo } from '@/features/build-info';
 import { useLocale } from '@/features/i18n';
 import { type Project, ProjectList, ProjectText } from '@/features/projects';
 import { useReducedMotion } from '@/shared/lib/motion';
 import { useStage } from '../hooks/use-stage';
 import { stopOf, trackLength } from '../model/scene';
 import { Lens } from './lens';
+import { OrbitNote } from './orbit-note';
 import { OrbitPath } from './orbit-path';
 import { DetailSheet, ProjectSheet } from './sheet';
 import './stage.css';
@@ -30,7 +32,15 @@ function Stops({ projects }: { projects: Project[] }) {
  *
  * With reduced motion or without JavaScript, the first screen is still and the projects are a plain list below it.
  */
-export function Stage({ projects, children }: { projects: Project[]; children: ReactNode }) {
+export function Stage({
+  projects,
+  build,
+  children,
+}: {
+  projects: Project[];
+  build: BuildInfo;
+  children: ReactNode;
+}) {
   const { stage: text, projects: projectText } = useLocale().messages;
   const [firstName] = owner.name.split(' ');
   const reducedMotion = useReducedMotion();
@@ -65,6 +75,7 @@ export function Stage({ projects, children }: { projects: Project[]; children: R
               <>
                 <OrbitPath half="back" />
                 <OrbitPath half="front" />
+                <OrbitNote build={build} />
                 <h2 className="sr-only">{projectText.heading}</h2>
                 {projects.map((project, i) => (
                   <Fragment key={project.slug}>

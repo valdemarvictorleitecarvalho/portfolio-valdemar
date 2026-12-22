@@ -10,7 +10,7 @@ export const en = {
   },
   stage: {
     portrait: 'Portrait of Valdemar Carvalho drawn with text characters',
-    toCommits: 'Rewrite my face with my commits',
+    toCommits: 'Write my face in commits',
     toCharacters: 'Back to characters',
   },
   projects: {
@@ -18,6 +18,10 @@ export const en = {
     code: 'Read the code',
     codeOf: 'Read the code of {title}',
     sampleData: 'Sample data',
+  },
+  build: {
+    built: 'This page was built from commit {commit} on {date}.',
+    clock: 'It is {time} in Campina Grande.',
   },
   header: {
     home: 'Valdemar Carvalho, home',
