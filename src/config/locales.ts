@@ -10,7 +10,10 @@ export const locales = {
 
 export type Locale = keyof typeof locales;
 
-/** Languages that get pages. Spanish joins once a fluent speaker has reviewed it. */
-export const enabledLocales: readonly Locale[] = ['en', 'pt-br'];
+/** Languages that get pages. One that is described above but missing here has no page, link or menu item. */
+export const enabledLocales: readonly Locale[] = ['en', 'pt-br', 'es'];
 
 export const defaultLocale: Locale = 'en';
+
+/** Address of the home in a language. It always ends with a slash. */
+export const homeAddress = (locale: Locale) => `/${locales[locale].segment}/`.replace('//', '/');

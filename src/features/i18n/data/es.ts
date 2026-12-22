@@ -1,6 +1,6 @@
 import type { Messages } from '../model/messages';
 
-/** Machine-drafted. Do not enable it in `src/config/locales.ts` before a fluent speaker reviews it. */
+/** Machine-drafted and live, so that a fluent speaker can review it on the site. */
 export const es: Messages = {
   home: {
     title: 'Valdemar Carvalho, ingeniero de software',

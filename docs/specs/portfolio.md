@@ -29,7 +29,7 @@ A fast, memorable, static site that opens with "Software Engineer" and backs it 
 - **R8 Build note.** One sentence lettered along the orbit gives the commit, the build date and the local time in Campina Grande, and the test count once CI provides it. No boxes or badges. The footer repeats the commit. The 98% coverage figure appears only next to VSentinel, whose page may name the AI review tools it integrates (CodeRabbit, Copilot, Qodo, Gemini, Greptile and Cursor Bugbot, confirmed in its adapters).
 - **R9 Portrait.** Behaves as described in "Portrait behaviour" below. Swapping the photo takes one config file and `pnpm portrait:build`.
 - **R10 Languages.** `/` in American English, `/pt-br/`, `/es/`, on every page. Flags US, BR and ES, always with the language name. A first visit to `/` follows the browser language or the saved choice; a direct link keeps its own language. A missing key fails the build.
-- **R11 Spanish gate.** `es` is enabled only after a fluent speaker reviews it. A late review does not block the launch.
+- **R11 Languages can be switched off.** A language that is described but not enabled gets no page, link or menu item. Spanish is live from the start, so that the reviewer can read it on the site.
 - **R12 Prerendering.** Each page and locale ships as HTML with its own title, meta, Open Graph and `hreflang`.
 - **R13 Contact.** Email (assembled in the browser, with a copy button), LinkedIn, GitHub and a resume PDF without the phone number.
 - **R14 Other pages.** 404 and `/about-this-site`, plus a `⌘K` palette with a small `/autofix` easter egg.
@@ -55,7 +55,7 @@ Lighthouse mobile: performance ≥ 95, accessibility 100, best practices and SEO
 - **CA5 (R9, R15)** Given reduced motion, when the hero loads, then the portrait is static and complete, the orbit does not turn, and the projects are a plain list.
 - **CA6 (R10)** Given a Portuguese browser and no saved choice, when `/` opens, then the visitor lands on `/pt-br/`. Given a direct link to `/es/`, then it stays in Spanish.
 - **CA7 (R10)** Given a key missing in one locale, when the site builds, then the build fails.
-- **CA8 (R11)** Given `es` is disabled, when the site builds, then no `/es/` page, menu item or `hreflang` exists.
+- **CA8 (R11)** Given a language is not enabled, when the site builds, then no page, menu item or `hreflang` exists for it.
 - **CA9 (R13)** Given the built output, when it is searched, then the phone number and the plain email address are absent from HTML and JS.
 - **CA10 (R4, R14)** Given only a keyboard, when a visitor uses the header, palette and project pages, then everything is reachable with visible focus.
 - **CA11 (R8)** Given a CI build, when the build note and footer render, then they match that build's commit and date.

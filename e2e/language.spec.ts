@@ -51,12 +51,25 @@ test('the menu works with the keyboard and closes with Escape', async ({ page })
   await expect(portuguese).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/pt-br/');
+  await expect(page.getByText(/^Engenheiro de software\./)).toBeVisible();
 });
 
-test('Spanish stays out until it is reviewed (CA8)', async ({ page, request }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Language: English' }).click();
+const pages = [
+  { name: 'Português', address: '/pt-br/', role: 'Engenheiro de software.' },
+  { name: 'Español', address: '/es/', role: 'Ingeniero de software.' },
+  { name: 'English', address: '/', role: 'Software engineer.' },
+];
 
-  await expect(page.getByRole('link', { name: 'Español' })).toHaveCount(0);
-  expect((await request.get('/es/')).status()).toBe(404);
+test('the menu opens the same page in every language, and back', async ({ page }) => {
+  const missing: string[] = [];
+  page.on('response', (response) => response.status() >= 400 && missing.push(response.url()));
+  await page.goto('/');
+
+  for (const { name, address, role } of pages) {
+    await page.locator('button[popovertarget="language-menu"]').click();
+    await page.getByRole('link', { name, exact: true }).click();
+    await expect(page).toHaveURL(address);
+    await expect(page.getByText(role)).toBeVisible();
+  }
+  expect(missing).toEqual([]);
 });
