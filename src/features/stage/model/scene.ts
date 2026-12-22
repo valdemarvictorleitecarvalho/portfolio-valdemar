@@ -1,3 +1,5 @@
+import type { Area } from './projection';
+
 /**
  * What the stage shows at a scroll position. Everything is measured in screens: 1 is one full screen of scroll.
  * It is a pure function, so the same position always gives the same picture, in both directions.
@@ -68,15 +70,12 @@ export function gathering(left: number): { scatter: number; orbiting: number } {
   return { scatter: 1 - smooth(arrived / 0.85), orbiting: smooth((arrived - 0.55) / 0.4) };
 }
 
-/** A rectangle on the stage, by its middle and half of each side. */
-export type Area = { x: number; y: number; halfWidth: number; halfHeight: number };
-
 /** Pixels between a sheet and the text where the sheet starts to fade. */
-const FADE = 72;
+const FADE = 56;
 
 /** How visible a sheet can be next to a text, from 0, over it, to 1, clear of it. Text always wins. */
 export function clearOf(text: Area, sheet: Area): number {
   const sideways = Math.abs(sheet.x - text.x) - sheet.halfWidth - text.halfWidth;
   const upwards = Math.abs(sheet.y - text.y) - sheet.halfHeight - text.halfHeight;
-  return smooth(Math.max(sideways, upwards) / FADE + 0.5);
+  return smooth(Math.max(sideways, upwards) / FADE);
 }

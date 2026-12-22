@@ -51,3 +51,21 @@ export function lensOnSheet(pose: Pose, centre: Point, radius: number) {
   const above = unproject(pose, { x: centre.x, y: centre.y + radius });
   return { ...middle, radiusX: Math.abs(side.x - middle.x), radiusY: Math.abs(above.y - middle.y) };
 }
+
+/** A rectangle on the stage, by its middle and half of each side. */
+export type Area = { x: number; y: number; halfWidth: number; halfHeight: number };
+
+/** The upright rectangle around a sheet as it appears on the screen. */
+export function areaOnScreen(pose: Pose, width: number, height: number): Area {
+  const corners = [-1, 1].flatMap((side) =>
+    [-1, 1].map((end) => project(pose, { x: (side * width) / 2, y: (end * height) / 2 })),
+  );
+  const [xs, ys] = [corners.map(({ x }) => x), corners.map(({ y }) => y)];
+  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  return {
+    x: (left + right) / 2,
+    y: (top + bottom) / 2,
+    halfWidth: (right - left) / 2,
+    halfHeight: (bottom - top) / 2,
+  };
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Valdemar Carvalho</title>
+  <style>
+    .v { fill: none; stroke: #121a26; stroke-width: 4; stroke-linejoin: miter }
+    .lens { fill: none; stroke: #c4122f; stroke-width: 2 }
+    @media (prefers-color-scheme: dark) {
+      .v { stroke: #e6ecf2 }
+      .lens { stroke: #ff6b6b }
+    }
+  </style>
+  <path class="v" d="M9.5 9 16 23.5 22.5 9"/>
+  <circle class="lens" cx="16" cy="16" r="14"/>
+  <path class="lens" d="M0 16h4M28 16h4M16 0v4M16 28v4"/>
+</svg>

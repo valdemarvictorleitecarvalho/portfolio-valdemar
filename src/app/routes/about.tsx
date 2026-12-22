@@ -3,6 +3,7 @@ import { About } from '@/features/about';
 import { aboutFor } from '@/features/about/index.server';
 import { localeFromPath } from '@/features/i18n';
 import saved from '../../config/measured.json';
+import { PageMeta } from '../page-meta';
 import type { Route } from './+types/about';
 
 export function loader({ url }: Route.LoaderArgs) {
@@ -17,8 +18,7 @@ export default function AboutPage({
 }: Pick<Route.ComponentProps, 'loaderData'>) {
   return (
     <main>
-      <title>{`${text.title}, ${owner.name}`}</title>
-      <meta name="description" content={text.lead} />
+      <PageMeta title={`${text.title}, ${owner.name}`} description={text.lead} />
       <About text={text} measured={measured} />
     </main>
   );

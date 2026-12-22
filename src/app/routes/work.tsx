@@ -3,6 +3,7 @@ import { owner } from '@/config/site';
 import { localeFromPath } from '@/features/i18n';
 import { ProjectPageView } from '@/features/projects';
 import { pageFor } from '@/features/projects/index.server';
+import { PageMeta } from '../page-meta';
 import type { Route } from './+types/work';
 
 export function loader({ url, params }: Route.LoaderArgs) {
@@ -16,8 +17,7 @@ export default function Work({ loaderData: page }: Pick<Route.ComponentProps, 'l
   const { title, summary } = page.project;
   return (
     <main>
-      <title>{`${title}, ${owner.name}`}</title>
-      <meta name="description" content={summary} />
+      <PageMeta title={`${title}, ${owner.name}`} description={summary} />
       {/* A new key, so that going to the next project starts its page from the beginning. */}
       <ProjectPageView key={page.project.slug} page={page} />
     </main>

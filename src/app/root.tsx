@@ -10,14 +10,13 @@ import { NotFound } from './not-found';
 import './app.css';
 
 // Only the two fonts of the first screen are preloaded: they decide the largest paint.
-export const links: Route.LinksFunction = () =>
-  [bodyFont, nameFont].map((href) => ({
-    rel: 'preload',
-    href,
-    as: 'font',
-    type: 'font/woff2',
-    crossOrigin: 'anonymous',
-  }));
+export const links: Route.LinksFunction = () => [
+  ...[bodyFont, nameFont].map(
+    (href) => ({ rel: 'preload', href, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' }) as const,
+  ),
+  { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+  { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+];
 
 const headScript = `${localeScript(enabledLocales)};${themeScript}`;
 
@@ -30,6 +29,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: our own constants, and they must run before the first paint */}
         <script dangerouslySetInnerHTML={{ __html: headScript }} />
         <Meta />

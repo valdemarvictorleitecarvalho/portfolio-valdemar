@@ -72,11 +72,11 @@ describe('clearOf', () => {
   it('hides a sheet that would cover the text, and leaves the others alone', () => {
     expect(clearOf(text, sheet)).toBe(0);
     expect(clearOf(text, { ...sheet, x: 200 })).toBe(1);
-    expect(clearOf(text, { ...sheet, y: -120 })).toBe(1);
+    expect(clearOf(text, { ...sheet, y: -140 })).toBe(1);
   });
 
   it('fades on the way', () => {
-    const near = clearOf(text, { ...sheet, x: 140 });
+    const near = clearOf(text, { ...sheet, x: 165 });
     expect(near).toBeGreaterThan(0);
     expect(near).toBeLessThan(1);
   });

@@ -1,6 +1,6 @@
 import type { Point } from './lens';
-import { orbitPath, type StageGeometry } from './orbit';
-import { lensOnSheet, transformOf } from './projection';
+import { orbitPath, type SheetPose, type StageGeometry } from './orbit';
+import { type Area, areaOnScreen, lensOnSheet, transformOf } from './projection';
 import type { VisiblePose } from './staged';
 
 /**
@@ -165,3 +165,19 @@ export function drawOrbit(stage: HTMLElement, geometry: StageGeometry) {
     line.setAttribute('text-anchor', narrow ? 'middle' : 'start');
   }
 }
+
+/** Where an element is on the stage, measured from its middle. */
+export function areaOf(element: Element | null | undefined, stage: Element): Area | null {
+  if (!element) return null;
+  const [box, own] = [element.getBoundingClientRect(), stage.getBoundingClientRect()];
+  return {
+    x: box.left + box.width / 2 - own.left - own.width / 2,
+    y: box.top + box.height / 2 - own.top - own.height / 2,
+    halfWidth: box.width / 2,
+    halfHeight: box.height / 2,
+  };
+}
+
+/** The room that a sheet in a pose takes on the screen. */
+export const areaOfPose = (pose: SheetPose, ratio: number): Area =>
+  areaOnScreen({ ...pose, scale: 1 }, pose.width, pose.width / ratio);

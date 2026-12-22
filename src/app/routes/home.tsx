@@ -1,6 +1,5 @@
-import { Link, useOutletContext } from 'react-router';
+import { Link } from 'react-router';
 import { owner } from '@/config/site';
-import type { BuildInfo } from '@/features/build-info';
 import { Contact } from '@/features/contact';
 import { resumeAddress } from '@/features/contact/index.server';
 import { Experience } from '@/features/experience';
@@ -12,6 +11,8 @@ import { projectsFor } from '@/features/projects/index.server';
 import { SkillsMap } from '@/features/skills';
 import { skillsFor } from '@/features/skills/index.server';
 import { Finale, Stage } from '@/features/stage';
+import { usePageContext } from '../page-context';
+import { PageMeta } from '../page-meta';
 import type { Route } from './+types/home';
 
 const profiles = [
@@ -33,12 +34,15 @@ export function loader({ url }: Route.LoaderArgs) {
 /** Home page. */
 export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderData'>) {
   const { home } = useLocale().messages;
-  const build = useOutletContext<BuildInfo>();
+  const { build } = usePageContext();
 
   return (
     <main>
-      <title>{home.title}</title>
-      <meta name="description" content={home.description} />
+      <PageMeta
+        title={home.title}
+        description={home.description}
+        person={{ jobTitle: 'Software Engineer' }}
+      />
       <Stage projects={loaderData.projects} build={build}>
         <p className="text-lead">
           <strong className="font-strong">{home.role}</strong> {home.lede}

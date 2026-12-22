@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scriptsOf, secretsIn } from './check-output';
+import { gapsIn, scriptsOf, secretsIn } from './check-output';
 
 const email = 'someone@example.com';
 
@@ -27,4 +27,20 @@ describe('secretsIn', () => {
 it('lists each script of a page once', () => {
   const html = `<link rel="modulepreload" href="/assets/a-1.js"/><script>import "/assets/a-1.js";import('/assets/b-2.js')</script>`;
   expect(scriptsOf(html)).toEqual(['/assets/a-1.js', '/assets/b-2.js']);
+});
+
+describe('gapsIn', () => {
+  const page = (languages: string[]) => `<title>Home</title><meta name="description" content="A page."/>
+    <link rel="canonical" href="https://example.com/"/>
+    ${languages.map((language) => `<link rel="alternate" hrefLang="${language}" href="https://example.com/"/>`).join('')}
+    <meta property="og:image" content="https://example.com/og.jpg"/>`;
+
+  it('accepts a complete page', () => {
+    expect(gapsIn(page(['en', 'es', 'x-default']), ['en', 'es'])).toEqual([]);
+  });
+
+  it('finds what is missing, and a language that is not enabled (CA8)', () => {
+    expect(gapsIn('<title>Home</title>', [])).toContain('0 of canonical');
+    expect(gapsIn(page(['en', 'es', 'x-default']), ['en'])).toEqual(['hreflang en, es, x-default']);
+  });
 });

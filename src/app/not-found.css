@@ -11,6 +11,8 @@
 .not-found-number {
   position: relative;
   margin-block: auto;
+  /* The lens follows the pointer, so it would always be in front of the links. */
+  pointer-events: none;
   font: var(--font-weight-name) clamp(160px, 40vw, 560px) / 0.8 var(--font-name);
   letter-spacing: var(--text-name--letter-spacing);
   color: var(--color-paper);
@@ -23,6 +25,18 @@
   inset: 0;
   color: var(--color-ink);
   clip-path: circle(96px at var(--x, 24%) var(--y, 46%));
+}
+
+.not-found-number::after {
+  content: "";
+  position: absolute;
+  top: -96px;
+  left: -96px;
+  width: 192px;
+  height: 192px;
+  border: 2px solid var(--color-redline);
+  border-radius: 50%;
+  transform: translate(var(--x, 24cqw), var(--y, 0));
 }
 
 @media (width >= 1024px) {

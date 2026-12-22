@@ -6,8 +6,9 @@ import { runWhileVisible } from '@/shared/lib/visible-loop';
 import { listenToStage } from '../model/input';
 import { follow, lensTarget, type Point } from '../model/lens';
 import { createSpin, orbitOrder, orbitPose, stageGeometry } from '../model/orbit';
-import { type Area, clearOf, gathering } from '../model/scene';
-import { drawOrbit, findSheets, placeSheet } from '../model/sheet-view';
+import type { Area } from '../model/projection';
+import { clearOf, gathering } from '../model/scene';
+import { areaOf, areaOfPose, drawOrbit, findSheets, placeSheet } from '../model/sheet-view';
 
 const LENS_TIME = { following: 0.08, resting: 0.22 };
 const LENS_RADIUS = 0.125;
@@ -41,16 +42,7 @@ export function useFinale(stage: RefObject<HTMLElement | null>, reducedMotion: b
         Object.assign(box, { left: canvas.offsetLeft, top: canvas.offsetTop, size: canvas.clientWidth });
         geometry = stageGeometry(root.clientWidth, root.clientHeight, TILT);
         // On a narrow screen the text is below the scene, and the function says that nothing touches it.
-        const words = root.nextElementSibling?.getBoundingClientRect();
-        const own = root.getBoundingClientRect();
-        text = words
-          ? {
-              x: words.left + words.width / 2 - own.left - own.width / 2,
-              y: words.top + words.height / 2 - own.top - own.height / 2,
-              halfWidth: words.width / 2,
-              halfHeight: words.height / 2,
-            }
-          : null;
+        text = areaOf(root.nextElementSibling, root);
         const screens = Array.from({ length: projects }, (_, i) =>
           Math.min(screensOf(i), geometry.screensInOrbit),
         );
@@ -110,12 +102,7 @@ export function useFinale(stage: RefObject<HTMLElement | null>, reducedMotion: b
           const angle = spin.angle + (Math.max(0, place) / places.length) * Math.PI * 2;
           const { inFront, ...pose } = orbitPose(angle, sheet.upright, geometry);
           const width = geometry.sheetWidth[sheet.upright ? 'upright' : 'wide'];
-          const own = {
-            ...pose,
-            halfWidth: pose.width / 2,
-            halfHeight: pose.width / sheet.ratio / 2,
-          };
-          const clear = text ? clearOf(text, own) : 1;
+          const clear = text ? clearOf(text, areaOfPose(pose, sheet.ratio)) : 1;
           placeSheet(sheet, {
             pose: { ...pose, opacity: place === -1 ? 0 : orbiting * clear },
             slot: 0,

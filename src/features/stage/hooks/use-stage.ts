@@ -7,9 +7,17 @@ import { createFlight } from '../model/flight';
 import { listenToStage } from '../model/input';
 import { follow, lensTarget, type Point } from '../model/lens';
 import { createSpin, orbitOrder, orbitPose, stageGeometry } from '../model/orbit';
-import { project } from '../model/projection';
-import { sceneAt, smooth } from '../model/scene';
-import { drawOrbit, findSheets, placeSheet, type SheetView, warmUp } from '../model/sheet-view';
+import { type Area, project } from '../model/projection';
+import { clearOf, sceneAt, smooth } from '../model/scene';
+import {
+  areaOf,
+  areaOfPose,
+  drawOrbit,
+  findSheets,
+  placeSheet,
+  type SheetView,
+  warmUp,
+} from '../model/sheet-view';
 import { mixPoses, stagedPose } from '../model/staged';
 
 const ASSEMBLY_TIME = 1200;
@@ -74,6 +82,7 @@ export function useStage({ track, stage, reducedMotion }: Options) {
       const box = { left: 0, top: 0, size: 0, nameTop: 0 };
       let geometry = stageGeometry(root.clientWidth, root.clientHeight);
       let places: { project: number; screen: number }[] = [];
+      let words: Area | null = null;
       const stageWidthOf = ({ upright, ratio }: SheetView, slot = 0) =>
         stagedPose({ slot, upright, ratio }, 0, geometry).width;
       const measure = () => {
@@ -81,6 +90,7 @@ export function useStage({ track, stage, reducedMotion }: Options) {
         box.nameTop = name?.offsetTop ?? 0;
         geometry = stageGeometry(root.clientWidth, root.clientHeight);
         places = orbitOrder(texts.map((_, i) => Math.min(screensOf(i), geometry.screensInOrbit)));
+        words = areaOf(intro[0], root);
         drawOrbit(root, geometry);
         ring?.style.setProperty('--radius', `${box.size * LENS_RADIUS}px`);
         created.prepare(currentTheme());
@@ -205,11 +215,13 @@ export function useStage({ track, stage, reducedMotion }: Options) {
           const angle = spin.angle + (Math.max(0, place) / places.length) * Math.PI * 2;
           const { inFront: front, ...orbiting } = orbitPose(angle, sheet.upright, geometry);
           inFront[i] = front;
+          // A sheet fades before it covers the introduction, unless the keyboard is on it.
+          const clear = words && sheet !== focused ? clearOf(words, areaOfPose(orbiting, sheet.ratio)) : 1;
           const shape = { slot: slotOf(sheet), upright: sheet.upright, ratio: sheet.ratio };
           // Sheets leave the orbit one after the other.
           const amount = smooth(live.staged * 1.15 - (i / sheets.length) * 0.15);
           return mixPoses(
-            { ...orbiting, opacity: place === -1 ? 0 : 1 },
+            { ...orbiting, opacity: place === -1 ? 0 : clear },
             stagedPose(shape, sheet.project - live.focus, geometry),
             amount,
           );

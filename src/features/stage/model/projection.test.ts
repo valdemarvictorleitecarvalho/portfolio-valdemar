@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lensOnSheet, type Pose, project, transformOf, unproject } from './projection';
+import { areaOnScreen, lensOnSheet, type Pose, project, transformOf, unproject } from './projection';
 
 const flat: Pose = { x: 0, y: 0, z: 0, turn: 0, roll: 0, scale: 1 };
 const tilted: Pose = { x: 320, y: -90, z: -140, turn: 38, roll: 7, scale: 0.4 };
@@ -40,5 +40,19 @@ describe('lensOnSheet', () => {
     expect(facing).toMatchObject({ x: 0, y: 0, radiusX: 100, radiusY: 100 });
     expect(turned.radiusX).toBeGreaterThan(190);
     expect(turned.radiusY).toBeCloseTo(100, 0);
+  });
+});
+
+describe('areaOnScreen', () => {
+  const flat = { x: 100, y: 0, z: 0, turn: 0, roll: 0, scale: 1 };
+
+  it('is the sheet itself when it faces the viewer', () => {
+    expect(areaOnScreen(flat, 200, 100)).toEqual({ x: 100, y: 0, halfWidth: 100, halfHeight: 50 });
+  });
+
+  it('grows and moves outwards when the sheet comes closer', () => {
+    const near = areaOnScreen({ ...flat, z: 160 }, 200, 100);
+    expect(near.x).toBeGreaterThan(100);
+    expect(near.halfWidth).toBeGreaterThan(100);
   });
 });

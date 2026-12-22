@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { enabledLocales, locales } from '../src/config/locales.ts';
+import { addresses } from '../src/config/pages.ts';
 import { owner } from '../src/config/site.ts';
 
 const OUTPUT = 'build/client';
@@ -23,6 +25,22 @@ export const scriptsOf = (html: string): string[] => [
   ...new Set([...html.matchAll(/["'](\/assets\/[^"']+\.js)["']/g)].map(([, address = '']) => address)),
 ];
 
+/** What is missing from a page for search engines and shared links, and any language that should not be there. */
+export function gapsIn(html: string, languages: readonly string[]): string[] {
+  const gaps: string[] = [];
+  const need = (name: string, pattern: RegExp) => {
+    const { length } = [...html.matchAll(new RegExp(pattern, 'g'))];
+    if (length !== 1) gaps.push(`${length} of ${name}`);
+  };
+  need('title', /<title>[^<]+<\/title>/);
+  need('description', /<meta name="description" content="[^"]+"/);
+  need('canonical', /<link rel="canonical" href="https?:[^"]+"/);
+  need('image to share', /<meta property="og:image" content="https?:[^"]+"/);
+  const found = [...html.matchAll(/rel="alternate" hreflang="([^"]+)"/gi)].map(([, language]) => language);
+  if (found.toString() !== [...languages, 'x-default'].toString()) gaps.push(`hreflang ${found.join(', ')}`);
+  return gaps;
+}
+
 function check() {
   const problems: string[] = [];
   const email = atob(owner.encodedEmail);
@@ -32,6 +50,12 @@ function check() {
   for (const name of files) {
     const text = readFileSync(join(OUTPUT, name), 'utf8');
     for (const secret of secretsIn(text, email)) problems.push(`${name} has ${secret}.`);
+  }
+
+  const languages = enabledLocales.map((locale) => locales[locale].lang);
+  for (const address of addresses()) {
+    const html = readFileSync(join(OUTPUT, address, 'index.html'), 'utf8');
+    for (const gap of gapsIn(html, languages)) problems.push(`${address} has ${gap}.`);
   }
 
   const home = readFileSync(join(OUTPUT, 'index.html'), 'utf8');

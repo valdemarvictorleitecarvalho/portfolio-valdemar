@@ -7,5 +7,5 @@ export default {
   ssr: false,
   // With the final slash, because that is the address the language menu links to. The router asks for the
   // data of `/es/` in `/es/_.data`, and without the slash the build would write `/es.data`.
-  prerender: addresses(),
+  prerender: [...addresses(), '/sitemap.xml', '/robots.txt'],
 } satisfies Config;

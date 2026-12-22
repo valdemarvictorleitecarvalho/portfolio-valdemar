@@ -8,7 +8,10 @@ import Home from './home';
 
 vi.mock('react-router', async (original) => ({
   ...(await original<typeof import('react-router')>()),
-  useOutletContext: () => ({ commit: '0123456', address: '', date: '' }),
+  useOutletContext: () => ({
+    build: { commit: '0123456', address: '', date: '' },
+    site: 'https://example.com',
+  }),
 }));
 
 const loaderData = {

@@ -58,6 +58,27 @@ test('projects pass behind and in front of the head', async ({ page }) => {
   expect(layers.before).toBeGreaterThan(2);
 });
 
+test('the introduction stays readable while the orbit turns', async ({ page }) => {
+  await ready(page);
+  for (let turn = 0; turn < 5; turn++) {
+    const over = await page.evaluate(() => {
+      const words = document.querySelector('[data-intro] p')?.getBoundingClientRect();
+      if (!words) throw new Error('There is no introduction');
+      return [...document.querySelectorAll<HTMLElement>('section.stage .sheet')].filter((sheet) => {
+        const { left, right, top, bottom } = sheet.getBoundingClientRect();
+        const covers = left < words.right && right > words.left && top < words.bottom && bottom > words.top;
+        return covers && Number(sheet.style.opacity) > 0.35;
+      }).length;
+    });
+    expect(over).toBe(0);
+    await page.mouse.move(1100, 300);
+    await page.mouse.down();
+    await page.mouse.move(950, 300, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(700);
+  }
+});
+
 test('every screen in the orbit opens its own project', async ({ page }) => {
   test.setTimeout(120_000);
   await ready(page);
@@ -94,7 +115,8 @@ test('every screen in the orbit opens its own project', async ({ page }) => {
     opened.push(`${project}.${screen}`);
     await backToOrbit(page);
   }
-  expect(opened.length).toBeGreaterThan(4);
+  // The others are behind the head, or faded next to the introduction.
+  expect(opened.length).toBeGreaterThan(3);
 });
 
 test('a sheet pressed right after a throw is the one that opens', async ({ page }) => {
