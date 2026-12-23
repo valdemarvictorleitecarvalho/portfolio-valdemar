@@ -1,4 +1,7 @@
 import { type ReactNode, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { homeAddress } from '@/config/locales';
+import { useLocale } from '@/features/i18n';
 import { drawnDown, usePen } from '@/shared/lib/pen';
 import { Drafted } from '@/shared/ui/drafted';
 import { Icon } from '@/shared/ui/icon';
@@ -43,6 +46,7 @@ function Commit({ message, title, text, note, done, children }: CommitProps) {
 
 /** How I work, told as one change that leaves the main branch, grows and comes back. */
 export function Practice({ text }: { text: PracticeText }) {
+  const { locale } = useLocale();
   const branch = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<Step>('written');
   const [fixed, setFixed] = useState(false);
@@ -100,6 +104,9 @@ export function Practice({ text }: { text: PracticeText }) {
         <div className="commit-text merge">
           <h3 className="font-heading font-strong text-heading">{text.merge.title}</h3>
           <p className="mt-4 max-w-prose">{text.merge.text}</p>
+          <Link className="link mt-2" to={`${homeAddress(locale)}about-this-site/`}>
+            {text.merge.proof}
+          </Link>
           <div className="mt-6 flex min-h-12 items-center">
             {merged ? (
               <p role="status" className="flex items-center gap-2 font-strong">

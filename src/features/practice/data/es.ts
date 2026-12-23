@@ -61,5 +61,6 @@ export const es: PracticeText = {
     text: 'Las herramientas escriben, prueban y revisan conmigo. Quien hace el merge lo leyó y responde por él.',
     action: 'Hacer el merge',
     done: 'Está en main.',
+    proof: 'Este sitio se hizo así, con agentes',
   },
 };

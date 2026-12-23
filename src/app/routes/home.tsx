@@ -27,7 +27,7 @@ export function loader({ url }: Route.LoaderArgs) {
     practice: practiceFor(locale),
     experience: experienceFor(locale),
     skills: skillsFor(locale),
-    resume: resumeAddress(),
+    resume: resumeAddress(locale),
   };
 }
 

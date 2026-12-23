@@ -1,3 +1,5 @@
+import type { Locale } from './locales';
+
 /** Facts about the owner that appear on every page, kept together so they never drift apart. */
 export const owner = {
   name: 'Valdemar Carvalho',
@@ -7,8 +9,12 @@ export const owner = {
   linkedin: 'https://linkedin.com/in/valdemar-victor-carvalho',
   /** In base64, because the plain address must not be in any file of the site. `pnpm check` looks for it. */
   encodedEmail: 'dmFsZGVtYXJ2aWN0b3JsZWl0ZUBnbWFpbC5jb20=',
-  /** File in `public`. The link appears once it is there. It must not have the phone number. */
-  resume: 'valdemar-carvalho-resume.pdf',
+  /** Files in `public`. A link appears once its file is there. None of them can have the phone number. */
+  resumes: {
+    en: 'valdemar-carvalho-resume-english.pdf',
+    'pt-br': 'valdemar-carvalho-curriculo.pdf',
+    es: 'valdemar-carvalho-curriculum-espanol.pdf',
+  } satisfies Record<Locale, string>,
 } as const;
 
 /** Facts about the site itself. */

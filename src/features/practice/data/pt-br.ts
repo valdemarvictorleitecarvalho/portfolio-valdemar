@@ -60,5 +60,6 @@ export const ptBr: PracticeText = {
     text: 'As ferramentas escrevem, testam e revisam comigo. Quem faz o merge leu e responde por ele.',
     action: 'Fazer o merge',
     done: 'Está na main.',
+    proof: 'Este site foi feito assim, com agentes',
   },
 };

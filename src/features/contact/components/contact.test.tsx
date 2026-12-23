@@ -1,5 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { enabledLocales } from '@/config/locales';
 import { renderPage } from '../../../../tests/render-page';
 import { resumeAddress } from '../index.server';
 import { Contact } from './contact';
@@ -47,10 +48,16 @@ describe('Contact', () => {
   });
 
   it('only links to the resume when there is one', () => {
-    renderPage(<Contact resume={resumeAddress('a-folder-that-does-not-exist')} />);
+    renderPage(<Contact resume={resumeAddress('en', 'a-folder-that-does-not-exist')} />);
     expect(screen.queryByRole('link', { name: 'Resume (PDF)' })).toBeNull();
 
     renderPage(<Contact resume="/resume.pdf" />);
     expect(screen.getByRole('link', { name: 'Resume (PDF)' })).toHaveAttribute('href', '/resume.pdf');
+  });
+
+  it('has a resume in each language', () => {
+    const addresses = enabledLocales.map((locale) => resumeAddress(locale));
+    expect(addresses.every(Boolean)).toBe(true);
+    expect(new Set(addresses).size).toBe(enabledLocales.length);
   });
 });

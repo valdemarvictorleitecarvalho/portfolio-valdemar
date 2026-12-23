@@ -36,5 +36,10 @@ export type PracticeText = {
     plan: { does: string; left: string; reason: string };
     restart: string;
   };
-  merge: Station & { action: string; done: string };
+  merge: Station & {
+    action: string;
+    done: string;
+    /** Leads to the page about the site, which is the proof of what this section says. */
+    proof: string;
+  };
 };

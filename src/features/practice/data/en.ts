@@ -60,5 +60,6 @@ export const en: PracticeText = {
     text: 'The tools write, test and review with me. Whoever merges has read it and answers for it.',
     action: 'Merge',
     done: 'Merged into main.',
+    proof: 'This site was built this way, with agents',
   },
 };

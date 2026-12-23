@@ -55,9 +55,9 @@ The page of a project can show its app being used, by a pointer or by the visito
 2. Write its texts next to the others. TypeScript lists every file that is missing.
 3. Add it to `enabledLocales`. Taking it out removes its pages, links and menu item.
 
-## Add the resume
+## Change the resume
 
-Put the PDF in `public/valdemar-carvalho-resume.pdf`, without the phone number. The link appears in the next build.
+There is one PDF for each language in `public`, with the names listed in `src/config/site.ts`. Replace the file and build again. None of them can have the phone number.
 
 ## Publish
 

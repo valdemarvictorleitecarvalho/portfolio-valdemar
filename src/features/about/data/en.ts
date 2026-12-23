@@ -11,16 +11,16 @@ export const en: AboutText = {
   },
   parts: [
     {
+      heading: 'Agentic engineering',
+      text: 'This site also shows how I work with AI. I defined the problem, the architecture and the rules, and agents wrote most of the code within those limits. Each slice started from a specification, went through tests in two browsers and performance budgets, and I reviewed the result. The agent brings the speed, and the engineering around it brings the trust. The specification, the plan and the decisions are in the repository.',
+    },
+    {
       heading: 'The drawings',
       text: 'The drawing of each screen also comes from a program. It takes two pictures of the app, one with the text and one without it. What disappears between them is a letter, and stays solid. Everything else becomes an outline. The apps in the screens are real, and their data is invented.',
     },
     {
       heading: 'The code',
       text: 'React and TypeScript, with pages written to HTML before anyone visits them. There is no animation library and no 3D: the orbit is CSS perspective, and one loop moves everything while it is on the screen. Each part is a folder that only talks to the others through one file.',
-    },
-    {
-      heading: 'The agents',
-      text: 'AI agents wrote most of the code. I made the decisions, wrote the rules that they follow and reviewed the result, one slice at a time, each with its tests. The plan and the decisions are in the repository.',
     },
   ],
   numbers: {

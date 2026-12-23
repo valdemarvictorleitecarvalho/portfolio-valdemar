@@ -11,16 +11,16 @@ export const ptBr: AboutText = {
   },
   parts: [
     {
+      heading: 'Engenharia com agentes',
+      text: 'Este site também mostra como eu trabalho com IA. Eu defini o problema, a arquitetura e as regras, e agentes escreveram a maior parte do código dentro desses limites. Cada fatia começou em uma especificação, passou por testes em dois navegadores e por limites de desempenho, e eu revisei o resultado. O agente dá velocidade, e a engenharia em volta dele dá confiança. A especificação, o plano e as decisões estão no repositório.',
+    },
+    {
       heading: 'Os desenhos',
       text: 'O desenho de cada tela também sai de um programa. Ele tira duas fotos do app, uma com o texto e outra sem. O que some entre elas é letra, e continua sólido. Todo o resto vira contorno. Os apps das telas são reais, e os dados deles são inventados.',
     },
     {
       heading: 'O código',
       text: 'React e TypeScript, com as páginas escritas em HTML antes de alguém visitar. Não há biblioteca de animação nem 3D: a órbita é perspectiva em CSS, e um único laço move tudo enquanto está na tela. Cada parte é uma pasta que só fala com as outras por um arquivo.',
-    },
-    {
-      heading: 'Os agentes',
-      text: 'Agentes de IA escreveram a maior parte do código. Eu tomei as decisões, escrevi as regras que eles seguem e revisei o resultado, uma fatia por vez, cada uma com seus testes. O plano e as decisões estão no repositório.',
     },
   ],
   numbers: {
