@@ -11,7 +11,7 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - [x] E3: The map of Brazil
       Covers: R2, R8 / CA1 to CA3        Test: `pnpm test field map && pnpm test:e2e field`
       Likely files: `scripts/generate-map.ts`, `src/features/field/*`
-- [ ] E4: Experience, written with its own names
+- [x] E4: Experience, written with its own names
       Covers: R3 / CA4        Test: `pnpm test experience && pnpm test:e2e sections`
       Likely files: `src/features/experience/*`
 - [ ] E5: How I work, corrected by the pen
@@ -29,3 +29,5 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - The home went from 148.8 KB to 140.8 KB of JavaScript. React would have sent the large parts hidden, for a script to show, so `entry.server.tsx` writes each page whole, and `check:output` fails if anything is hidden.
 - The map is three pictures drawn once and revealed by circles, so scrolling draws nothing. The grid of states is generated from the outline of IBGE and weighs 2 KB.
 - Next to the photos the map rests while they go by. On a phone it comes before them, in a scene of 3.6 screens.
+- In Experience the scroll brings the red line from 2023 to today, until the visitor takes it. Each text below starts under the month in which that work began.
+- The code font got the accents of Portuguese and Spanish (1.2 KB more), because the time is written with words like COMPUTAÇÃO.

@@ -3,7 +3,8 @@ import type { ExperienceText } from '../model/experience-text';
 /** Machine-drafted, waiting for a fluent speaker. */
 export const es: ExperienceText = {
   heading: 'Experiencia',
-  lead: 'Dibujada a escala. Arrastra la línea roja por los meses. Lo que todavía está por venir va punteado.',
+  ems: 6.62,
+  lead: 'Dibujada a escala. Arrastra la línea roja por los meses. Lo que todavía está por venir tiene menos letras.',
   month: 'Mes',
   nothing: 'antes de todo esto',
   names: {

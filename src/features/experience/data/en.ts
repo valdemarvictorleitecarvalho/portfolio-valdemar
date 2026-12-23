@@ -2,7 +2,8 @@ import type { ExperienceText } from '../model/experience-text';
 
 export const en: ExperienceText = {
   heading: 'Experience',
-  lead: 'Drawn to scale. Drag the red line through the months. What is still ahead of me is dashed.',
+  ems: 6.38,
+  lead: 'Drawn to scale. Drag the red line through the months. What is still ahead of me has fewer letters.',
   month: 'Month',
   nothing: 'before all of this',
   names: {

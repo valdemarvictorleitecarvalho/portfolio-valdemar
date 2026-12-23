@@ -21,14 +21,14 @@ OUTPUT = Path(__file__).parent.parent / "src/assets/fonts"
 LATIN = [*range(0x20, 0x7F), *range(0xA0, 0x100), 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2026]
 FEATURES = ["kern", "liga", "calt", "ccmp", "locl", "mark", "mkmk", "tnum"]
 
-# The portrait and the commit messages only use plain ASCII.
-ASCII = range(0x20, 0x7F)
+# What is written with the letters of a machine: plain ASCII, and the accents of Portuguese and Spanish.
+CODE = [*range(0x20, 0x7F), *map(ord, "\u00a0áàâãçéêíóôõúüñÁÀÂÃÇÉÊÍÓÔÕÚÜÑ¿¡")]
 
 CUTS = {
     "archivo-body": ("Archivo", {"wght": (400, 600), "wdth": 100}, LATIN),
     "archivo-heading": ("Archivo", {"wght": 600, "wdth": 112}, LATIN),
     "archivo-name": ("Archivo", {"wght": 700, "wdth": 125}, LATIN),
-    "martian-mono": ("MartianMono", {"wght": (300, 800), "wdth": 75}, ASCII),
+    "martian-mono": ("MartianMono", {"wght": (300, 800), "wdth": 75}, CODE),
 }
 
 

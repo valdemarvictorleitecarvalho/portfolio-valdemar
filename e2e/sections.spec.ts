@@ -40,6 +40,79 @@ test('the red line of the timeline follows the mouse and the keyboard', async ({
   expect(Number(await line.inputValue())).toBe(before + 1);
 });
 
+test('the scroll brings the red line to today, and leaves it where the visitor puts it (CA4)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const line = page.getByRole('slider', { name: 'Month' });
+  await visit(page, '#experience input');
+  const goTo = (screens: number) =>
+    page.locator('.years').evaluate((years, up) => {
+      scrollTo(0, years.getBoundingClientRect().top + scrollY - innerHeight * up);
+    }, screens);
+  /** Where the name of the section stops being filled, and where the line is, from 0 to 1. */
+  const filled = () =>
+    page.locator('.years-title-filled').evaluate((title) => {
+      const right = /^inset\(\S+ calc\(([\d.]+)%|^inset\(\S+ ([\d.]+)%/.exec(
+        getComputedStyle(title).clipPath,
+      );
+      return 1 - Number(right?.[1] ?? right?.[2]) / 100;
+    });
+  const read = async () => {
+    const [value, min, max] = await line.evaluate((input: HTMLInputElement) => [
+      input.value,
+      input.min,
+      input.max,
+    ]);
+    return (Number(value) - Number(min) + 0.5) / (Number(max) - Number(min) + 1);
+  };
+
+  await goTo(0.7);
+  await expect.poll(read).toBeLessThan(0.5);
+  expect(await filled()).toBeCloseTo(await read(), 2);
+  await goTo(0.1);
+  await expect(page.locator('.experience-month li')).toContainText(['VTEX Lab', 'Computer Science, UFCG']);
+  expect(await filled()).toBeCloseTo(await read(), 2);
+
+  await line.press('ArrowLeft');
+  const chosen = await line.inputValue();
+  await goTo(0.7);
+  await page.waitForTimeout(200);
+  expect(await line.inputValue()).toBe(chosen);
+});
+
+for (const width of [320, 1024, 1440]) {
+  test(`no month touches the letters of the years, ${width} pixels wide`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+    for (const address of ['/', '/pt-br/', '/es/']) {
+      await page.goto(address);
+      await visit(page, '#experience input');
+      const line = page.locator('#experience input');
+      const min = Number(await line.getAttribute('min'));
+      // The last year has every name of a month, and none of them is wider in another year.
+      for (let month = 48; month < 60; month += 1) {
+        await line.fill(String(min + month));
+        const touching = await page.locator('.experience-scene').evaluate((scene) => {
+          const range = document.createRange();
+          range.selectNodeContents(scene.querySelector('.experience-now') as Element);
+          const now = range.getBoundingClientRect();
+          return [...scene.querySelectorAll('.years-name, .years-piece')].some((part) => {
+            range.selectNodeContents(part);
+            const box = part.matches('.years-piece')
+              ? part.getBoundingClientRect()
+              : range.getBoundingClientRect();
+            return (
+              now.left < box.right && box.left < now.right && now.top < box.bottom && box.top < now.bottom
+            );
+          });
+        });
+        expect([address, month, touching]).toEqual([address, month, false]);
+      }
+    }
+    await page.close();
+  });
+}
+
 test('a plug lands in the port', async ({ page }) => {
   await page.goto('/');
   await visit(page, '.port');

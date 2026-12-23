@@ -44,6 +44,12 @@ export function piecesOf(span: Span, today: Month, scale: { from: number; to: nu
   );
 }
 
+/** The tracks in the order in which they began, which is how time reads. */
+export const inTime = <T extends Track>(tracks: readonly T[]): T[] => {
+  const began = ({ spans }: Track) => Math.min(...spans.map(({ start }) => monthNumber(start)));
+  return [...tracks].sort((a, b) => began(a) - began(b));
+};
+
 /** What was going on in a month, by its number. */
 export const activeIn = (tracks: readonly Track[], month: number, today: Month) =>
   tracks

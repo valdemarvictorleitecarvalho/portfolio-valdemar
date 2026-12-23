@@ -14,6 +14,8 @@ export type Role = {
 /** Everything the section says in one language. */
 export type ExperienceText = {
   heading: string;
+  /** Width of the heading in the font of the name, divided by its size. It is as wide as the time it measures. */
+  ems: number;
   lead: string;
   /** Label of the control that moves through the months. */
   month: string;

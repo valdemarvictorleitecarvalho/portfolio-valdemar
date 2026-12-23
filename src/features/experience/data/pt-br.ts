@@ -2,7 +2,8 @@ import type { ExperienceText } from '../model/experience-text';
 
 export const ptBr: ExperienceText = {
   heading: 'Experiência',
-  lead: 'Desenhada em escala. Arraste a linha vermelha pelos meses. O que ainda está por vir é tracejado.',
+  ems: 6.62,
+  lead: 'Desenhada em escala. Arraste a linha vermelha pelos meses. O que ainda está por vir tem menos letras.',
   month: 'Mês',
   nothing: 'antes de tudo isso',
   names: {

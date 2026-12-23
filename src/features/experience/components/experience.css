@@ -1,117 +1,158 @@
-.timeline {
-  position: relative;
-  padding-bottom: var(--spacing-12);
+.experience {
+  --margin: var(--spacing-4);
+
+  max-width: 1536px;
+  margin-inline: auto;
+  padding: var(--spacing-24) var(--margin);
+  overflow-x: clip;
 }
 
-.timeline-years {
+.years {
+  /* Size of the letters that write the time, and how far from the red line they feel it. */
+  --letters: 8px;
+  --reach: 10px;
+
   position: relative;
-  height: var(--spacing-8);
+  container-type: inline-size;
+}
+
+/* As wide as the years below it. The outline is what there is to fill. */
+.years-title {
+  width: 100%;
+  font: var(--font-weight-name) calc(100cqw / var(--ems)) / 0.86 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+  /* The white before the first letter, so that the ink starts with the years. */
+  text-indent: -0.075em;
+  white-space: nowrap;
+  color: var(--color-paper);
+  -webkit-text-stroke: 3px var(--color-ink);
+  paint-order: stroke fill;
+}
+
+.years-title-filled {
+  position: absolute;
+  top: 0;
+  color: var(--color-ink);
+  clip-path: inset(-10% calc((1 - var(--line)) * 100%) -30% -5%);
+}
+
+/* Below the leg of the "p". */
+.years-scale {
+  position: relative;
+  height: var(--spacing-6);
+  margin-top: 3.5cqw;
   color: var(--color-muted);
   font-size: var(--text-small);
   font-feature-settings: "tnum";
 }
 
-/* A tick at the start of each year, as long as the drawing. */
-.timeline-years > span {
+.years-scale > span {
   position: absolute;
   left: calc(var(--start) * 100%);
-  padding-left: var(--spacing-2);
+  padding-left: var(--spacing-1);
+  border-left: 1px solid var(--color-control);
+  line-height: 1;
 }
 
-.timeline-years > span::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: calc(var(--spacing-32) * 3);
-  background: var(--color-line);
+.years-rows {
+  display: grid;
+  gap: var(--spacing-4);
 }
 
-.timeline-track {
-  position: relative;
-  height: var(--spacing-16);
-}
-
-.timeline-name {
-  position: absolute;
-  bottom: calc(var(--spacing-4) + var(--spacing-2));
-  left: calc(var(--start) * 100%);
-  padding-inline: var(--spacing-1);
-  background: var(--color-paper);
-  font-size: var(--text-small);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-}
-
-.timeline-name[data-end] {
-  right: calc((1 - var(--start)) * 100%);
-  left: auto;
-}
-
-/* A dimension line: a stroke between two marks. */
-.timeline-piece {
-  position: absolute;
-  bottom: var(--spacing-1);
-  left: calc(var(--start) * 100%);
-  width: calc(var(--length) * 100%);
-  height: var(--spacing-3);
-  border: solid var(--color-ink);
-  border-width: 0 2px;
-}
-
-.timeline-piece::before {
-  content: "";
-  position: absolute;
-  inset: calc(50% - 1.5px) 0 auto;
-  border-top: 3px solid var(--color-ink);
-}
-
-.timeline-piece[data-ahead] {
-  border-left: 0;
-  border-right-color: var(--color-control);
-}
-
-.timeline-piece[data-ahead]::before {
-  border-top: 2px dashed var(--color-control);
-}
-
-.timeline-track[data-active] > .timeline-piece:not([data-ahead])::before {
-  border-color: var(--color-redline);
-}
-
-/* The month travels with the red line, and turns to the other side before the edge. */
-.timeline-month {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  font-size: var(--text-small);
+/* It starts where the time starts, and moves back only as much as it needs to be whole. */
+.years-name {
+  display: flex;
+  font-family: var(--font-heading);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-strong);
-  transform: translateX(calc(var(--start) * 100%));
-  pointer-events: none;
-}
-
-.timeline-month > span {
-  display: inline-block;
-  padding: var(--spacing-1) var(--spacing-2);
-  background: var(--color-paper);
+  line-height: 1.25;
+  letter-spacing: var(--text-heading--letter-spacing);
   white-space: nowrap;
-  transform: translateX(calc(var(--start) * -100%));
 }
 
-/* The red line is the thumb of the input, as tall as the drawing. */
-.timeline > input {
-  --thumb: 24px;
-  /* A line with a grip at its foot, to show that it can be dragged. */
-  --line:
-    radial-gradient(circle, var(--color-redline) 7px, transparent 7.5px) center 100% / 24px 24px no-repeat,
-    linear-gradient(var(--color-redline) 0 0) center top / 3px calc(100% - 12px) no-repeat;
+.years-name::before {
+  content: "";
+  flex: 0 1 calc(var(--start) * 100%);
+}
+
+.years-name[data-end] {
+  justify-content: flex-end;
+  padding-right: calc((1 - var(--start)) * 100%);
+}
+
+.years-name[data-end]::before {
+  content: none;
+}
+
+.years-rows > [data-active] > .years-name {
+  color: var(--color-redline);
+}
+
+.years-letters {
+  position: relative;
+  display: block;
+  height: calc(var(--letters) * 1.1 * var(--lines));
+  font: var(--font-weight-medium) var(--letters) / 1.1 var(--font-code);
+}
+
+.years-piece {
+  /* Where the red line crosses it. Outside it, everything is on one side. */
+  --cross: calc((var(--line) - var(--start)) / var(--length) * 100%);
 
   position: absolute;
-  inset: 0 calc(var(--thumb) / -2) var(--spacing-8);
-  width: calc(100% + var(--thumb));
-  height: calc(100% - var(--spacing-8));
+  inset: 0 auto 0 calc(var(--start) * 100%);
+  width: calc(var(--length) * 100% - 3px);
+  overflow: hidden;
+}
+
+/* Three copies, each one seen only on its part: what is ahead of the line, what is behind it, and what it touches. */
+.years-piece::before,
+.years-piece::after,
+.years-piece > i::before {
+  content: var(--words);
+  position: absolute;
+  inset: 0;
+  font-style: normal;
+  line-break: anywhere;
+}
+
+.years-piece::before {
+  color: var(--color-control);
+  font-weight: 300;
+  clip-path: inset(0 0 0 calc(var(--cross) + var(--reach)));
+}
+
+.years-piece::after {
+  clip-path: inset(0 calc(100% - var(--cross) + var(--reach)) 0 0);
+}
+
+.years-piece > i::before {
+  color: var(--color-redline);
+  font-weight: 800;
+  clip-path: inset(0 calc(100% - var(--cross) - var(--reach)) 0 calc(var(--cross) - var(--reach)));
+}
+
+.years-rows > [data-active] .years-piece::after {
+  font-weight: 800;
+}
+
+.years-piece[data-ahead] {
+  opacity: 0.7;
+}
+
+/* The red line is the thumb of the input. It crosses the name and every row, and it has a grip at its foot. */
+.years > input {
+  --thumb: 24px;
+  --grip: radial-gradient(circle, var(--color-redline) 8px, transparent 8.5px);
+  --line-drawn:
+    var(--grip) center 100% / 24px 24px no-repeat,
+    linear-gradient(var(--color-redline) 0 0) center top / 3px calc(100% - 20px) no-repeat;
+
+  position: absolute;
+  /* The first and the last month are half a month away from the edges. */
+  inset: calc(var(--spacing-4) * -1) calc(50% / var(--months) - var(--thumb) / 2) calc(var(--spacing-8) * -1);
+  width: calc(100% - 100% / var(--months) + var(--thumb));
+  height: calc(100% + var(--spacing-12));
   margin: 0;
   background: none;
   appearance: none;
@@ -119,74 +160,149 @@
   touch-action: pan-y;
 }
 
-.timeline > input::-webkit-slider-runnable-track {
+.years > input::-webkit-slider-runnable-track {
   height: 100%;
 }
 
-.timeline > input::-moz-range-track {
+.years > input::-moz-range-track {
   height: 100%;
 }
 
-.timeline > input::-webkit-slider-thumb {
+.years > input::-webkit-slider-thumb {
   width: var(--thumb);
   height: 100%;
   appearance: none;
-  background: var(--line);
+  background: var(--line-drawn);
 }
 
-.timeline > input::-moz-range-thumb {
+.years > input::-moz-range-thumb {
   width: var(--thumb);
   height: 100%;
   border: 0;
   border-radius: 0;
-  background: var(--line);
+  background: var(--line-drawn);
 }
 
-.timeline > input:focus-visible {
+/* The focus is a ring around the grip. Around the whole line it would look like three lines. */
+.years > input:focus-visible {
+  --grip: radial-gradient(
+    circle,
+    var(--color-redline) 6px,
+    var(--color-paper) 6.5px 9px,
+    var(--color-redline) 9.5px 11.5px,
+    transparent 12px
+  );
+
   outline: none;
 }
 
-.timeline > input:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid var(--color-redline);
-}
-
-.timeline > input:focus-visible::-moz-range-thumb {
-  outline: 2px solid var(--color-redline);
-}
-
-.role {
-  position: relative;
+/* What the line is reading. Its height does not change with the month. */
+.experience-month {
   display: grid;
   gap: var(--spacing-4);
-  padding-top: var(--spacing-6);
-  border-top: 1px solid var(--color-line);
+  margin-top: var(--spacing-12);
+  pointer-events: none;
 }
 
-/* Shows which of the places the red line is crossing. */
-.role::before {
-  content: "";
-  position: absolute;
-  inset: -2px 0 auto;
-  height: 3px;
-  background: var(--color-redline);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--duration-menu) var(--ease-out);
+.experience-month ul {
+  /* Three things at once is the most there ever was. */
+  min-height: 3lh;
 }
 
-.role[data-active]::before {
-  transform: none;
+.experience-now {
+  margin-bottom: var(--spacing-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-heading);
+  font-weight: var(--font-weight-strong);
+  line-height: 1;
+  letter-spacing: var(--text-heading--letter-spacing);
+  white-space: nowrap;
 }
 
-@media (width >= 1024px) {
-  .role {
-    grid-template-columns: 4fr 7fr;
-    gap: var(--spacing-16);
+.experience-month > p {
+  max-width: var(--container-lede);
+}
+
+.experience-roles {
+  display: grid;
+  gap: var(--spacing-16);
+  margin-top: var(--spacing-24);
+}
+
+.experience-roles > li {
+  max-width: var(--container-prose);
+}
+
+.experience-roles h3 {
+  font-family: var(--font-heading);
+  font-size: var(--text-heading);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--text-heading--line-height);
+  letter-spacing: var(--text-heading--letter-spacing);
+}
+
+.experience-roles > [data-active] > h3 {
+  color: var(--color-redline);
+}
+
+@media (width >= 640px) {
+  .experience {
+    --margin: var(--spacing-8);
+  }
+
+  .years {
+    --letters: 10px;
+    --reach: 18px;
+  }
+
+  .years-name {
+    font-size: var(--text-heading);
+  }
+
+  .experience-month ul {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  .experience-roles > li {
+    margin-left: calc(var(--start) * 100%);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .role::before {
-    transition: none;
+@media (width >= 1024px) {
+  .experience {
+    --margin: var(--spacing-12);
+  }
+
+  .years {
+    --letters: 12px;
+    --reach: 24px;
+  }
+
+  .experience-scene {
+    display: grid;
+    container-type: inline-size;
+  }
+
+  /* In the corner that time leaves empty: nothing on the last rows started before 2025. */
+  .experience-scene > * {
+    grid-area: 1 / 1;
+  }
+
+  .experience-month {
+    align-self: end;
+    justify-self: start;
+    margin: 0;
+  }
+
+  .experience-now {
+    /* The longest month still ends before the letters of 2025. */
+    font-size: min(var(--text-section), 4cqw);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .years[data-moving] .years-piece > i::before {
+    content: var(--stirred);
   }
 }
