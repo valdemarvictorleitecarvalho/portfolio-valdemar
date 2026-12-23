@@ -1,0 +1,120 @@
+/* Small drawings beside the texts of a project page. Their measures are in pixels of each drawing. */
+.vignette {
+  position: relative;
+  max-width: calc(var(--width) * 1.35);
+}
+
+.vignette > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-control);
+  stroke-width: 2;
+}
+
+/* Every part turns around a point of the drawing, and not around its own middle. */
+.vignette g {
+  transform-origin: 0 0;
+  transform-box: view-box;
+}
+
+.vignette text {
+  fill: var(--color-muted);
+  stroke: none;
+  font: var(--font-weight-medium) 14px var(--font-body);
+}
+
+.vignette .v-ink {
+  stroke: var(--color-ink);
+}
+
+.vignette .v-red {
+  stroke: var(--color-redline);
+}
+
+.vignette .v-thick {
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vignette .v-dashed {
+  stroke-dasharray: 7 5;
+}
+
+.vignette .v-fill-ink {
+  fill: var(--color-ink);
+  stroke: none;
+}
+
+.vignette .v-fill-red {
+  fill: var(--color-redline);
+  stroke: none;
+}
+
+.vignette .v-fill-paper {
+  fill: var(--color-paper);
+}
+
+.vignette .v-ink-text {
+  fill: var(--color-ink);
+}
+
+.vignette .v-dots {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* What is there only while it moves. */
+.vignette:not([data-moving]) .v-passing {
+  display: none;
+}
+
+.vignette .v-middle {
+  text-anchor: middle;
+}
+
+.vignette .v-end {
+  text-anchor: end;
+}
+
+.vignette .v-number {
+  fill: var(--color-ink);
+  font: var(--font-weight-strong) 32px var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+.vignette-again {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  padding: var(--spacing-1);
+  color: var(--color-muted);
+  opacity: 0;
+  cursor: pointer;
+  transition:
+    opacity var(--duration-hover) ease,
+    transform var(--duration-press) var(--ease-out);
+}
+
+/* It waits for the end, and for someone who is looking at the drawing. */
+.vignette-again[data-on]:focus-visible {
+  opacity: 1;
+}
+
+.vignette-again:not([data-on]) {
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .vignette:hover > .vignette-again[data-on] {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .vignette-again[data-on] {
+    opacity: 1;
+  }
+}

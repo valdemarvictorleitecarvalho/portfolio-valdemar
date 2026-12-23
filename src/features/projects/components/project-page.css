@@ -106,6 +106,10 @@
   border-top: 1px solid var(--color-line);
 }
 
+.decision-scene {
+  margin-block: var(--spacing-3);
+}
+
 .work-screens {
   display: grid;
   gap: var(--spacing-12);
@@ -194,7 +198,12 @@
 
   .decision {
     grid-template-columns: 1fr 1.6fr;
-    gap: var(--spacing-12);
+    grid-template-rows: auto 1fr;
+    gap: var(--spacing-8) var(--spacing-12);
+  }
+
+  .decision-text {
+    grid-area: 1 / 2 / 3 / 3;
   }
 }
 

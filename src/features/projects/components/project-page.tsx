@@ -39,10 +39,12 @@ type ProjectPageViewProps = {
   page: ProjectPage;
   /** Goes over the cover, inside a box with the same width, and brings its own note about the data. */
   demo?: ReactNode;
+  /** A small drawing for a section, or for a decision by its position. */
+  scene?: (part: 'problem' | 'result' | number) => ReactNode;
 };
 
 /** The story of a project: why it exists, how it works, what we decided and what came out of it. */
-export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
+export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
   const { locale, messages } = useLocale();
   const { work: text, projects } = messages;
   const { project, gallery, next } = page;
@@ -118,6 +120,7 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
         <div className="grid min-w-0 gap-24">
           <Part id="problem" heading={text.problem}>
             <p className="max-w-prose text-lead">{page.problem}</p>
+            {scene && <div className="mt-12">{scene('problem')}</div>}
           </Part>
           <Part id="how" heading={text.how}>
             <p className="mb-8 max-w-prose">{page.how}</p>
@@ -133,10 +136,11 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
           </Part>
           <Part id="decisions" heading={text.decisions}>
             <ul className="grid gap-12">
-              {page.decisions.map(({ title, text: why, cost }) => (
+              {page.decisions.map(({ title, text: why, cost }, i) => (
                 <li key={title} className="decision">
                   <h3 className="font-heading font-strong text-heading">{title}</h3>
-                  <div className="max-w-prose">
+                  {scene && <div className="decision-scene">{scene(i)}</div>}
+                  <div className="decision-text max-w-prose">
                     <p>{why}</p>
                     <p className="mt-3 text-muted">
                       <strong className="font-strong text-ink">{text.cost}</strong> {cost}
@@ -148,6 +152,7 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
           </Part>
           <Part id="result" heading={text.result}>
             <p className="max-w-prose text-lead">{page.result}</p>
+            {scene && <div className="mt-12">{scene('result')}</div>}
           </Part>
           <Part id="screens" heading={text.screens}>
             <div className="work-screens" data-upright={upright || undefined}>

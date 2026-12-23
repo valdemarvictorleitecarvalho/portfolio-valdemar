@@ -10,6 +10,7 @@ export const es: DemoTexts = {
     watch: 'Volver a mirar',
     use: 'Haz clic para usarlo',
     time: 'Momento de la demostración',
+    drawing: 'Ver el dibujo de nuevo',
   },
   projects: {
     vsentinel: {
@@ -34,6 +35,7 @@ export const es: DemoTexts = {
         person: 'Una persona revisa: ¿qué encontró de verdad?',
         metrics: 'Las marcas de todas las pruebas se vuelven las métricas.',
       },
+      labels: { rule: 'regla', silence: 'sin respuesta' },
     },
     tiabete: {
       steps: { glucose: 'Glucosa', meal: 'Comida', day: 'Día', question: 'Duda' },
@@ -52,6 +54,20 @@ export const es: DemoTexts = {
         total: 'La cuenta se hace al momento.',
         day: 'La comida entra en la línea del día.',
         answer: 'El asistente explica, sin dar un diagnóstico.',
+      },
+      labels: {
+        glucose: 'glucosa',
+        meal: 'comida',
+        insulin: 'insulina',
+        unit: '1 unidad cubre',
+        doctor: 'el número que dio el médico',
+        noSignal: 'sin señal',
+        lastReading: 'última lectura',
+        pantry: 'despensa',
+        database: 'base de datos',
+        app: 'app',
+        teams: 'equipos',
+        users: 'usuarios',
       },
     },
   },

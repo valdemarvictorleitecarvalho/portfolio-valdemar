@@ -16,10 +16,10 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - [x] D5: Both checked on phones, step by step, with the cover cropped to the same frame
       Covers: R10 / CA8        Test: `pnpm test demo && pnpm test:e2e demo`
       Likely files: `src/features/demo/scenes/*`, `src/features/projects/components/project-page.css`
-- [ ] D6: The section scenes of VSentinel: problem, three decisions and result
+- [x] D6: The section scenes of VSentinel: problem, three decisions and result
       Covers: R9, R11 / CA7, CA9        Test: `pnpm test scenes && pnpm test:e2e work`
       Likely files: `src/features/demo/scenes/vsentinel/*`
-- [ ] D7: The section scenes of TiaBete: problem, three decisions and result
+- [x] D7: The section scenes of TiaBete: problem, three decisions and result
       Covers: R9, R11 / CA7, CA9        Test: `pnpm test scenes && pnpm test:e2e work`
       Likely files: `src/features/demo/scenes/tiabete/*`
 - [ ] D8: Polish: slow devices, review with the animation skills, budgets, numbers of the site

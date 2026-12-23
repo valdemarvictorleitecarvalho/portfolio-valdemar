@@ -187,6 +187,38 @@ test('pressing the app during the demonstration takes it over', async ({ page })
   await expect(page.getByRole('button', { name: 'Back to watching' })).toBeVisible();
 });
 
+for (const { slug, title } of demos) {
+  test(`the small drawings of ${title} move one at a time and end as they are drawn (CA9)`, async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await page.goto(`/work/${slug}/`);
+    const drawings = page.locator('.vignette');
+    await expect(drawings).toHaveCount(5);
+    for (const drawing of await drawings.all()) {
+      await drawing.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      await expect(drawing.locator('.vignette-again')).toHaveAttribute('data-on', 'true', {
+        timeout: 15_000,
+      });
+      const displaced = await drawing.evaluate(
+        (element) =>
+          [...element.querySelectorAll<SVGGElement>('g:not(.v-passing)')].filter((part) => {
+            const { transform, opacity } = getComputedStyle(part);
+            const { a, b, c, d, e, f } = new DOMMatrix(transform);
+            const moved = [a - 1, b, c, d - 1, e, f].some((value) => Math.abs(value) > 0.01);
+            return moved || Number(opacity) < 0.99;
+          }).length,
+      );
+      expect(displaced).toBe(0);
+    }
+
+    await drawings.first().evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    const again = drawings.first().getByRole('button', { name: 'Play the drawing again' });
+    await again.press('Enter');
+    await expect(again).not.toHaveAttribute('data-on');
+  });
+}
+
 test('with reduced motion there is only the cover (CA9)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/work/vsentinel/');
@@ -194,7 +226,8 @@ test('with reduced motion there is only the cover (CA9)', async ({ page }) => {
   await page.waitForTimeout(500);
   await expect(page.locator('.work-cover-main')).toBeVisible();
   await expect(page.locator('.work-frame').getByText('Sample data')).toBeVisible();
-  await expect(page.locator('.demo-stage, .demo-pause')).toHaveCount(0);
+  await expect(page.locator('.demo-stage, .demo-pause, .vignette-again')).toHaveCount(0);
+  await expect(page.locator('.vignette svg')).toHaveCount(5);
 });
 
 test.describe('without JavaScript', () => {

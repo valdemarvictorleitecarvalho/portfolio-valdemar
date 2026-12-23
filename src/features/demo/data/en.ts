@@ -10,6 +10,7 @@ export const en: DemoTexts = {
     watch: 'Back to watching',
     use: 'Click to use it',
     time: 'Moment of the demonstration',
+    drawing: 'Play the drawing again',
   },
   projects: {
     vsentinel: {
@@ -34,6 +35,7 @@ export const en: DemoTexts = {
         person: 'A person checks: what did it really find?',
         metrics: 'The marks of every test become the metrics.',
       },
+      labels: { rule: 'rule', silence: 'no answer' },
     },
     tiabete: {
       steps: { glucose: 'Glucose', meal: 'Meal', day: 'Day', question: 'Question' },
@@ -52,6 +54,20 @@ export const en: DemoTexts = {
         total: 'The total is done right away.',
         day: 'The meal goes into the line of the day.',
         answer: 'The assistant explains, without a diagnosis.',
+      },
+      labels: {
+        glucose: 'glucose',
+        meal: 'meal',
+        insulin: 'insulin',
+        unit: '1 unit covers',
+        doctor: 'the number the doctor gave',
+        noSignal: 'no signal',
+        lastReading: 'last reading',
+        pantry: 'pantry',
+        database: 'database',
+        app: 'app',
+        teams: 'teams',
+        users: 'users',
       },
     },
   },
