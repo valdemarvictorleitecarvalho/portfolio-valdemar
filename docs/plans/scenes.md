@@ -14,7 +14,7 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - [x] E4: Experience, written with its own names
       Covers: R3 / CA4        Test: `pnpm test experience && pnpm test:e2e sections`
       Likely files: `src/features/experience/*`
-- [ ] E5: How I work, corrected by the pen
+- [x] E5: How I work, corrected by the pen
       Covers: R4 / CA5, CA6        Test: `pnpm test practice && pnpm test:e2e practice`
       Likely files: `src/features/practice/*`, `src/shared/ui/mark.tsx`
 - [ ] E6: The page about the site, taken apart
@@ -31,3 +31,5 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - Next to the photos the map rests while they go by. On a phone it comes before them, in a scene of 3.6 screens.
 - In Experience the scroll brings the red line from 2023 to today, until the visitor takes it. Each text below starts under the month in which that work began.
 - The code font got the accents of Portuguese and Spanish (1.2 KB more), because the time is written with words like COMPUTAÇÃO.
+- In How I work the review comment sits exactly where the documentation is missing, and the fix takes its place. Only the last answer stays on the page, instead of a list that scrolls inside a box.
+- A tool is dragged with a mouse or a pen, and touched with a finger, because dragging with a finger would stop the scroll.

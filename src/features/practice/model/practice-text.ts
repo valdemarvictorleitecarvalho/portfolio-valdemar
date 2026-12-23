@@ -7,6 +7,8 @@ type Station = { title: string; text: string };
 /** Everything that "How I work" says in one language. Code and commit messages stay in English. */
 export type PracticeText = {
   heading: string;
+  /** Width of the heading in the font of the name, divided by its size. */
+  ems: number;
   lead: string;
   test: Station & {
     /** Label of the button at each step of the cycle. */
@@ -37,6 +39,9 @@ export type PracticeText = {
     restart: string;
   };
   merge: Station & {
+    /** Label of the button when it has to be held. */
+    hold: string;
+    /** Label when one press is enough. */
     action: string;
     done: string;
     /** Leads to the page about the site, which is the proof of what this section says. */

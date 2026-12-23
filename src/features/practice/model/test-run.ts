@@ -3,25 +3,33 @@ export type Reviewer = { analyze: (pullRequest: string) => void };
 
 type StartReview = (pullRequest: string, reviewer: Reviewer) => void;
 
-/** The test on the page, word by word. `runTest` does the same thing. */
-export const TEST = `it('asks the reviewer to read the pull request', () => {
+/**
+ * The test on the page, word by word. `runTest` does the same thing. No line has more than 44 letters, so that the
+ * whole file can be large even on a phone.
+ */
+export const TEST = `it('asks a reviewer to read the PR', () => {
   const reviewer = fakeReviewer();
-
   startReview('PR 42', reviewer);
-
   expect(reviewer.asked).toEqual(['PR 42']);
 });`;
 
-/** The two versions of the code: before the test asks for it, and after. A test checks that the text tells the truth. */
+/** The part of the test that fails, and the line it is on. */
+export const EXPECTED = { line: 3, text: "['PR 42']" };
+
+/**
+ * The two versions of the code: before the test asks for it, and after. The empty line is where the pen will write.
+ * A test checks that the text tells the truth.
+ */
 export const VERSIONS: readonly { source: string; startReview: StartReview }[] = [
   {
-    source: `export function startReview(pullRequest, reviewer) {
+    source: `export function startReview(pr, reviewer) {
+
 }`,
     startReview: () => {},
   },
   {
-    source: `export function startReview(pullRequest, reviewer) {
-  reviewer.analyze(pullRequest);
+    source: `export function startReview(pr, reviewer) {
+  reviewer.analyze(pr);
 }`,
     startReview: (pullRequest, reviewer) => {
       reviewer.analyze(pullRequest);

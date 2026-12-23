@@ -1,0 +1,67 @@
+.mark {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.mark > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-redline);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mark path {
+  vector-effect: non-scaling-stroke;
+}
+
+@media (width >= 1024px) {
+  .mark > svg {
+    stroke-width: 4px;
+  }
+}
+
+/* The pen draws it once, as it appears. A drawing that is tied to the scroll moves its own `clip-path`. */
+@media (prefers-reduced-motion: no-preference) {
+  .mark:not([data-kind="line"]) > svg {
+    animation: mark var(--duration-move) var(--ease-in-out) both;
+  }
+
+  .mark[data-kind="circle"] > svg {
+    animation-duration: var(--duration-menu);
+    animation-timing-function: linear;
+  }
+
+  .mark[data-kind="circle"] > svg:last-child {
+    animation-name: mark-back;
+    animation-duration: var(--duration-page);
+    animation-delay: var(--duration-menu);
+    animation-timing-function: var(--ease-out);
+  }
+}
+
+@keyframes mark {
+  from {
+    clip-path: inset(-20% 120% -20% -20%);
+  }
+
+  to {
+    clip-path: inset(-20%);
+  }
+}
+
+@keyframes mark-back {
+  from {
+    clip-path: inset(-20% -20% -20% 120%);
+  }
+
+  to {
+    clip-path: inset(-20%);
+  }
+}

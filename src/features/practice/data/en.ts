@@ -2,6 +2,7 @@ import type { PracticeText } from '../model/practice-text';
 
 export const en: PracticeText = {
   heading: 'How I work',
+  ems: 6.22,
   lead: 'Follow one change, from the first test to the merge. Everything here runs in your browser.',
   test: {
     title: 'The test comes first',
@@ -57,6 +58,7 @@ export const en: PracticeText = {
   merge: {
     title: 'The last click belongs to a person',
     text: 'The tools write, test and review with me. Whoever merges has read it and answers for it.',
+    hold: 'Hold to merge',
     action: 'Merge',
     done: 'Merged into main.',
     proof: 'This site was built this way, with agents',

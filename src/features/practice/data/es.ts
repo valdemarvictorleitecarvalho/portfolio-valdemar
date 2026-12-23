@@ -3,6 +3,7 @@ import type { PracticeText } from '../model/practice-text';
 /** Machine-drafted, waiting for a fluent speaker. */
 export const es: PracticeText = {
   heading: 'Cómo trabajo',
+  ems: 7.58,
   lead: 'Sigue un cambio, desde la primera prueba hasta el merge. Todo aquí se ejecuta en tu navegador.',
   test: {
     title: 'La prueba va primero',
@@ -58,6 +59,7 @@ export const es: PracticeText = {
   merge: {
     title: 'El último clic es de una persona',
     text: 'Las herramientas escriben, prueban y revisan conmigo. Quien hace el merge lo leyó y responde por él.',
+    hold: 'Mantén presionado para hacer el merge',
     action: 'Hacer el merge',
     done: 'Está en main.',
     proof: 'Este sitio se hizo así, con agentes',

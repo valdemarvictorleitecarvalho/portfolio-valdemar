@@ -6,6 +6,12 @@ import { Practice } from './practice';
 
 const text = practiceFor('en');
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+/** What the pen wrote, and the words under each mark. */
+const marks = (part = '.bench') =>
+  [...document.querySelectorAll<HTMLElement>(`${part} .mark`)].map((mark) => [
+    mark.dataset.kind,
+    mark.parentElement?.textContent,
+  ]);
 const wait = () => act(() => vi.advanceTimersByTime(2000));
 
 describe('Practice', () => {
@@ -18,10 +24,12 @@ describe('Practice', () => {
   it('takes the visitor from a failing test to a passing one', () => {
     press('Run the test');
     expect(screen.getByText("expected [] to deeply equal ['PR 42']")).toBeInTheDocument();
+    expect(marks()).toEqual([['circle', "['PR 42']"]]);
 
     press('Write the code');
     press('Run it again');
     expect(screen.getByText('1 test passed.')).toBeInTheDocument();
+    expect(marks()).toEqual([['tick', '']]);
   });
 
   it('plugs another reviewer into the same port', () => {
@@ -35,6 +43,7 @@ describe('Practice', () => {
     const thread = within(screen.getByRole('log'));
     press('Comment');
     wait();
+    expect(marks('.talk')).toEqual([['tick', '/autofix plan']]);
     expect(thread.getByText('1 of 2 suggestions has a plan.')).toBeInTheDocument();
     expect(screen.queryByText(/It does not wait for the review/)).toBeNull();
 
@@ -62,7 +71,8 @@ describe('Practice', () => {
   });
 
   it('merges', () => {
-    press('Merge');
+    // Without a pointer it is not held: one press is enough.
+    press('Hold to merge');
     expect(screen.getByText('Merged into main.')).toBeInTheDocument();
   });
 });

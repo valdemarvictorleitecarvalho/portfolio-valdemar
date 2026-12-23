@@ -1,5 +1,5 @@
 import { later } from '@/shared/lib/later';
-import '@/shared/ui/drafted.css';
+import '@/shared/ui/mark.css';
 import './components/practice.css';
 
 export type { PracticeText } from './model/practice-text';

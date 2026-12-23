@@ -1,16 +1,8 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { fill } from '@/features/i18n';
 import { prefersReducedMotion } from '@/shared/lib/motion';
-import { Icon } from '@/shared/ui/icon';
-import {
-  answer,
-  FORBIDDEN_FILE,
-  PLAN_ID,
-  REVIEWED_FILE,
-  type Reply,
-  suggestion,
-  TRICK,
-} from '../model/autofix';
+import { Mark } from '@/shared/ui/mark';
+import { answer, FORBIDDEN_FILE, PLAN_ID, type Reply, suggestion, TRICK } from '../model/autofix';
 import type { PracticeText } from '../model/practice-text';
 import { VERSIONS } from '../model/test-run';
 import { Code } from './code';
@@ -20,9 +12,20 @@ const THINKING = 900;
 
 /** Documentation that the plan adds above the function. */
 const DOCS = `/**
- * Asks a reviewer to read a pull request.
- * It does not wait for the review, which arrives later.
+ * Asks a reviewer to read a PR.
+ * It does not wait for the review.
  */`;
+
+/** What the pen does to a comment: accepts it, points at it, or crosses it out. */
+const VERDICTS: Record<Reply, 'tick' | 'circle' | 'strike'> = {
+  plan: 'tick',
+  applied: 'tick',
+  refused: 'strike',
+  planFirst: 'circle',
+  unknownPlan: 'circle',
+  already: 'circle',
+  help: 'circle',
+};
 
 type Message = { id: number; comment: string; seen: boolean; reply: Reply | null };
 
@@ -32,32 +35,47 @@ type ConversationProps = {
   onFixed: (fixed: boolean) => void;
 };
 
-/** A pull request where the visitor talks to the bot, and can try to fool it. */
+/** The comment as it was sent, with the mark of the pen over it once it was judged. */
+function Judged({ comment, reply }: Pick<Message, 'comment' | 'reply'>) {
+  const verdict = reply && VERDICTS[reply];
+  return (
+    <p className="said" data-verdict={verdict || undefined} translate="no">
+      <span>
+        {comment}
+        {verdict === 'strike' && (
+          <span className="said-strike" aria-hidden="true">
+            {comment}
+          </span>
+        )}
+        {verdict && verdict !== 'strike' && <Mark kind={verdict} />}
+      </span>
+    </p>
+  );
+}
+
+/**
+ * A pull request where the visitor talks to the bot, and can try to fool it. The review comment is exactly where the
+ * documentation is missing, and the fix takes its place.
+ */
 export function Conversation({ text, fixed, onFixed }: ConversationProps) {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [message, setMessage] = useState<Message | null>(null);
   const [planned, setPlanned] = useState(false);
   const [draft, setDraft] = useState(suggestion({ planned: false, fixed: false }));
   const waiting = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const thread = useRef<HTMLDivElement>(null);
   useEffect(() => () => clearTimeout(waiting.current), []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when a message arrives, to keep it in view
-  useEffect(() => {
-    if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
-  }, [messages]);
-
-  const busy = messages.at(-1)?.seen === true && messages.at(-1)?.reply === null;
+  const busy = message?.seen === true && message.reply === null;
 
   function send(comment: string) {
     if (!comment.trim() || busy) return;
     const result = answer(comment, { planned, fixed });
-    const id = messages.length;
-    setMessages([...messages, { id, comment, seen: result !== null, reply: null }]);
+    const sent = { id: (message?.id ?? 0) + 1, comment, seen: result !== null, reply: null };
+    setMessage(sent);
     setDraft('');
     if (!result) return;
 
     const reply = () => {
-      setMessages((all) => all.map((message) => (message.id === id ? { ...message, ...result } : message)));
+      setMessage({ ...sent, reply: result.reply });
       setPlanned(result.state.planned);
       onFixed(result.state.fixed);
       if (!result.state.fixed) setDraft(suggestion(result.state));
@@ -67,7 +85,7 @@ export function Conversation({ text, fixed, onFixed }: ConversationProps) {
 
   function restart() {
     clearTimeout(waiting.current);
-    setMessages([]);
+    setMessage(null);
     setPlanned(false);
     onFixed(false);
     setDraft(suggestion({ planned: false, fixed: false }));
@@ -77,60 +95,23 @@ export function Conversation({ text, fixed, onFixed }: ConversationProps) {
     event.preventDefault();
     send(draft);
   };
-  const lines = VERSIONS[1]?.source ?? '';
 
   return (
-    <>
-      <Code
-        file={REVIEWED_FILE}
-        source={fixed ? `${DOCS}\n${lines}` : lines}
-        added={fixed ? DOCS.split('\n').map((_, i) => i) : []}
-        room={7}
-      />
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls, so the keyboard has to reach it */}
-      <div ref={thread} className="thread" role="log" tabIndex={0} aria-label={text.comment}>
-        <ol>
-          <li>
-            <strong className="font-strong">CodeRabbit</strong>
-            <p>{text.review}</p>
-          </li>
-          {messages.map(({ id, comment, seen, reply }) => (
-            <li key={id}>
-              <strong className="font-strong">{text.you}</strong>
-              <p className="break-words font-code text-code" translate="no">
-                {comment}
-              </p>
-              {seen && (
-                <p className="thread-seen text-muted text-small">
-                  <Icon name="eyes" /> {text.seen}
-                </p>
-              )}
-              {reply && (
-                <div className="thread-reply" data-reply={reply}>
-                  <strong className="font-strong">auto-fix</strong>
-                  <p>{fill(text.replies[reply], { plan: PLAN_ID, file: FORBIDDEN_FILE })}</p>
-                  {reply === 'plan' && (
-                    <>
-                      <p>
-                        <span className="font-code text-code" translate="no">
-                          {PLAN_ID}
-                        </span>{' '}
-                        {text.plan.does}
-                      </p>
-                      <p className="text-muted">
-                        {text.plan.left} {text.plan.reason}
-                      </p>
-                    </>
-                  )}
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
+    <div className="talk">
+      <div className="talk-file">
+        {fixed ? (
+          <Code source={DOCS} added={DOCS.split('\n').map((_, i) => i)} />
+        ) : (
+          <p className="talk-review">
+            <strong>CodeRabbit</strong>
+            {text.review}
+          </p>
+        )}
       </div>
-      <form className="piece-foot" onSubmit={submit}>
+      <Code source={VERSIONS[1]?.source ?? ''} />
+      <form onSubmit={submit}>
         <input
-          className="comment-box font-code text-code"
+          className="comment-box"
           aria-label={text.comment}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -152,6 +133,34 @@ export function Conversation({ text, fixed, onFixed }: ConversationProps) {
           </button>
         )}
       </form>
-    </>
+      <div className="talk-answer" role="log" aria-label={text.comment}>
+        {message && (
+          <div key={message.id}>
+            <strong>{text.you}</strong>
+            <Judged comment={message.comment} reply={message.reply} />
+            {busy && <p className="text-muted">{text.seen}</p>}
+            {message.reply && (
+              <div className="talk-reply">
+                <strong>auto-fix</strong>
+                <p>{fill(text.replies[message.reply], { plan: PLAN_ID, file: FORBIDDEN_FILE })}</p>
+                {message.reply === 'plan' && (
+                  <>
+                    <p>
+                      <span className="font-code" translate="no">
+                        {PLAN_ID}
+                      </span>{' '}
+                      {text.plan.does}
+                    </p>
+                    <p className="text-muted">
+                      {text.plan.left} {text.plan.reason}
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

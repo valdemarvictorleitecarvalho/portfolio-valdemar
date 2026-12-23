@@ -2,6 +2,7 @@ import type { PracticeText } from '../model/practice-text';
 
 export const ptBr: PracticeText = {
   heading: 'Como eu trabalho',
+  ems: 9.93,
   lead: 'Acompanhe uma mudança, do primeiro teste até o merge. Tudo aqui roda no seu navegador.',
   test: {
     title: 'O teste vem primeiro',
@@ -57,6 +58,7 @@ export const ptBr: PracticeText = {
   merge: {
     title: 'O último clique é de uma pessoa',
     text: 'As ferramentas escrevem, testam e revisam comigo. Quem faz o merge leu e responde por ele.',
+    hold: 'Segure para fazer o merge',
     action: 'Fazer o merge',
     done: 'Está na main.',
     proof: 'Este site foi feito assim, com agentes',

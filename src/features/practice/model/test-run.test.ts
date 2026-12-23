@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, runTest, type Step, TEST, VERSIONS, versionAt } from './test-run';
+import { advance, EXPECTED, runTest, type Step, TEST, VERSIONS, versionAt } from './test-run';
 
 /** Runs the text that the page shows, as a browser would. */
 function runShownCode(source: string) {
@@ -21,6 +21,12 @@ describe('the test of the page', () => {
 
   it('passes with the finished code', () => {
     expect(runTest(VERSIONS[1]?.startReview ?? (() => {}))).toEqual({ passed: true });
+  });
+
+  it('fits a phone, and knows which line fails', () => {
+    const lines = [TEST, ...VERSIONS.map(({ source }) => source)].flatMap((source) => source.split('\n'));
+    expect(Math.max(...lines.map((line) => line.length))).toBeLessThanOrEqual(44);
+    expect(TEST.split('\n')[EXPECTED.line]).toContain(EXPECTED.text);
   });
 
   it('shows the same code that it runs', () => {

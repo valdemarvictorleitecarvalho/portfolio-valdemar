@@ -1,197 +1,106 @@
-/* The main branch and the one that leaves it. The lines and the marks of the commits share these two columns. */
-.history {
-  --main: 7px;
-  --bend: 12px;
-  --side: calc(var(--main) + var(--bend));
-  --gutter: 40px;
+.practice {
+  --margin: var(--spacing-4);
 
+  max-width: 1536px;
+  margin-inline: auto;
+  padding: var(--spacing-24) var(--margin);
+  overflow-x: clip;
+}
+
+/* Solid, because it is finished work. The pen underlines it as it comes into view. */
+.practice-title {
   position: relative;
+  width: max-content;
+  margin-bottom: var(--spacing-12);
+  font:
+    var(--font-weight-name) min(calc((100vw - 2 * var(--margin)) / var(--ems)), 128px) / 0.86 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+  white-space: nowrap;
 }
 
-.history-main {
-  position: absolute;
-  inset: 0 auto 0 var(--main);
-  width: 2px;
-  background: var(--color-ink);
+.practice-title > .mark {
+  inset: calc(100% + 0.16em) 0 auto 0;
+  height: 0.16em;
 }
 
-.branch {
-  position: relative;
-  padding: var(--spacing-12) 0 0 var(--gutter);
-}
-
-.branch-line {
-  position: absolute;
-  /* It ends in the mark of the merge, just below. */
-  inset: 0 auto calc(var(--spacing-4) * -1) calc(var(--main) + 1px);
-  display: flex;
-  flex-direction: column;
-  width: calc(var(--bend) + 2px);
-  color: var(--color-redline);
-  transition: color var(--duration-draw) ease;
-}
-
-/* Once merged, the branch is only another line of the history. */
-.history[data-merged] .branch-line {
-  color: var(--color-ink);
-}
-
-.branch-line svg {
-  flex: none;
-  width: var(--bend);
-  height: 48px;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3px;
-  vector-effect: non-scaling-stroke;
-}
-
-.branch-line > span {
-  flex: 1;
-  width: 3px;
-  margin-left: calc(var(--bend) - 1.5px);
-  background: currentColor;
-}
-
-.commit {
+.act {
   display: grid;
   gap: var(--spacing-8);
-  padding-bottom: var(--spacing-24);
+  margin-top: var(--spacing-24);
 }
 
-.commit > * {
+.act > * {
   min-width: 0;
 }
 
-.commit-text {
-  position: relative;
+.reason {
+  display: grid;
+  gap: var(--spacing-4);
+  align-content: start;
+  justify-items: start;
+  max-width: var(--container-prose);
 }
 
-/* The mark of the commit on the branch: an empty circle until it is ready. */
-.commit-text::before {
-  content: "";
-  position: absolute;
-  top: var(--spacing-2);
-  left: calc(var(--side) - var(--gutter) - 7px);
-  width: var(--spacing-4);
-  height: var(--spacing-4);
-  border: 3px solid var(--color-redline);
-  border-radius: 50%;
-  background: var(--color-paper);
+.reason > h3 {
+  font-family: var(--font-heading);
+  font-size: var(--text-heading);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--text-heading--line-height);
+  letter-spacing: var(--text-heading--letter-spacing);
 }
 
-.commit[data-done] > .commit-text::before {
-  background: var(--color-redline);
+/* A file on the page itself. The longest line has 44 letters, and it is always whole. */
+.code {
+  --leading: 1.75;
+
+  font: var(--font-weight-medium) var(--code) / var(--leading) var(--font-code);
+  letter-spacing: -0.02em;
 }
 
-.merge {
-  margin-left: var(--gutter);
-  padding-bottom: var(--spacing-12);
-}
-
-.merge::before {
-  left: calc(var(--main) - var(--gutter) - 7px);
-  border-color: var(--color-ink);
-}
-
-.history[data-merged] .merge::before {
-  background: var(--color-ink);
-}
-
-@media (width >= 640px) {
-  .history {
-    --bend: 24px;
-    --gutter: var(--spacing-16);
-  }
-}
-
-@media (width >= 1024px) {
-  .commit {
-    grid-template-columns: 4fr 7fr;
-    gap: var(--spacing-16);
-    padding-bottom: var(--spacing-32);
-  }
-
-  .commit > .commit-text {
-    align-self: start;
-    position: sticky;
-    top: var(--spacing-24);
-  }
-}
-
-/* A working piece, drawn on its own sheet. */
-.piece {
-  outline: 1px solid var(--color-control);
-  background: var(--color-sheet);
-  container-type: inline-size;
-}
-
-.piece-head,
-.piece-foot,
-.code,
-.thread {
-  padding: var(--spacing-4) var(--spacing-6);
-}
-
-.piece-head {
-  border-bottom: 1px solid var(--color-line);
-}
-
-.piece-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-3) var(--spacing-4);
-  min-height: calc(var(--spacing-24) - var(--spacing-3));
-  border-top: 1px solid var(--color-line);
-}
-
-.piece-foot .icon {
-  display: inline-block;
-  width: 1.25em;
-  height: 1.25em;
-  vertical-align: -0.25em;
-}
-
-[data-result="failed"] > span {
-  color: var(--color-redline);
-}
-
-.code + .code {
-  border-top: 1px dashed var(--color-line);
-}
-
-.code pre {
-  margin-top: var(--spacing-2);
-  font-family: var(--font-code);
-  font-size: var(--text-code);
-  line-height: var(--text-code--line-height);
-  white-space: pre-wrap;
-  tab-size: 2;
-}
-
-/* Room for the lines that are still going to be written, so that nothing moves when they arrive. */
-.code[data-grows] pre {
-  min-height: calc(var(--room) * 1lh);
+.code > code {
+  font: inherit;
 }
 
 .code b {
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .code-line {
   position: relative;
   display: block;
   min-height: 1lh;
-  overflow-x: clip;
 }
 
 .code-ink {
   display: block;
 }
 
+.code-marked {
+  position: relative;
+}
+
+.code-marked > .mark {
+  /* Past the brackets, as a hand does. */
+  inset: -0.32em -0.55em -0.38em -0.5em;
+}
+
+.code-marked > .mark[data-kind="tick"] {
+  inset: -0.75em -0.8em auto auto;
+  width: 1.9em;
+  height: 1.7em;
+}
+
+.code-marked > .mark[data-kind="caret"] {
+  inset: 0.2em auto auto 1.2em;
+  width: 1em;
+  height: 0.9em;
+}
+
 /* Lines that were just written. The pen goes across them, one after the other. */
+.code-line[data-added] {
+  overflow-x: clip;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .code-line[data-added] > .code-ink {
     animation: write var(--duration-move) linear both;
@@ -201,22 +110,22 @@
     content: "";
     position: absolute;
     inset: 0;
-    border-left: 2px solid var(--color-redline);
+    border-left: 3px solid var(--color-redline);
     animation: write-tip var(--duration-move) linear both;
   }
 
-  .code-line[data-added]:nth-child(2) > *,
-  .code-line[data-added]:nth-child(2)::after {
+  .talk .code-line:nth-child(2) > *,
+  .talk .code-line:nth-child(2)::after {
     animation-delay: calc(var(--duration-move) * 0.7);
   }
 
-  .code-line[data-added]:nth-child(3) > *,
-  .code-line[data-added]:nth-child(3)::after {
+  .talk .code-line:nth-child(3) > *,
+  .talk .code-line:nth-child(3)::after {
     animation-delay: calc(var(--duration-move) * 1.4);
   }
 
-  .code-line[data-added]:nth-child(4) > *,
-  .code-line[data-added]:nth-child(4)::after {
+  .talk .code-line:nth-child(4) > *,
+  .talk .code-line:nth-child(4)::after {
     animation-delay: calc(var(--duration-move) * 2.1);
   }
 }
@@ -247,95 +156,121 @@
   }
 }
 
-/* The hexagon and the rack of plugs. */
-.port {
+/* The test and the function. What the pen says is below them on a phone, and beside its line on a wide screen. */
+.bench,
+.talk {
+  /* 44 letters, each one 0.58 of the size, and some room for browsers that round the width of small letters. */
+  --code: calc((100vw - 2 * var(--margin)) / 27.5);
+
+  position: relative;
   display: grid;
-  gap: var(--spacing-24);
-  padding: var(--spacing-8) var(--spacing-6);
+  gap: var(--spacing-4);
+  justify-items: start;
+}
+
+.bench-note {
+  min-height: calc(3lh + var(--spacing-1));
+  color: var(--color-redline);
+  font-weight: var(--font-weight-strong);
+}
+
+.bench-note > .font-code {
+  font-weight: var(--font-weight-regular);
+}
+
+/* The hexagon, its port, and the tools that fit in it. */
+.port {
+  --hexagon: min(100%, 300px);
+
+  display: grid;
+  gap: var(--spacing-6);
+  justify-items: center;
+  font-size: var(--text-body);
 }
 
 .port-rule {
   position: relative;
   display: grid;
   place-items: center;
-  width: 220px;
-  height: 220px;
-  margin-inline: auto;
+  width: var(--hexagon);
+  /* Room for the tool that hangs from the port. */
+  margin-bottom: var(--spacing-16);
 }
 
-.port-rule > * {
+.port-rule > svg,
+.port-rule > p {
   grid-area: 1 / 1;
 }
 
-.port-rule svg {
+.port-rule > svg {
   width: 100%;
-  height: 100%;
-  fill: var(--color-paper);
+  overflow: visible;
+  fill: none;
   stroke: var(--color-ink);
-  stroke-width: 3;
+  stroke-width: 3px;
 }
 
-.port-rule .port-core {
-  fill: var(--color-sheet);
+.port-rule path {
+  vector-effect: non-scaling-stroke;
+}
+
+.port-core {
+  fill: var(--color-paper);
   stroke: var(--color-redline);
 }
 
-.port-rule p {
-  z-index: 1;
+.port-across {
+  display: none;
+}
+
+.port-rule > p {
   display: grid;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.port-rule strong {
+  font-family: var(--font-code);
+  font-weight: 800;
+}
+
+.port-socket {
+  position: absolute;
+  top: calc(100% + var(--spacing-2));
+  left: calc(50% - 100px);
+  width: 200px;
+  height: var(--spacing-12);
   text-align: center;
 }
 
-/* Where a plug lands: on the right edge, or below the hexagon when the screen is narrow. */
-.port-socket {
-  position: absolute;
-  top: calc(100% + var(--spacing-4));
-  left: calc(50% - 80px);
-  width: 0;
-  height: 0;
-}
-
 .port-rack {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, 160px);
-  gap: var(--spacing-3);
-  align-content: center;
-  justify-content: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-6);
 }
 
-/* The place a plug leaves stays drawn. */
+/* The place a tool leaves stays there, underlined. */
 .port-slot {
-  width: 160px;
-  height: var(--spacing-12);
-  outline: 1px dashed var(--color-line);
-  outline-offset: -1px;
+  border-bottom: 2px solid var(--color-control);
 }
 
 .port-plug {
   position: relative;
   z-index: 2;
-  display: flex;
-  align-items: center;
-  height: 100%;
-  padding-inline: var(--spacing-6) var(--spacing-3);
-  border: 1px solid var(--color-ink);
-  background: var(--color-sheet);
-  font-size: var(--text-small);
-  font-weight: var(--font-weight-medium);
-  line-height: 1.2;
-  cursor: pointer;
+  display: block;
+  padding-block: var(--spacing-3);
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-strong);
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: grab;
+  user-select: none;
   transition: transform var(--duration-move) var(--ease-in-out);
 }
 
-/* The pin is the same in all of them, which is the point of a port. */
-.port-plug::before {
-  content: "";
-  position: absolute;
-  left: -9px;
-  width: var(--spacing-4);
-  height: var(--spacing-4);
-  border: 1px solid var(--color-ink);
-  background: var(--color-sheet);
+.port-plug[data-held] {
+  cursor: grabbing;
+  transition: none;
 }
 
 .port-plug:has(:focus-visible) {
@@ -343,18 +278,13 @@
   outline-offset: 4px;
 }
 
-.port-slot[data-plugged] > .port-plug,
-.port-slot[data-plugged] > .port-plug::before {
-  border-color: var(--color-redline);
+.port-slot[data-plugged] > .port-plug {
+  color: var(--color-redline);
 }
 
-.port-slot[data-plugged] > .port-plug::before {
-  background: var(--color-redline);
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .port-slot:not([data-plugged]) > .port-plug:hover::before {
-    background: var(--color-redline);
+@media (hover: hover) {
+  .port-plug:hover {
+    color: var(--color-redline);
   }
 }
 
@@ -364,67 +294,425 @@
   }
 }
 
-@container (width >= 600px) {
-  .port {
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    padding: var(--spacing-8);
-  }
-
-  .port-rule {
-    margin-inline: 0;
-  }
-
-  .port-rack {
-    grid-template-columns: 160px;
-  }
-
-  .port-socket {
-    top: 50%;
-    left: calc(100% - var(--spacing-4));
-  }
+.port-said {
+  justify-self: start;
+  min-height: 2lh;
 }
 
-/* The conversation in the pull request. */
-.thread {
-  height: 280px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-top: 1px solid var(--color-line);
+/* The file, with the review comment where the documentation is missing. */
+.talk {
+  font-size: var(--text-body);
 }
 
-.thread > ol {
+.talk strong {
+  display: block;
+  font-weight: var(--font-weight-strong);
+}
+
+/* The place of the documentation is there from the start, so that nothing moves when it is written. */
+.talk-file {
   display: grid;
-  gap: var(--spacing-4);
+  align-content: end;
+  min-height: calc(var(--code) * 1.75 * 4);
+  margin-bottom: calc(var(--spacing-4) * -1);
 }
 
-.thread-seen {
+.talk-review {
+  max-width: var(--container-prose);
+  margin-bottom: var(--spacing-3);
+}
+
+.talk > form {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-2);
-  margin-top: var(--spacing-1);
-}
-
-.thread-seen .icon {
-  width: var(--spacing-4);
-  height: var(--spacing-4);
-}
-
-.thread-reply {
-  margin-top: var(--spacing-3);
-  padding-left: var(--spacing-4);
-  border-left: 2px solid var(--color-ink);
-}
-
-.thread-reply[data-reply="refused"] {
-  border-color: var(--color-redline);
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--spacing-4) var(--spacing-6);
+  width: 100%;
+  margin-top: var(--spacing-8);
 }
 
 .comment-box {
-  flex: 1 1 200px;
+  flex: 1 1 100%;
   min-width: 0;
-  padding: var(--spacing-2) var(--spacing-3);
-  border: 1px solid var(--color-control);
-  border-radius: var(--radius-control);
+  padding: var(--spacing-2) 0;
+  border: 0;
+  border-bottom: 2px solid var(--color-control);
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-code);
+  /* A phone enlarges the whole page when the letters of a field are smaller than this. */
+  font-size: max(16px, var(--code));
+}
+
+.talk-answer {
+  min-height: 304px;
+  margin-top: var(--spacing-4);
+}
+
+.said {
+  margin-top: var(--spacing-2);
+  font-family: var(--font-code);
+  font-size: max(var(--text-small), var(--code) * 0.8);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.said > span {
+  position: relative;
+}
+
+.said .mark {
+  inset: -0.35em -0.7em -0.35em -0.6em;
+}
+
+.said .mark[data-kind="tick"] {
+  inset: auto -2.4em 0.1em auto;
+  width: 1.8em;
+  height: 1.5em;
+}
+
+/* The same words again, only with the line through them, which the pen draws from the first letter to the last. */
+.said-strike {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  text-decoration: line-through 3px var(--color-redline);
+}
+
+.said[data-verdict="strike"] > span {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .said-strike {
+    animation: write var(--duration-draw) var(--ease-in-out) both;
+  }
+}
+
+.talk-reply {
+  display: grid;
+  gap: var(--spacing-2);
+  max-width: var(--container-prose);
+  margin-top: var(--spacing-4);
+}
+
+/* The branch. On a phone it goes down, beside the messages of its commits. */
+.tree {
+  --line-width: 3px;
+  --held: 0;
+
+  position: relative;
+  padding: var(--spacing-12) 0 0 var(--spacing-16);
+  color: var(--color-redline);
+}
+
+.tree[data-merged] {
+  --held: 1;
+
+  color: var(--color-ink);
+}
+
+.tree svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--line-width);
+  overflow: visible;
+}
+
+.tree path {
+  vector-effect: non-scaling-stroke;
+}
+
+.tree-wide {
+  display: none;
+}
+
+.tree-tall {
+  position: absolute;
+  inset: 0 auto 0 var(--spacing-2);
+  display: flex;
+  flex-direction: column;
+  width: 32px;
+  border-left: var(--line-width) solid var(--color-ink);
+}
+
+.tree-tall > svg {
+  flex: none;
+  width: 100%;
+  height: 48px;
+}
+
+.tree-tall > i {
+  flex: 1;
+  align-self: end;
+  border-left: var(--line-width) solid currentColor;
+}
+
+.tree-tall > .tree-back {
+  height: 72px;
+  margin-bottom: var(--spacing-6);
+  clip-path: inset(0 -3px calc((1 - var(--held)) * 100%) -3px);
+}
+
+.tree > ol {
+  display: grid;
+  gap: var(--spacing-6);
+  color: var(--color-ink);
+  font-family: var(--font-code);
+  font-size: var(--text-code);
+  line-height: var(--text-code--line-height);
+}
+
+.tree li {
+  position: relative;
+}
+
+/* An empty circle until the commit is ready. */
+.tree li::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: calc(var(--spacing-8) * -1);
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--color-redline);
+  border-radius: 50%;
   background: var(--color-paper);
+}
+
+.tree[data-merged] li::before {
+  border-color: var(--color-ink);
+}
+
+.tree li[data-done]::before {
+  background: var(--color-redline);
+}
+
+.tree[data-merged] li[data-done]::before {
+  background: var(--color-ink);
+}
+
+.tree-end {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  min-height: 96px;
+  margin-top: var(--spacing-4);
+  color: var(--color-ink);
+}
+
+.tree-end > button {
+  /* A long press on a phone would select the word or open a menu. */
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (width >= 640px) {
+  .practice {
+    --margin: var(--spacing-8);
+  }
+
+  .practice-title {
+    margin-bottom: var(--spacing-16);
+  }
+
+  .bench,
+  .talk {
+    --code: min(calc((100vw - 2 * var(--margin)) / 25.7), 24px);
+  }
+
+  .port {
+    --hexagon: 42vw;
+
+    grid-template-columns: var(--hexagon) auto;
+    gap: var(--spacing-6) 200px;
+    align-items: center;
+    justify-content: start;
+  }
+
+  .port-rule {
+    margin: 0;
+  }
+
+  .port-across {
+    display: inline;
+  }
+
+  .port-down {
+    display: none;
+  }
+
+  .port-socket {
+    top: calc(50% - var(--spacing-6));
+    left: calc(100% + var(--spacing-4));
+    width: 0;
+    text-align: start;
+  }
+
+  .port-rack {
+    flex-direction: column;
+    align-items: start;
+  }
+
+  /* The longest name breaks, so that it fits between the port and the list. */
+  .port-plug {
+    max-width: 9.5em;
+    white-space: normal;
+  }
+
+  .code-marked > .mark[data-kind="tick"] {
+    right: -1.5em;
+  }
+
+  .port-said {
+    grid-column: 1 / -1;
+  }
+
+  .talk {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  .comment-box {
+    flex: 1 1 320px;
+  }
+}
+
+@media (width >= 1024px) {
+  .practice {
+    --margin: var(--spacing-12);
+    --side: 28vw;
+  }
+
+  .act {
+    gap: var(--spacing-12);
+    margin-top: var(--spacing-32);
+  }
+
+  .reason {
+    max-width: 400px;
+  }
+
+  .act-test {
+    grid-template-columns: minmax(0, 1fr) min(var(--side), 400px);
+  }
+
+  /* Below what the pen says about the test, which is beside the line that decided it. */
+  .act-test > .reason {
+    order: 1;
+    padding-top: calc(var(--code) * 1.75 * 3 + var(--spacing-32));
+  }
+
+  .bench,
+  .act-test {
+    --code: min(calc((100vw - 2 * var(--margin) - var(--side) - var(--spacing-12)) / 25.7), 30px);
+  }
+
+  .bench {
+    gap: var(--spacing-8);
+    align-content: start;
+  }
+
+  .bench-note {
+    position: absolute;
+    top: calc(var(--code) * 1.75 * var(--row));
+    left: calc(100% + var(--spacing-12));
+    width: min(var(--side), 400px);
+    min-height: 0;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  .bench-note[data-beside] {
+    left: calc(var(--code) * 0.58 * 26);
+    width: calc(var(--code) * 0.58 * 18);
+  }
+
+  .act-port {
+    grid-template-columns: minmax(0, 1fr) min(var(--side), 380px);
+    align-items: center;
+  }
+
+  .act-port > .reason {
+    order: 1;
+  }
+
+  .port {
+    --hexagon: min(33vw, 480px);
+
+    font-size: clamp(16px, 1.4vw, 20px);
+    gap: var(--spacing-4) clamp(180px, 15vw, 216px);
+  }
+
+  .act-fix {
+    grid-template-columns: min(var(--side), 400px) minmax(0, 1fr);
+    gap: var(--spacing-24);
+  }
+
+  .talk {
+    --code: min(calc((100vw - 2 * var(--margin) - var(--side) - var(--spacing-24)) / 25.7), 26px);
+  }
+
+  .talk-answer {
+    min-height: 224px;
+  }
+
+  .tree {
+    height: 260px;
+    padding: 0;
+  }
+
+  .tree-tall {
+    display: none;
+  }
+
+  .tree-wide {
+    --line-width: 4px;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 140px;
+  }
+
+  .tree-main {
+    stroke: var(--color-ink);
+  }
+
+  .tree-wide.tree-back {
+    clip-path: inset(0 calc((1 - (0.7 + var(--held) * 0.12)) * 100%) 0 0);
+  }
+
+  .tree > ol {
+    position: absolute;
+    top: 110px;
+    left: 18%;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-8);
+    width: 50%;
+  }
+
+  .tree li {
+    padding-top: var(--spacing-8);
+  }
+
+  .tree li::before {
+    top: 0;
+    left: 0;
+  }
+
+  .tree-end {
+    position: absolute;
+    top: 140px;
+    left: 72%;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .act-merge {
+    gap: var(--spacing-4);
+  }
 }

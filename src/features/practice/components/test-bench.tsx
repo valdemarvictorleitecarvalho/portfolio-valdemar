@@ -1,7 +1,7 @@
-import { Icon } from '@/shared/ui/icon';
+import type { CSSProperties } from 'react';
 import type { PracticeText } from '../model/practice-text';
-import { advance, runTest, type Step, TEST, VERSIONS, versionAt } from '../model/test-run';
-import { Code } from './code';
+import { advance, EXPECTED, runTest, type Step, TEST, VERSIONS, versionAt } from '../model/test-run';
+import { Code, type Correction } from './code';
 
 type TestBenchProps = {
   text: PracticeText['test'];
@@ -9,33 +9,45 @@ type TestBenchProps = {
   onStep: (step: Step) => void;
 };
 
-/** Lets the visitor go through one turn of test-driven development. The test really runs. */
+/** Line of the function that is empty until the test asks for it, with the test and an empty line above. */
+const BODY = TEST.split('\n').length + 2;
+
+/** What the pen corrects at each step: the line that is missing, or the one that decided the test. */
+const CORRECTIONS: Record<Step, Correction | undefined> = {
+  written: { kind: 'caret', line: BODY },
+  failed: { kind: 'circle', ...EXPECTED },
+  coded: undefined,
+  passed: { kind: 'tick', line: EXPECTED.line },
+};
+
+/** Lets the visitor go through one turn of test-driven development, in one file. The test really runs. */
 export function TestBench({ text, step, onStep }: TestBenchProps) {
   const version = VERSIONS[versionAt(step)];
   const ran = step === 'failed' || step === 'passed';
   const result = ran && version ? runTest(version.startReview) : null;
   return (
-    <>
-      <Code file="start-review.test.ts" source={TEST} />
+    <div className="bench">
       <Code
-        file="start-review.ts"
-        source={version?.source ?? ''}
-        added={step === 'coded' ? [1] : []}
-        room={3}
+        source={`${TEST}\n\n${version?.source}`}
+        added={step === 'coded' ? [BODY] : []}
+        correction={CORRECTIONS[step]}
       />
-      <div className="piece-foot">
-        <p role="status" className="min-w-0 flex-1" data-result={result ? step : undefined}>
-          {result && !result.passed && (
-            <span className="block break-words font-code text-code" translate="no">
-              <Icon name="x" /> {result.problem}
-            </span>
-          )}
-          {result?.passed && <Icon name="check" />} {text.notes[step]}
-        </p>
-        <button type="button" className="word press" onClick={() => onStep(advance(step))}>
-          {text.actions[step]}
-        </button>
-      </div>
-    </>
+      <p
+        role="status"
+        className="bench-note"
+        data-beside={ran ? undefined : ''}
+        style={{ '--row': ran ? EXPECTED.line : BODY } as CSSProperties}
+      >
+        {result && !result.passed && (
+          <span className="block font-code text-code" translate="no">
+            {result.problem}
+          </span>
+        )}
+        {text.notes[step]}
+      </p>
+      <button type="button" className="word press" onClick={() => onStep(advance(step))}>
+        {text.actions[step]}
+      </button>
+    </div>
   );
 }
