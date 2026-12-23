@@ -282,14 +282,14 @@ export type NoteName = 'reading' | 'foods' | 'total' | 'day' | 'answer';
 export type Words = DemoWords<Step, Place, NoteName>;
 
 const NOTES: Record<NoteName, { from: number; until: number; target: Point; tall: Point }> = {
-  reading: { from: 2.3, until: 3.75, target: { x: 15, y: 200 }, tall: { x: 340, y: 128 } },
-  foods: { from: 4.65, until: 5.85, target: { x: 109, y: 565 }, tall: { x: 226, y: 537 } },
-  total: { from: 7.3, until: 9.55, target: { x: 19, y: 632 }, tall: { x: 374, y: 597 } },
+  reading: { from: 2.3, until: 3.75, target: { x: 14, y: 190 }, tall: { x: 340, y: 128 } },
+  foods: { from: 4.65, until: 5.85, target: { x: 104, y: 537 }, tall: { x: 226, y: 537 } },
+  total: { from: 7.3, until: 9.55, target: { x: 18, y: 600 }, tall: { x: 374, y: 597 } },
   day: { from: PRESS.register + 1.1, until: 12.2, target: { x: 1500, y: 10 }, tall: { x: 1600, y: 8 } },
   answer: {
     from: PRESS.send + 0.6,
     until: LEAVE - 0.25,
-    target: { x: 67, y: 244 },
+    target: { x: 64, y: 232 },
     tall: { x: 300, y: 204 },
   },
 };
