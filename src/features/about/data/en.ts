@@ -12,7 +12,7 @@ export const en: AboutText = {
   parts: [
     {
       heading: 'Agentic engineering',
-      text: 'This site also shows how I work with AI. I defined the problem, the architecture and the rules, and agents wrote most of the code within those limits. Each slice started from a specification, went through tests in two browsers and performance budgets, and I reviewed the result. The agent brings the speed, and the engineering around it brings the trust. The specification, the plan and the decisions are in the repository.',
+      text: 'This site also shows how I work with AI. I defined the problem, the architecture and the rules, and agents wrote most of the code within those limits. Each slice started from a specification, went through tests in two browsers and performance budgets, and I reviewed the result. The agent writes fast, and I only accept what passes the tests and my review. The specification, the plan and the decisions are in the repository.',
     },
     {
       heading: 'The drawings',

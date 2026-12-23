@@ -5,7 +5,7 @@ export const en: PracticeText = {
   lead: 'Follow one change, from the first test to the merge. Everything here runs in your browser.',
   test: {
     title: 'The test comes first',
-    text: 'I write the test before the code and watch it fail. A test that never failed has not proved anything yet. The backend of VSentinel was built this way and has 98% test coverage.',
+    text: 'I write the test before the code and watch it fail. If it has never failed, I do not know what it protects. The backend of VSentinel was built this way and has 98% test coverage.',
     actions: {
       written: 'Run the test',
       failed: 'Write the code',
@@ -28,7 +28,7 @@ export const en: PracticeText = {
     plugged: '{tool} is plugged in. The rule did not change.',
   },
   autofix: {
-    title: 'The model describes, the code decides',
+    title: 'It is the code that approves',
     text: 'At VTEX I am building dk-pr-auto-fix, a GitHub App that fixes small review comments without leaving the pull request. The model writes a plan. Rules written in code decide if it may run, so a text inside the pull request cannot approve itself. What is risky, such as security and dependencies, never even reaches the model.',
     status:
       'Work in progress. Today it receives real events from GitHub, recognizes the commands, ignores the repeated ones and answers. Plans and fixes come next, and this is how they will work.',
@@ -41,8 +41,7 @@ export const en: PracticeText = {
     replies: {
       plan: '1 of 2 suggestions has a plan.',
       applied: 'Applied {plan} in one commit. The tests run again, as in any other change.',
-      refused:
-        'Refused. The plan changes {file}, a file that the review comment is not about. The model was fooled, the rule was not.',
+      refused: 'Refused. The plan changes {file}, a file that the review comment is not about.',
       planFirst: 'There is no plan yet. Comment /autofix plan first.',
       unknownPlan: 'I do not know this plan. The one on this pull request is {plan}.',
       already: 'Already done. There is nothing left to fix here.',
@@ -56,7 +55,7 @@ export const en: PracticeText = {
     restart: 'Start over',
   },
   merge: {
-    title: 'A person presses the button',
+    title: 'The last click belongs to a person',
     text: 'The tools write, test and review with me. Whoever merges has read it and answers for it.',
     action: 'Merge',
     done: 'Merged into main.',

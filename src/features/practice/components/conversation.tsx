@@ -139,15 +139,15 @@ export function Conversation({ text, fixed, onFixed }: ConversationProps) {
           autoComplete="off"
           spellCheck={false}
         />
-        <button type="submit" className="button press">
+        <button type="submit" className="word press">
           {text.send}
         </button>
         {fixed ? (
-          <button type="button" className="button button-quiet press" onClick={restart}>
+          <button type="button" className="word word-quiet press" onClick={restart}>
             {text.restart}
           </button>
         ) : (
-          <button type="button" className="button button-quiet press" onClick={() => send(TRICK)}>
+          <button type="button" className="word word-quiet press" onClick={() => send(TRICK)}>
             {text.trick}
           </button>
         )}

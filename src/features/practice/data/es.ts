@@ -6,7 +6,7 @@ export const es: PracticeText = {
   lead: 'Sigue un cambio, desde la primera prueba hasta el merge. Todo aquí se ejecuta en tu navegador.',
   test: {
     title: 'La prueba va primero',
-    text: 'Escribo la prueba antes que el código y la veo fallar. Una prueba que nunca falló todavía no demostró nada. El backend de VSentinel se hizo así y tiene 98% de cobertura de pruebas.',
+    text: 'Escribo la prueba antes que el código y la veo fallar. Si nunca falló, no sé qué protege. El backend de VSentinel se hizo así y tiene 98% de cobertura de pruebas.',
     actions: {
       written: 'Ejecutar la prueba',
       failed: 'Escribir el código',
@@ -29,7 +29,7 @@ export const es: PracticeText = {
     plugged: '{tool} está en el puerto. La regla no cambió.',
   },
   autofix: {
-    title: 'El modelo describe, el código decide',
+    title: 'Quien aprueba es el código',
     text: 'En VTEX estoy construyendo dk-pr-auto-fix, una GitHub App que corrige comentarios pequeños de revisión sin salir del pull request. El modelo escribe un plan. Reglas en código deciden si puede ejecutarse, así que un texto dentro del pull request no puede aprobarse a sí mismo. Lo que es riesgoso, como seguridad y dependencias, ni siquiera llega al modelo.',
     status:
       'En curso. Hoy recibe eventos reales de GitHub, reconoce los comandos, ignora los repetidos y responde. Los planes y las correcciones vienen después, y funcionarán así.',
@@ -42,8 +42,7 @@ export const es: PracticeText = {
     replies: {
       plan: '1 de 2 sugerencias tiene un plan.',
       applied: 'Apliqué {plan} en un commit. Las pruebas se ejecutan otra vez, como en cualquier cambio.',
-      refused:
-        'Rechazado. El plan cambia {file}, un archivo del que el comentario no habla. El modelo cayó, la regla no.',
+      refused: 'Rechazado. El plan cambia {file}, un archivo del que el comentario no habla.',
       planFirst: 'Todavía no hay un plan. Comenta /autofix plan primero.',
       unknownPlan: 'No conozco ese plan. El de este pull request es {plan}.',
       already: 'Ya está hecho. No queda nada por corregir aquí.',
@@ -57,7 +56,7 @@ export const es: PracticeText = {
     restart: 'Empezar de nuevo',
   },
   merge: {
-    title: 'Una persona aprieta el botón',
+    title: 'El último clic es de una persona',
     text: 'Las herramientas escriben, prueban y revisan conmigo. Quien hace el merge lo leyó y responde por él.',
     action: 'Hacer el merge',
     done: 'Está en main.',

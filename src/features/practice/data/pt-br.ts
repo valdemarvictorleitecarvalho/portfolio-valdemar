@@ -5,7 +5,7 @@ export const ptBr: PracticeText = {
   lead: 'Acompanhe uma mudança, do primeiro teste até o merge. Tudo aqui roda no seu navegador.',
   test: {
     title: 'O teste vem primeiro',
-    text: 'Escrevo o teste antes do código e vejo ele falhar. Um teste que nunca falhou ainda não provou nada. O backend do VSentinel foi feito assim e tem 98% de cobertura de testes.',
+    text: 'Escrevo o teste antes do código e vejo ele falhar. Se ele nunca falhou, não sei o que ele protege. O backend do VSentinel foi feito assim e tem 98% de cobertura de testes.',
     actions: {
       written: 'Rodar o teste',
       failed: 'Escrever o código',
@@ -28,7 +28,7 @@ export const ptBr: PracticeText = {
     plugged: '{tool} está na porta. A regra não mudou.',
   },
   autofix: {
-    title: 'O modelo descreve, o código decide',
+    title: 'Quem aprova é o código',
     text: 'Na VTEX, estou construindo o dk-pr-auto-fix, um GitHub App que corrige comentários pequenos de review sem sair do pull request. O modelo escreve um plano. Regras em código decidem se ele pode rodar, então um texto dentro do pull request não consegue se aprovar. O que é arriscado, como segurança e dependências, nem chega ao modelo.',
     status:
       'Em andamento. Hoje ele recebe eventos reais do GitHub, reconhece os comandos, ignora os repetidos e responde. Os planos e as correções vêm em seguida, e vão funcionar assim.',
@@ -41,8 +41,7 @@ export const ptBr: PracticeText = {
     replies: {
       plan: '1 de 2 sugestões tem um plano.',
       applied: 'Apliquei o {plan} em um commit. Os testes rodam de novo, como em qualquer mudança.',
-      refused:
-        'Recusado. O plano muda {file}, um arquivo de que o comentário não fala. O modelo caiu, a regra não.',
+      refused: 'Recusado. O plano muda {file}, um arquivo de que o comentário não fala.',
       planFirst: 'Ainda não há um plano. Comente /autofix plan primeiro.',
       unknownPlan: 'Não conheço esse plano. O deste pull request é {plan}.',
       already: 'Já foi feito. Não há mais nada para corrigir aqui.',
@@ -56,7 +55,7 @@ export const ptBr: PracticeText = {
     restart: 'Recomeçar',
   },
   merge: {
-    title: 'Uma pessoa aperta o botão',
+    title: 'O último clique é de uma pessoa',
     text: 'As ferramentas escrevem, testam e revisam comigo. Quem faz o merge leu e responde por ele.',
     action: 'Fazer o merge',
     done: 'Está na main.',

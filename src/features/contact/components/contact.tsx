@@ -31,7 +31,7 @@ function CopyButton({ email }: { email: string }) {
   const current = result ?? 'copy';
   return (
     <>
-      <button type="button" className="button press" onClick={copy}>
+      <button type="button" className="word press" onClick={copy}>
         <Icon name={result === 'copied' ? 'check' : 'copy'} />
         <span className="copy-labels">
           {Object.entries(labels).map(([name, label]) => (

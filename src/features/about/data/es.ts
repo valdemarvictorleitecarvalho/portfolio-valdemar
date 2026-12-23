@@ -13,7 +13,7 @@ export const es: AboutText = {
   parts: [
     {
       heading: 'Ingeniería con agentes',
-      text: 'Este sitio también muestra cómo trabajo con IA. Yo definí el problema, la arquitectura y las reglas, y agentes escribieron la mayor parte del código dentro de esos límites. Cada parte empezó en una especificación, pasó por pruebas en dos navegadores y por límites de rendimiento, y yo revisé el resultado. El agente da velocidad, y la ingeniería a su alrededor da confianza. La especificación, el plan y las decisiones están en el repositorio.',
+      text: 'Este sitio también muestra cómo trabajo con IA. Yo definí el problema, la arquitectura y las reglas, y agentes escribieron la mayor parte del código dentro de esos límites. Cada parte empezó en una especificación, pasó por pruebas en dos navegadores y por límites de rendimiento, y yo revisé el resultado. El agente escribe rápido, y yo solo acepto lo que pasa las pruebas y mi revisión. La especificación, el plan y las decisiones están en el repositorio.',
     },
     {
       heading: 'Los dibujos',

@@ -32,7 +32,7 @@ export function TestBench({ text, step, onStep }: TestBenchProps) {
           )}
           {result?.passed && <Icon name="check" />} {text.notes[step]}
         </p>
-        <button type="button" className="button press" onClick={() => onStep(advance(step))}>
+        <button type="button" className="word press" onClick={() => onStep(advance(step))}>
           {text.actions[step]}
         </button>
       </div>

@@ -12,7 +12,7 @@ export const ptBr: AboutText = {
   parts: [
     {
       heading: 'Engenharia com agentes',
-      text: 'Este site também mostra como eu trabalho com IA. Eu defini o problema, a arquitetura e as regras, e agentes escreveram a maior parte do código dentro desses limites. Cada fatia começou em uma especificação, passou por testes em dois navegadores e por limites de desempenho, e eu revisei o resultado. O agente dá velocidade, e a engenharia em volta dele dá confiança. A especificação, o plano e as decisões estão no repositório.',
+      text: 'Este site também mostra como eu trabalho com IA. Eu defini o problema, a arquitetura e as regras, e agentes escreveram a maior parte do código dentro desses limites. Cada fatia começou em uma especificação, passou por testes em dois navegadores e por limites de desempenho, e eu revisei o resultado. O agente escreve rápido, e eu só aceito o que passa nos testes e na minha revisão. A especificação, o plano e as decisões estão no repositório.',
     },
     {
       heading: 'Os desenhos',

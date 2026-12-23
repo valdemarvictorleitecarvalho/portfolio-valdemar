@@ -88,48 +88,58 @@
 
   @media (hover: hover) {
     .link:hover,
-    .button:hover,
     .choice:hover {
       border-color: var(--color-redline);
     }
   }
 
-  .button {
+  /*
+   * Something to press: a word with the line of the red pen under it. There is no box, because nothing on this site is
+   * a panel.
+   */
+  .word {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-2);
-    padding: var(--spacing-2) var(--spacing-4);
-    border: 1px solid var(--color-ink);
-    border-radius: var(--radius-control);
-    background: var(--color-ink);
-    color: var(--color-paper);
-    font-weight: var(--font-weight-medium);
+    padding-block: var(--spacing-2);
+    border: 0;
+    border-bottom: 3px solid var(--color-redline);
+    background: none;
+    color: var(--color-ink);
+    font-weight: var(--font-weight-strong);
+    text-align: start;
     cursor: pointer;
   }
 
-  .button-quiet {
+  /* The other thing that can be done, next to the main one. */
+  .word-quiet {
     border-color: var(--color-control);
-    background: transparent;
-    color: var(--color-ink);
+    font-weight: var(--font-weight-medium);
+  }
+
+  @media (hover: hover) {
+    .word:hover {
+      color: var(--color-redline);
+    }
   }
 
   /* One of a few options. The input is inside, hidden, and the label is what the visitor sees. */
   .choice {
-    padding: var(--spacing-2) var(--spacing-3);
-    border: 1px solid var(--color-control);
-    border-radius: var(--radius-control);
+    padding-block: var(--spacing-2);
+    border-bottom: 3px solid transparent;
     font-weight: var(--font-weight-medium);
     cursor: pointer;
   }
 
   .choice:has(:checked) {
     border-color: var(--color-redline);
-    color: var(--color-redline);
+    font-weight: var(--font-weight-strong);
   }
 
   .choice:has(:focus-visible) {
     outline: 2px solid var(--color-redline);
-    outline-offset: 2px;
+    outline-offset: 4px;
   }
 
   .slider {

@@ -112,7 +112,7 @@ export function Practice({ text }: { text: PracticeText }) {
                 <Icon name="gitMerge" /> {text.merge.done}
               </p>
             ) : (
-              <button type="button" className="button press" onClick={() => setMerged(true)}>
+              <button type="button" className="word press" onClick={() => setMerged(true)}>
                 <Icon name="gitMerge" /> {text.merge.action}
               </button>
             )}

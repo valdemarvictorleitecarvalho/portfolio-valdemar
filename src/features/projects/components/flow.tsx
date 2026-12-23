@@ -160,7 +160,7 @@ export function Flow({ flow }: { flow: ProjectPage['flow'] }) {
         </ol>
         <button
           type="button"
-          className={`button press mt-6 ${finished ? 'button-quiet' : ''}`}
+          className={`word press mt-6 ${finished ? 'word-quiet' : ''}`}
           onClick={() => setDone(finished ? 0 : done + 1)}
         >
           {finished ? text.restart : done === 0 ? text.start : text.nextStep}

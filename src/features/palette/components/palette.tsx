@@ -126,7 +126,7 @@ export default function Palette({ commands, commit, onAutofix, onClose }: Palett
             <>
               <p className="font-strong">{fill(text.autofix.plan, { commit })}</p>
               <p className="mt-2">{text.autofix.does}</p>
-              <button type="button" className="button press mt-4" onClick={applyPlan}>
+              <button type="button" className="word press mt-4" onClick={applyPlan}>
                 {text.autofix.apply}
               </button>
             </>

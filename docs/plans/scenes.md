@@ -5,7 +5,7 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - [x] E1: Room for the scenes. What is below the first screen is hydrated when it is near
       Covers: R7 / CA9        Test: `pnpm test later && pnpm test:e2e sections`
       Likely files: `src/shared/lib/later.tsx`, `src/features/*/index.ts`, `src/app/routes/home.tsx`
-- [ ] E2: Words underlined in red instead of buttons and pills, and the phrases he approved
+- [x] E2: Words underlined in red instead of buttons and pills, and the phrases he approved
       Covers: R1, R6 / CA8        Test: `pnpm check`
       Likely files: `src/app/app.css`, `src/features/*/data/*`
 - [ ] E3: The map of Brazil
