@@ -1,0 +1,33 @@
+# Plan: Demonstrations on the project pages (spec: docs/specs/project-demos.md)
+
+Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm check` and one local commit.
+
+- [x] D1: Prototype, kept in `docs/private/` since it is thrown away. The first one (films) was refused, the second one (demonstrations) was approved
+      Covers: R1 to R7        Test: Valdemar used it
+- [ ] D2: States of the apps. A script turns the pictures of a path into one image for each screen and one small part for each change
+      Covers: R3, R12 / CA11        Test: `pnpm test generate-demo`
+      Likely files: `scripts/generate-demo.ts`, `src/features/demo/data/*`
+- [ ] D3: The time, and VSentinel on a wide screen: watch, take over, pause, drag, see again
+      Covers: R1 to R8, R13 / CA1 to CA7, CA9        Test: `pnpm test demo && pnpm test:e2e demo`
+      Likely files: `src/features/demo/{model,hooks,components,scenes}/*`, `docs/adr/0004-*.md`
+- [ ] D4: TiaBete on a wide screen
+      Covers: R2, R3 / CA1, CA5, CA7        Test: `pnpm test demo && pnpm test:e2e demo`
+      Likely files: `src/features/demo/scenes/tiabete/*`
+- [ ] D5: Both on phones, with the cover cropped to the same frame
+      Covers: R10 / CA8        Test: `pnpm test demo && pnpm test:e2e demo`
+      Likely files: `src/features/demo/scenes/*`, `src/features/projects/components/project-page.css`
+- [ ] D6: The section scenes of VSentinel: problem, three decisions and result
+      Covers: R9, R11 / CA7, CA9        Test: `pnpm test scenes && pnpm test:e2e work`
+      Likely files: `src/features/demo/scenes/vsentinel/*`
+- [ ] D7: The section scenes of TiaBete: problem, three decisions and result
+      Covers: R9, R11 / CA7, CA9        Test: `pnpm test scenes && pnpm test:e2e work`
+      Likely files: `src/features/demo/scenes/tiabete/*`
+- [ ] D8: Polish: slow devices, review with the animation skills, budgets, numbers of the site
+      Covers: R11, R12 / CA2, CA8, CA10        Test: `pnpm measure && pnpm test:e2e`
+      Likely files: `src/features/demo/*`, `AGENTS.md`, `PROGRESS.md`
+
+## Decisions made along the way
+
+- The references are launch videos of other brands. They stay out of the repository, and only their grammar is used: no image, text or character comes from them.
+- The visitor uses pictures of the app, not the app: the code of VSentinel is private.
+- Everything on the stage is a pure function of time. The visitor and the pointer that demonstrates use the same scene; the only difference is that the time stops at each press.
