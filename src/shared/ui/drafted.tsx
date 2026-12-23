@@ -8,6 +8,8 @@ type DraftedProps = {
   className?: string;
   /** Image of the drawing. Without one, the drawing is made from what is on the page. */
   drawing?: string;
+  /** A drawing made of elements, placed over the content. It can arrive later: until then the paper is blank. */
+  cover?: ReactNode;
   children: ReactNode;
 };
 
@@ -15,11 +17,12 @@ type DraftedProps = {
  * Shows its content first as a drawing, which the red pen turns into the real thing as it comes into view.
  * The content is always there and always works. The drawing is only a cover, made in the browser.
  */
-export function Drafted({ className = '', drawing, children }: DraftedProps) {
+export function Drafted({ className = '', drawing, cover: given, children }: DraftedProps) {
   const root = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const pen = useRef<HTMLSpanElement>(null);
+  const custom = given !== undefined;
   usePen(root, drawnAcross, () => ({
     paint(amount) {
       if (cover.current) cover.current.style.clipPath = `inset(0 0 0 ${amount * 100}%)`;
@@ -35,7 +38,7 @@ export function Drafted({ className = '', drawing, children }: DraftedProps) {
 
   useEffect(() => {
     const [element, target] = [root.current, cover.current];
-    if (!element || !target || reducedMotion || drawing) return;
+    if (!element || !target || reducedMotion || drawing || custom) return;
     const draw = () => {
       target.replaceChildren();
       const { left, top } = element.getBoundingClientRect();
@@ -63,7 +66,7 @@ export function Drafted({ className = '', drawing, children }: DraftedProps) {
       resize.disconnect();
       target.replaceChildren();
     };
-  }, [reducedMotion, drawing]);
+  }, [reducedMotion, drawing, custom]);
 
   return (
     <div ref={root} className={`drafted ${className}`}>
@@ -72,6 +75,7 @@ export function Drafted({ className = '', drawing, children }: DraftedProps) {
         {drawing && !reducedMotion && (
           <span className="drafted-image" style={{ '--drawing': `url("${drawing}")` } as CSSProperties} />
         )}
+        {!reducedMotion && given}
       </div>
       <span ref={pen} className="drafted-pen" aria-hidden="true" />
     </div>

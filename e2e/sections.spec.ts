@@ -70,6 +70,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const { violations } = await new AxeBuilder({ page })
       .include('#practice')
       .include('#experience')
+      .include('#field')
       .include('#skills')
       .analyze();
     expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([]);

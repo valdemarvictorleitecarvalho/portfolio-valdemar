@@ -36,6 +36,7 @@ export function SitePalette({ projects, commit }: { projects: readonly ProjectEn
       goTo('work', header.work, `${home}#work`),
       goTo('practice', text.practice, `${home}#practice`),
       goTo('experience', text.experience, `${home}#experience`),
+      goTo('field', text.field, `${home}#field`),
       goTo('skills', text.skills, `${home}#skills`),
       goTo('contact', header.contact, `${home}#contact`),
       ...projects.map(({ slug, title, hasPage }) =>

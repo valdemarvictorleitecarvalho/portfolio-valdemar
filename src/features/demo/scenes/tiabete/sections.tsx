@@ -232,7 +232,7 @@ const COLUMNS = 32;
 const OURS = 5 * COLUMNS + 17;
 const TEAM = { x: 5 + (OURS % COLUMNS) * 8, y: 5 + Math.floor(OURS / COLUMNS) * 8 };
 const ALL = dots(upTo(PROJECTS), COLUMNS, 5);
-/** Spread without a visible order. 101 shares no divisor with 447, so exactly 102 dots pass, and ours is the first. */
+/** Spread all over. 101 shares no divisor with 447, so exactly 102 dots pass, and ours is the first. */
 const SEMIFINALISTS = dots(
   upTo(PROJECTS).filter((i) => ((i - OURS + PROJECTS) * 101) % PROJECTS < CHOSEN),
   COLUMNS,

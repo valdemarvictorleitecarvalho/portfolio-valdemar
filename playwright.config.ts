@@ -20,7 +20,7 @@ export default defineConfig({
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
-      testMatch: /(contact|demo|language|palette|orbit|scroll|sections|work)\.spec\.ts/,
+      testMatch: /(contact|demo|field|language|palette|orbit|scroll|sections|work)\.spec\.ts/,
     },
   ],
   webServer: { command: `node scripts/serve.ts ${port}`, url },

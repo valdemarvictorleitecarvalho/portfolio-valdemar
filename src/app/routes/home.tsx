@@ -4,6 +4,8 @@ import { Contact } from '@/features/contact';
 import { resumeAddress } from '@/features/contact/index.server';
 import { Experience } from '@/features/experience';
 import { experienceFor } from '@/features/experience/index.server';
+import { Field } from '@/features/field';
+import { fieldFor } from '@/features/field/index.server';
 import { localeFromPath, useLocale } from '@/features/i18n';
 import { Practice } from '@/features/practice';
 import { practiceFor } from '@/features/practice/index.server';
@@ -26,6 +28,7 @@ export function loader({ url }: Route.LoaderArgs) {
     projects: projectsFor(locale),
     practice: practiceFor(locale),
     experience: experienceFor(locale),
+    field: fieldFor(locale),
     skills: skillsFor(locale),
     resume: resumeAddress(locale),
   };
@@ -64,6 +67,7 @@ export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderD
       </Stage>
       <Practice text={loaderData.practice} />
       <Experience content={loaderData.experience} />
+      <Field content={loaderData.field} />
       <SkillsMap text={loaderData.skills} />
       <Finale id="contact" projects={loaderData.projects}>
         <Contact resume={loaderData.resume} />

@@ -63,6 +63,7 @@ export const ptBr: Messages = {
     theme: 'Mudar o tema',
     practice: 'Como eu trabalho',
     experience: 'Experiência',
+    field: 'Em campo',
     skills: 'Mapa de habilidades',
     autofix: {
       plan: 'Plano do auto-fix para {commit}: 1 de 1 sugestão tem um plano.',

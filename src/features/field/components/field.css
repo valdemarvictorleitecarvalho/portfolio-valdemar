@@ -1,0 +1,293 @@
+/* The line to scale. Everything is placed by its distance from the farthest city in the west. */
+.route {
+  --y: var(--spacing-8);
+
+  position: relative;
+  height: calc(var(--spacing-32) - var(--spacing-8));
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+/* A dimension line: a stroke between two marks. */
+.route-leg {
+  position: absolute;
+  top: var(--y);
+  height: var(--spacing-4);
+  border: solid var(--color-ink);
+  border-width: 0 2px;
+}
+
+.route-leg::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1.5px) 0 auto;
+  border-top: 3px solid var(--color-redline);
+}
+
+.route-leg[data-side="west"] {
+  right: calc((1 - var(--home)) * 100%);
+  left: 0;
+  transform-origin: right;
+}
+
+.route-leg[data-side="east"] {
+  right: 0;
+  left: calc(var(--home) * 100%);
+  transform-origin: left;
+}
+
+.route-city,
+.route-far {
+  position: absolute;
+}
+
+.route-city {
+  top: 0;
+}
+
+.route-city[data-side="home"] {
+  right: calc((1 - var(--home)) * 100%);
+}
+
+.route-far {
+  top: calc(var(--y) + var(--spacing-6));
+  font-feature-settings: "tnum";
+}
+
+.route-far[data-side="east"] {
+  right: 0;
+}
+
+.field-stops {
+  display: grid;
+  gap: var(--spacing-16);
+}
+
+.stop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stop-far {
+  margin-left: var(--spacing-3);
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--text-body);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* The space above is for the line that points to him. */
+.stop-large {
+  --rise: var(--spacing-6);
+
+  position: relative;
+  margin-top: var(--spacing-12);
+}
+
+.stop-photo,
+.stop-print {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+.stop-photo {
+  background: var(--color-grid);
+  object-fit: cover;
+}
+
+/* A leader line: it starts at the word, outside the photo, and ends with a dot over his head. */
+.stop-me {
+  position: absolute;
+  top: calc(var(--rise) * -1);
+  z-index: 4;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-redline);
+  /* So the line can be seen over any photo. */
+  outline: 1px solid var(--color-paper);
+  pointer-events: none;
+}
+
+.stop-me::after {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--spacing-2) / -2);
+  left: calc(50% - var(--spacing-2) / 2);
+  width: var(--spacing-2);
+  height: var(--spacing-2);
+  border-radius: 50%;
+  background: var(--color-redline);
+  outline: 1px solid var(--color-paper);
+}
+
+.stop-me > span {
+  position: absolute;
+  bottom: calc(100% - var(--spacing-4));
+  left: var(--spacing-2);
+  color: var(--color-redline);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-strong);
+  line-height: 1;
+}
+
+/* Room for the longest caption, so nothing below it moves when the photo changes. */
+.stop-caption {
+  min-height: calc(var(--text-body) * var(--text-body--line-height) * 3);
+  margin-block: var(--spacing-3) var(--spacing-4);
+}
+
+.stop-small {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-3);
+}
+
+.stop-choice {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+.stop-choice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--color-redline);
+  opacity: 0;
+  transition: opacity var(--duration-hover) ease;
+}
+
+@media (hover: hover) {
+  .stop-choice:hover::after {
+    opacity: 1;
+  }
+}
+
+.stop-article {
+  display: grid;
+  justify-items: start;
+  margin-top: var(--spacing-6);
+}
+
+/* The pen passes once more over a photo that was just chosen. */
+.rewrite,
+.rewrite-cover,
+.rewrite-pen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rewrite-cover {
+  background: var(--color-paper);
+  animation: rewrite-cover var(--duration-draw) var(--ease-in-out) both;
+}
+
+.rewrite-pen {
+  border-left: 3px solid var(--color-redline);
+  animation: rewrite-pen var(--duration-draw) var(--ease-in-out) both;
+}
+
+.stop-me[data-late] {
+  animation: stop-me var(--duration-menu) ease var(--duration-draw) both;
+}
+
+@keyframes rewrite-cover {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes rewrite-pen {
+  from {
+    transform: none;
+  }
+  99% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes stop-me {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (width >= 1024px) {
+  .route-far[data-side="west"] {
+    left: calc(var(--home) * 50%);
+    transform: translateX(-50%);
+  }
+
+  .field-stops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--spacing-12);
+  }
+
+  /* The same rows in both places, so their photos are side by side. */
+  .stop {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+
+  .stop-caption {
+    min-height: calc(var(--text-body) * var(--text-body--line-height) * 2);
+  }
+
+  /* From each end of the line down to its place. The one of João Pessoa turns, because the place is wider. */
+  .stop {
+    position: relative;
+  }
+
+  .stop::before,
+  .stop::after {
+    content: "";
+    position: absolute;
+    border: 0 solid var(--color-control);
+    pointer-events: none;
+  }
+
+  .stop::before {
+    top: calc(var(--spacing-12) * -1);
+    left: 0;
+    height: calc(var(--spacing-12) - var(--spacing-1));
+    border-left-width: 1px;
+  }
+
+  .stop[data-stop="joao-pessoa"]::before {
+    right: 0;
+    left: auto;
+    height: calc(var(--spacing-12) - var(--spacing-3));
+  }
+
+  .stop[data-stop="joao-pessoa"]::after {
+    top: calc(var(--spacing-3) * -1);
+    right: 0;
+    left: 0;
+    height: var(--spacing-2);
+    border-width: 1px 0 0 1px;
+  }
+
+  .route-far[data-side="east"] {
+    right: var(--spacing-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stop-choice::after {
+    transition: none;
+  }
+}

@@ -9,9 +9,9 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { useReducedMotion } from '@/shared/lib/motion';
+import { useNear } from '@/shared/lib/near';
 import { runWhileVisible } from '@/shared/lib/visible-loop';
 import { Icon } from '@/shared/ui/icon';
-import { useNear } from '../hooks/use-near';
 import { type Clock, createClock } from '../model/clock';
 import { isOver, jump, type Score, toggle } from '../model/player';
 import { createTurns } from '../model/turns';

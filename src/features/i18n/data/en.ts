@@ -62,6 +62,7 @@ export const en = {
     theme: 'Switch theme',
     practice: 'How I work',
     experience: 'Experience',
+    field: 'In the field',
     skills: 'Skills map',
     autofix: {
       plan: 'Auto-fix plan for {commit}: 1 of 1 suggestions has a plan.',

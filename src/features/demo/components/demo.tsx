@@ -1,7 +1,7 @@
 import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '@/features/i18n';
 import { useReducedMotion } from '@/shared/lib/motion';
-import { useNear } from '../hooks/use-near';
+import { useNear } from '@/shared/lib/near';
 import type { DemoText } from '../model/demo-text';
 import { Player } from './player';
 import { type DemoModule, largestOf } from './view';

@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { experienceFor } from '@/features/experience/index.server';
+import { fieldFor } from '@/features/field/index.server';
 import { practiceFor } from '@/features/practice/index.server';
 import { skillsFor } from '@/features/skills/index.server';
 import { renderPage } from '../../../tests/render-page';
@@ -18,6 +19,7 @@ const loaderData = {
   projects: [],
   practice: practiceFor('en'),
   experience: experienceFor('en'),
+  field: fieldFor('en'),
   skills: skillsFor('en'),
   resume: undefined,
 };

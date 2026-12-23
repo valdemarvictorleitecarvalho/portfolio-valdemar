@@ -64,6 +64,7 @@ export const es: Messages = {
     theme: 'Cambiar el tema',
     practice: 'Cómo trabajo',
     experience: 'Experiencia',
+    field: 'Sobre el terreno',
     skills: 'Mapa de habilidades',
     autofix: {
       plan: 'Plan de auto-fix para {commit}: 1 de 1 sugerencia tiene un plan.',
