@@ -3,6 +3,7 @@ import { commits } from '../data/commits.generated';
 import * as coarse from '../data/portrait.generated';
 import { assembleCell, scramble } from './assembly';
 import { ADVANCE, type Atlas, BASELINE, buildAtlas, contextOf, FONT, newCanvas, stamp } from './atlas';
+import { createDust, type Dust } from './dust';
 import { density, glyphLevel } from './glyph';
 import { type Cell, decodeGrid, type PortraitGrid } from './grid';
 
@@ -20,7 +21,7 @@ const RETYPE_BAND = 46;
 /** A few characters change at a time, which keeps the face alive when nothing else moves. */
 const TWINKLE = { every: 110, characters: 9 };
 /** Characters of the fine face drawn before giving the browser a break. */
-const DETAIL_BATCH = 2500;
+const DETAIL_BATCH = 900;
 
 type Theme = 'light' | 'dark';
 type Point = { x: number; y: number };
@@ -76,7 +77,11 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
   let occupied = new Set<number>();
   let atlas: Atlas;
   let silhouette = newCanvas(1, 1);
+  /** Made the first time that the characters move, and `null` where the browser does not allow it. */
+  let dust: Dust | null | undefined;
   let pages: Partial<Record<Writing, HTMLCanvasElement>> = {};
+  /** The finished face while it is being prepared, and how many of its characters are there. */
+  let draft: { page: HTMLCanvasElement; done: number } | null = null;
   let detail: HTMLCanvasElement | null = null;
   let detailRequested = false;
   let version = 0;
@@ -84,6 +89,8 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
   let writing: Writing = 'characters';
   let ripple: (Point & { start: number; to: Writing }) | null = null;
   let twinkling: { cells: Cell[]; since: number } = { cells: [], since: 0 };
+  /** What is on the canvas, in words. A frame that would give the same picture is not drawn. */
+  let shown = '';
 
   const levelOf = (cell: Cell) => glyphLevel(cell.tone, theme, LEVELS);
   /** Paper under a cell. It hides whatever is behind the head. */
@@ -92,13 +99,21 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
   const flicker = (cell: Cell, now: number) =>
     Math.floor(scramble(cell.x + Math.floor(now / FLICKER), cell.y) * LEVELS);
 
-  function characters() {
-    const page = newCanvas(canvas.width, canvas.height);
-    const target = contextOf(page);
-    target.drawImage(silhouette, 0, 0);
-    for (const cell of cells)
+  /**
+   * The finished face. While it assembles only a share of it is asked for in each frame, so the last frame does not
+   * have to draw everything at once.
+   */
+  function characters(share = 1) {
+    if (!draft) {
+      draft = { page: newCanvas(canvas.width, canvas.height), done: 0 };
+      contextOf(draft.page).drawImage(silhouette, 0, 0);
+    }
+    const target = contextOf(draft.page);
+    const until = Math.ceil(cells.length * share);
+    for (const cell of cells.slice(draft.done, until))
       stamp(target, atlas, levelOf(cell), cell.x * atlas.width, cell.y * atlas.height);
-    return page;
+    draft.done = Math.max(draft.done, until);
+    return draft.page;
   }
 
   /** The same face typeset with commit messages: weight and opacity carry the tone instead of the character. */
@@ -123,7 +138,7 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
     return page;
   }
 
-  const builders = { characters, commits: commitMessages };
+  const builders = { characters: () => characters(), commits: commitMessages };
   const pageOf = (name: Writing) => {
     pages[name] ??= builders[name]();
     return pages[name];
@@ -138,29 +153,45 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
     const page = newCanvas(canvas.width, canvas.height);
     const target = contextOf(page);
     const fineCells = cellsOf(fine);
-    for (let i = 0; i < fineCells.length; i += DETAIL_BATCH) {
-      await letBrowserBreathe();
-      if (mine !== version) return;
-      const batch = fineCells.slice(i, i + DETAIL_BATCH);
-      target.fillStyle = paper;
-      for (const cell of batch) blank(target, fineAtlas, cell);
-      for (const cell of batch) {
-        stamp(target, fineAtlas, levelOf(cell), cell.x * fineAtlas.width, cell.y * fineAtlas.height);
+    // All the paper before any character. Paper that came later would cut the edge of the characters next to it.
+    const paint = [
+      (cell: Cell) => blank(target, fineAtlas, cell),
+      (cell: Cell) =>
+        stamp(target, fineAtlas, levelOf(cell), cell.x * fineAtlas.width, cell.y * fineAtlas.height),
+    ];
+    target.fillStyle = paper;
+    for (const part of paint) {
+      for (let i = 0; i < fineCells.length; i += DETAIL_BATCH) {
+        await letBrowserBreathe();
+        if (mine !== version) return;
+        fineCells.slice(i, i + DETAIL_BATCH).forEach(part);
       }
     }
     detail = page;
   }
 
+  /** Draws many characters that move, whatever the browser allows. */
+  function drawLoose(each: (put: Dust['put']) => void) {
+    if (dust === undefined) dust = createDust(canvas.width, atlas);
+    if (!dust) return each((level, x, y) => stamp(context, atlas, level, x, y));
+    dust.clear();
+    each(dust.put);
+    dust.drawOn(context);
+  }
+
   function drawAssembly(now: number, progress: number) {
+    characters(progress);
     context.globalAlpha = progress;
     context.drawImage(silhouette, 0, 0);
     context.globalAlpha = 1;
-    for (const cell of cells) {
-      const own = assembleCell(scramble(cell.x, cell.y), progress);
-      if (own === 0) continue;
-      const level = own < 1 ? Math.floor(flicker(cell, now) * own) : levelOf(cell);
-      stamp(context, atlas, level, cell.x * atlas.width, cell.y * atlas.height - (1 - own) * FALL * ratio);
-    }
+    drawLoose((put) => {
+      for (const cell of cells) {
+        const own = assembleCell(scramble(cell.x, cell.y), progress);
+        if (own === 0) continue;
+        const level = own < 1 ? Math.floor(flicker(cell, now) * own) : levelOf(cell);
+        put(level, cell.x * atlas.width, cell.y * atlas.height - (1 - own) * FALL * ratio);
+      }
+    });
   }
 
   /** The characters leave from the top down, each at its own moment, away from the middle and thinner. */
@@ -168,16 +199,18 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
     context.globalAlpha = Math.max(0, 1 - amount * 4);
     context.drawImage(silhouette, 0, 0);
     context.globalAlpha = 1;
-    for (const cell of cells) {
-      const { x, y } = cell;
-      const own = amount * 1.5 - scramble(x, y) * 0.5 - (1 - y / grid.rows) * 0.12;
-      if (own >= 1) continue;
-      const gone = Math.max(0, own);
-      const [right, down] = [x / grid.columns - 0.5, y / grid.rows - 0.5];
-      const drift = gone * gone * canvas.width * 0.45;
-      const level = Math.round(levelOf(cell) * (1 - gone));
-      stamp(context, atlas, level, x * atlas.width + right * drift, y * atlas.height + down * drift * 0.7);
-    }
+    drawLoose((put) => {
+      for (const cell of cells) {
+        const { x, y } = cell;
+        const own = amount * 1.5 - scramble(x, y) * 0.5 - (1 - y / grid.rows) * 0.12;
+        if (own >= 1) continue;
+        const gone = Math.max(0, own);
+        const [right, down] = [x / grid.columns - 0.5, y / grid.rows - 0.5];
+        const drift = gone * gone * canvas.width * 0.45;
+        const level = Math.round(levelOf(cell) * (1 - gone));
+        put(level, x * atlas.width + right * drift, y * atlas.height + down * drift * 0.7);
+      }
+    });
   }
 
   function drawRipple(now: number, { x, y, start, to }: NonNullable<typeof ripple>) {
@@ -206,7 +239,7 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
     }
   }
 
-  function drawTwinkle(now: number) {
+  function changeTwinkle(now: number) {
     if (now - twinkling.since > TWINKLE.every) {
       const survivors = twinkling.cells.filter(() => Math.random() > 0.35);
       const fresh = Array.from(
@@ -215,6 +248,9 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
       );
       twinkling = { cells: [...survivors, ...fresh.filter((cell) => cell !== undefined)], since: now };
     }
+  }
+
+  function drawTwinkle() {
     context.fillStyle = paper;
     for (const cell of twinkling.cells) {
       const shift = scramble(cell.x, cell.y) > 0.5 ? 2 : -2;
@@ -254,11 +290,14 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
       cells = cellsOf(grid);
       occupied = new Set(cells.map(({ x, y }) => y * grid.columns + x));
       atlas = buildAtlas(size, grid, ink);
+      dust = undefined;
       silhouette = newCanvas(size, size);
       const target = contextOf(silhouette);
       target.fillStyle = paper;
       for (const cell of cells) blank(target, atlas, cell);
       pages = {};
+      draft = null;
+      shown = '';
       twinkling = { cells: [], since: 0 };
       // An unfinished fine face of the old size or theme is thrown away, and the next frame asks for a new one.
       version++;
@@ -273,16 +312,27 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
       return occupied.has(row * grid.columns + column);
     },
     drawStill() {
+      shown = '';
       context.clearRect(0, 0, canvas.width, canvas.height);
       context.drawImage(pageOf(writing), 0, 0);
     },
     draw({ now, assembly, scatter, lens, still = false }) {
+      const twinkles = writing === 'characters' && !still && !ripple;
+      if (assembly < 1 || scatter > 0 || ripple) shown = '';
+      else {
+        if (twinkles) changeTwinkle(now);
+        // A move of a twentieth of a pixel cannot be seen, and the lens takes forever to stop completely.
+        const place = lens && [lens.x, lens.y, lens.radius].map((side) => Math.round(side * 20));
+        const next = `${writing} ${twinkles && twinkling.since} ${place} ${Boolean(detail)}`;
+        if (next === shown) return;
+        shown = next;
+      }
       context.clearRect(0, 0, canvas.width, canvas.height);
       if (assembly < 1) return drawAssembly(now, assembly);
       if (scatter > 0) return drawScatter(scatter);
       context.drawImage(pageOf(writing), 0, 0);
       if (ripple) drawRipple(now, ripple);
-      else if (writing === 'characters' && !still) drawTwinkle(now);
+      else if (twinkles) drawTwinkle();
       if (lens) drawLens(lens);
     },
     retype(from) {

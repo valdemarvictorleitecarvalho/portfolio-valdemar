@@ -53,6 +53,13 @@ export function lensOnSheet(pose: Pose, centre: Point, radius: number) {
   return { ...middle, radiusX: Math.abs(side.x - middle.x), radiusY: Math.abs(above.y - middle.y) };
 }
 
+/** Whether any part of the lens is over the sheet, both measured from the middle of the sheet. */
+export const lensTouches = (
+  { x, y, radiusX, radiusY }: ReturnType<typeof lensOnSheet>,
+  width: number,
+  height: number,
+) => Math.abs(x) < width / 2 + radiusX && Math.abs(y) < height / 2 + radiusY;
+
 /** A rectangle on the stage, by its middle and half of each side. */
 export type Area = { x: number; y: number; halfWidth: number; halfHeight: number };
 

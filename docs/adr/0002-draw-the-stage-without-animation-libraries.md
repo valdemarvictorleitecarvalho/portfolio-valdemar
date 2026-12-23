@@ -23,4 +23,5 @@ The portrait is drawn on a 2D canvas, the sheets are HTML elements positioned wi
 - There is less JavaScript to download, and the projects remain real links.
 - The loop, the easing and the pause when the stage leaves the screen are our responsibility, therefore they need tests.
 - The sheets stay flat, since CSS does not bend an element.
+- While thousands of characters move at once, they are written as pixels into one image (`dust.ts`), because one canvas call for each took most of the frame. The finished face still uses the canvas, so it looks the same. In a browser that does not let a page read its canvas, everything goes back to the calls.
 - The measurement used an emulated phone, so it still has to be confirmed on a real one before launch. If a later slice needs Motion, it can be added for that slice only.

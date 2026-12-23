@@ -51,6 +51,31 @@ test('the face can be rewritten with commits, by button or by click, and back', 
   await expect(toCharacters).toBeVisible();
 });
 
+test('the face is only drawn again when something on it changes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = CanvasRenderingContext2D.prototype.clearRect;
+    const counter = Object.assign(window, { cleared: 0 });
+    CanvasRenderingContext2D.prototype.clearRect = function (...area) {
+      if (this.canvas.isConnected) counter.cleared++;
+      return original.apply(this, area);
+    };
+  });
+  await ready(page);
+  const drawnIn = (time: number) =>
+    page.evaluate(async (wait) => {
+      const counter = window as unknown as { cleared: number };
+      const before = counter.cleared;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      return counter.cleared - before;
+    }, time);
+
+  // At rest a few characters change nine times in a second, and the screen has sixty frames.
+  await expect.poll(() => drawnIn(1000)).toBeLessThan(15);
+  await page.getByRole('button', { name: 'Stop the movement' }).click();
+  await page.mouse.move(5, 5);
+  await expect.poll(() => drawnIn(1000), { timeout: 15_000 }).toBeLessThan(3);
+});
+
 test('nothing is drawn while the stage is off screen (CA14)', async ({ page }) => {
   await page.addInitScript(() => {
     const original = window.requestAnimationFrame.bind(window);

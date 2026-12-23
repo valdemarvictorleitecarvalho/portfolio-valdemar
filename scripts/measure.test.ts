@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { broken, median } from './measure';
+import { annotation, broken, median } from './measure';
 
 const good = {
   performance: 97,
@@ -26,4 +26,10 @@ describe('broken', () => {
       'largest-contentful-paint is 2500, over 2000',
     ]);
   });
+});
+
+it('tells GitHub what broke, and how fast the machine was', () => {
+  expect(annotation('/: performance is 90, under 95', 1234.6)).toBe(
+    '::error title=Lighthouse::/: performance is 90, under 95. Speed of this machine: 1235',
+  );
 });

@@ -57,7 +57,14 @@ export function broken(result: Result): string[] {
   });
 }
 
-async function measure(address: string, port: number): Promise<{ result: Result; report: string }> {
+/** A problem as GitHub shows it on the page of the run, where anyone can read it without an account. */
+export const annotation = (problem: string, speed: number) =>
+  `::error title=Lighthouse::${problem}. Speed of this machine: ${Math.round(speed)}`;
+
+async function measure(
+  address: string,
+  port: number,
+): Promise<{ result: Result; report: string; speed: number }> {
   const run = await lighthouse(address, { port, output: 'html', logLevel: 'error' });
   if (!run) throw new Error(`Lighthouse did not answer for ${address}`);
   const { categories, audits } = run.lhr;
@@ -68,6 +75,8 @@ async function measure(address: string, port: number): Promise<{ result: Result;
   return {
     result: Object.fromEntries(names.map((name) => [name, value(name)])) as Result,
     report: String(run.report),
+    // The higher the faster. The same page blocks for longer on a slower machine.
+    speed: run.lhr.environment.benchmarkIndex,
   };
 }
 
@@ -91,6 +100,7 @@ async function main() {
   mkdirSync(REPORTS, { recursive: true });
   const problems: string[] = [];
   let home: Result | undefined;
+  let speed = 0;
   try {
     for (const page of PAGES) {
       const runs: Awaited<ReturnType<typeof measure>>[] = [];
@@ -99,6 +109,7 @@ async function main() {
         names.map((name) => [name, median(runs.map((run) => run.result[name]))]),
       ) as Result;
       if (page === '/') home = result;
+      speed = median(runs.map((run) => run.speed));
       writeFileSync(join(REPORTS, `${page.replaceAll('/', '-')}.html`), runs.at(-1)?.report ?? '');
       console.log(page, names.map((name) => `${name} ${result[name]}`).join(', '));
       problems.push(...broken(result).map((problem) => `${page}: ${problem}`));
@@ -128,6 +139,7 @@ async function main() {
   }
   if (problems.length) {
     console.error(problems.join('\n'));
+    if (process.env.GITHUB_ACTIONS) for (const problem of problems) console.log(annotation(problem, speed));
     process.exitCode = 1;
   }
 }

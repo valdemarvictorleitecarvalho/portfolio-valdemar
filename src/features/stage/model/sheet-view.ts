@@ -1,4 +1,4 @@
-import { type Area, areaOnScreen, lensOnSheet, transformOf } from '@/shared/lib/projection';
+import { type Area, areaOnScreen, lensOnSheet, lensTouches, transformOf } from '@/shared/lib/projection';
 import type { Point } from './lens';
 import { orbitPath, type SheetPose, type StageGeometry } from './orbit';
 import type { VisiblePose } from './staged';
@@ -12,6 +12,8 @@ const LAYER = { behind: 2, before: 5, wide: [7, 6, 8], upright: [8, 7, 6, 6] };
 const MAGNIFY = 1.9;
 /** A sheet in front is larger than its nominal size, because it is closer to the viewer. */
 const CLOSER = 1.15;
+/** The lens over a sheet that it does not touch. Always the same, so the browser has nothing to paint again. */
+const CLOSED = 'circle(0px)';
 
 /** The elements of a sheet that change on every frame, and what never changes about it. */
 export type SheetView = {
@@ -106,9 +108,12 @@ export function placeSheet(sheet: SheetView, moment: SheetMoment) {
   const stageLayer = LAYER[upright ? 'upright' : 'wide'][slot] ?? LAYER.before;
   root.style.zIndex = `${onStage ? stageLayer : inFront ? LAYER.before : LAYER.behind}`;
 
-  const { x, y, radiusX, radiusY } = lensOnSheet(placed, lens, radius);
+  const seenThrough = lensOnSheet(placed, lens, radius);
+  const { x, y, radiusX, radiusY } = seenThrough;
   const centre = `${x + sheet.layout / 2}px ${y + sheet.layout / ratio / 2}px`;
-  const opening = `ellipse(${radiusX}px ${radiusY}px at ${centre})`;
+  const opening = lensTouches(seenThrough, sheet.layout, sheet.layout / ratio)
+    ? `ellipse(${radiusX}px ${radiusY}px at ${centre})`
+    : CLOSED;
   const finished = reveal >= 1;
   real.style.clipPath = finished ? 'none' : reveal > 0 ? `inset(0 ${(1 - reveal) * 100}% 0 0)` : opening;
   pen.style.opacity = reveal > 0 && !finished ? '1' : '0';
