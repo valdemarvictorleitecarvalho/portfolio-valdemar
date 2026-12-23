@@ -1,96 +1,98 @@
+import { Fragment } from 'react';
 import { locales } from '@/config/locales';
 import { type Measured, site } from '@/config/site';
 import { fill, useLocale } from '@/features/i18n';
-import { Resolution } from '@/features/portrait';
-import { Icon } from '@/shared/ui/icon';
-import type { AboutText } from '../model/about-text';
+import { Mark } from '@/shared/ui/mark';
+import type { AboutContent } from '../index.server';
+import './about.css';
+import { Exploded } from './exploded';
 
 type AboutProps = {
-  text: AboutText;
+  content: AboutContent;
   /** Results of the last measurement. Without one, the page does not talk about numbers. */
   measured?: Measured;
 };
 
-/** How the site was made, with a part of it to play with. */
-export function About({ text, measured }: AboutProps) {
-  const { locale, messages } = useLocale();
-  const { lang } = locales[locale];
+/** A sentence with something else in each of its gaps, such as `{code}`. */
+const Sentence = ({ text, parts }: { text: string; parts: Record<string, React.ReactNode> }) =>
+  // The pattern has one group, so every second piece is the name of a gap.
+  text.split(/\{(\w+)\}/).map((piece, i) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of a sentence never change order
+    <Fragment key={i}>{i % 2 ? parts[piece] : piece}</Fragment>
+  ));
+
+/** A number that was measured, underlined by the pen. */
+const Checked = ({ children }: { children: React.ReactNode }) => (
+  <span className="about-checked">
+    {children}
+    <Mark kind="line" />
+  </span>
+);
+
+/** How the site was made: its first screen, taken apart, and then what the numbers and the agents have to do with it. */
+export function About({ content: { text, drawings }, measured }: AboutProps) {
+  const { lang } = locales[useLocale().locale];
   const document = (path: string) => `${site.repository}/blob/main/docs/${path}`;
-  const links = [
-    { name: text.read.links.code, address: site.repository },
-    { name: text.read.links.spec, address: document('specs/portfolio.md') },
-    { name: text.read.links.decisions, address: `${site.repository}/tree/main/docs/adr` },
-    { name: text.read.links.research, address: document('design/research.md') },
+  const { links } = text.read;
+  const addresses = {
+    code: site.repository,
+    spec: document('specs/portfolio.md'),
+    decisions: `${site.repository}/tree/main/docs/adr`,
+    research: document('design/research.md'),
+  };
+  const number = new Intl.NumberFormat(lang);
+  const scores = measured && [
+    measured.performance,
+    measured.accessibility,
+    measured.bestPractices,
+    measured.seo,
   ];
-  const { names } = text.numbers;
-  const numbers = measured && [
-    [names.performance, measured.performance],
-    [names.accessibility, measured.accessibility],
-    [names.bestPractices, measured.bestPractices],
-    [names.seo, measured.seo],
-    [names.script, `${new Intl.NumberFormat(lang).format(measured.scriptKilobytes)} KB`],
-    [names.tests, measured.tests],
-  ];
+  const lowest = `${Math.min(...(scores ?? []))}`;
 
   return (
-    <article className="mx-auto max-w-page px-4 pt-32 pb-32 tablet:px-8 desktop:px-12">
-      <h1 className="max-w-prose font-heading font-strong text-title">{text.title}</h1>
-      <p className="mt-6 max-w-prose text-lead">{text.lead}</p>
-
-      <section className="mt-24 grid items-center gap-12 desktop:grid-cols-2 desktop:gap-24">
-        <div>
-          <h2 className="font-heading font-strong text-heading">{text.face.heading}</h2>
-          <p className="mt-4 max-w-prose">{text.face.text}</p>
-        </div>
-        <Resolution
-          alt={messages.stage.portrait}
-          label={text.face.control}
-          valueText={(columns) => fill(text.face.value, { columns: `${columns}` })}
-        />
-      </section>
-
-      <div className="mt-24 grid gap-12 desktop:grid-cols-3">
-        {text.parts.map(({ heading, text: words }) => (
-          <section key={heading}>
-            <h2 className="font-heading font-strong text-heading">{heading}</h2>
-            <p className="mt-4 max-w-prose">{words}</p>
-          </section>
-        ))}
-      </div>
-
-      {numbers && measured && (
-        <section className="mt-24">
-          <h2 className="font-heading font-strong text-heading">{text.numbers.heading}</h2>
-          <p className="mt-4 max-w-prose">
-            {fill(text.numbers.text, {
+    <article className="about">
+      <Exploded text={text} drawings={drawings} />
+      {measured && scores && (
+        <section className="about-numbers">
+          <p>
+            <Sentence
+              text={text.numbers.sentence}
+              parts={{
+                script: <Checked>{number.format(measured.scriptKilobytes)}</Checked>,
+                tests: <Checked>{number.format(measured.tests)}</Checked>,
+                score: (
+                  <Checked>
+                    {new Set(scores).size === 1 ? lowest : fill(text.numbers.atLeast, { score: lowest })}
+                  </Checked>
+                ),
+              }}
+            />
+          </p>
+          <p className="mt-6 text-muted">
+            {fill(text.numbers.measured, {
               date: new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(
                 new Date(measured.date),
               ),
             })}
           </p>
-          <dl className="mt-6 grid max-w-prose">
-            {numbers.map(([name, value]) => (
-              <div key={name} className="flex justify-between gap-6 border-line border-t py-3">
-                <dt>{name}</dt>
-                <dd className="font-strong">{value}</dd>
-              </div>
-            ))}
-          </dl>
         </section>
       )}
-
-      <section className="mt-24">
-        <h2 className="font-heading font-strong text-heading">{text.read.heading}</h2>
-        <p className="mt-4">{text.read.text}</p>
-        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-          {links.map(({ name, address }) => (
-            <li key={name}>
-              <a className="link" href={address}>
-                {name} <Icon name="arrowUpRight" />
-              </a>
-            </li>
-          ))}
-        </ul>
+      <section className="about-agents">
+        <h2 className="font-heading font-strong text-heading">{text.agents.heading}</h2>
+        <p className="mt-6 text-lead">{text.agents.text}</p>
+        <p className="mt-12 text-lead">
+          <Sentence
+            text={text.read.sentence}
+            parts={Object.fromEntries(
+              (Object.keys(addresses) as (keyof typeof addresses)[]).map((name) => [
+                name,
+                <a key={name} className="about-link" href={addresses[name]}>
+                  {links[name]}
+                </a>,
+              ]),
+            )}
+          />
+        </p>
       </section>
     </article>
   );

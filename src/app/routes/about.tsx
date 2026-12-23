@@ -9,17 +9,17 @@ import type { Route } from './+types/about';
 export function loader({ url }: Route.LoaderArgs) {
   // The file is empty until the first measurement.
   const measured = 'date' in saved ? (saved as Measured) : undefined;
-  return { text: aboutFor(localeFromPath(url.pathname)), measured };
+  return { content: aboutFor(localeFromPath(url.pathname)), measured };
 }
 
 /** How this site was made. */
 export default function AboutPage({
-  loaderData: { text, measured },
+  loaderData: { content, measured },
 }: Pick<Route.ComponentProps, 'loaderData'>) {
   return (
     <main id="content" tabIndex={-1} className="outline-none">
-      <PageMeta title={`${text.title}, ${owner.name}`} description={text.lead} />
-      <About text={text} measured={measured} />
+      <PageMeta title={`${content.text.title}, ${owner.name}`} description={content.text.lead} />
+      <About content={content} measured={measured} />
     </main>
   );
 }
