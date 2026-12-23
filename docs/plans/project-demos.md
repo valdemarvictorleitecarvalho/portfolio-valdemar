@@ -10,10 +10,10 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - [x] D3: The time, and VSentinel, already with its frame for phones: watch, take over, pause, drag, see again
       Covers: R1 to R8, R13 / CA1 to CA7, CA9        Test: `pnpm test demo && pnpm test:e2e demo`
       Likely files: `src/features/demo/{model,hooks,components,scenes}/*`, `docs/adr/0004-*.md`
-- [ ] D4: TiaBete, in both frames
+- [x] D4: TiaBete, in both frames
       Covers: R2, R3 / CA1, CA5, CA7        Test: `pnpm test demo && pnpm test:e2e demo`
       Likely files: `src/features/demo/scenes/tiabete/*`
-- [ ] D5: Both checked on phones, step by step, with the cover cropped to the same frame
+- [x] D5: Both checked on phones, step by step, with the cover cropped to the same frame
       Covers: R10 / CA8        Test: `pnpm test demo && pnpm test:e2e demo`
       Likely files: `src/features/demo/scenes/*`, `src/features/projects/components/project-page.css`
 - [ ] D6: The section scenes of VSentinel: problem, three decisions and result

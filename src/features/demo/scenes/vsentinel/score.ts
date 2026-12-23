@@ -1,6 +1,7 @@
+import type { Point } from '@/shared/lib/projection';
 import states from '../../data/vsentinel/states.generated.json';
 import type { Score } from '../../model/player';
-import { boxAround, cornersOf, type DemoWords, type Layout, type Point, type Scene } from '../../model/scene';
+import { boxAround, cornersOf, type DemoWords, type Layout, type Scene } from '../../model/scene';
 import type { Rect, States } from '../../model/states';
 import { easeInOut, linear, ramp, track } from '../../model/timing';
 
@@ -231,7 +232,7 @@ function targetOf(note: NoteName, layout: Layout, now: number): Point {
       case 'tools':
         return { x: 1060, y: images.first[1] + 2 };
       case 'saved':
-        return onScroll({ x: 452, y: 472 }, now);
+        return onScroll({ x: 478, y: 478 }, now);
       case 'person':
         return onScroll(after(places.logic, 74), now);
       default:

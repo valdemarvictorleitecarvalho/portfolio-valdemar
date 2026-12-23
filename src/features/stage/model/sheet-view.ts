@@ -1,6 +1,6 @@
+import { type Area, areaOnScreen, lensOnSheet, transformOf } from '@/shared/lib/projection';
 import type { Point } from './lens';
 import { orbitPath, type SheetPose, type StageGeometry } from './orbit';
-import { type Area, areaOnScreen, lensOnSheet, transformOf } from './projection';
 import type { VisiblePose } from './staged';
 
 /**

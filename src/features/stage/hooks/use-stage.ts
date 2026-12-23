@@ -2,12 +2,12 @@ import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { portrait } from '@/config/portrait';
 import { createFace, type Face, type Writing } from '@/features/portrait';
 import { currentTheme, subscribeToTheme } from '@/features/theme';
+import { type Area, project } from '@/shared/lib/projection';
 import { runWhileVisible } from '@/shared/lib/visible-loop';
 import { createFlight } from '../model/flight';
 import { listenToStage } from '../model/input';
 import { follow, lensTarget, type Point } from '../model/lens';
 import { createSpin, orbitOrder, orbitPose, stageGeometry } from '../model/orbit';
-import { type Area, project } from '../model/projection';
 import { clearOf, sceneAt, smooth } from '../model/scene';
 import {
   areaOf,

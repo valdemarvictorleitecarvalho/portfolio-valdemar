@@ -1,4 +1,4 @@
-import type { Area } from './projection';
+import type { Area } from '@/shared/lib/projection';
 
 /**
  * What the stage shows at a scroll position. Everything is measured in screens: 1 is one full screen of scroll.

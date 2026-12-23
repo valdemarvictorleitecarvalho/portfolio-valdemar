@@ -1,4 +1,5 @@
-import type { Point } from './lens';
+/** A place in two dimensions, in pixels. */
+export type Point = { x: number; y: number };
 
 /** Distance from the viewer to the stage, in pixels. Smaller values exaggerate the depth. */
 const PERSPECTIVE = 1400;

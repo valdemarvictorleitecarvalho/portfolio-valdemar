@@ -1,3 +1,4 @@
+import type * as tiabete from '../scenes/tiabete/score';
 import type * as vsentinel from '../scenes/vsentinel/score';
 import type { DemoWords } from './scene';
 
@@ -20,7 +21,7 @@ export type ControlsText = {
 /** Everything the demonstrations say in one language. */
 export type DemoTexts = {
   controls: ControlsText;
-  projects: { vsentinel: vsentinel.Words };
+  projects: { vsentinel: vsentinel.Words; tiabete: tiabete.Words };
 };
 
 /** What one demonstration says, ready for its page. */

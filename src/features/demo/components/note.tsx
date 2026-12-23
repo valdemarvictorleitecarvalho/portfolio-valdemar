@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode, useRef } from 'react';
+import type { Point } from '@/shared/lib/projection';
 import { leaderPath } from '../model/leader';
-import type { Layout, NoteFacts, Point } from '../model/scene';
+import type { Layout, NoteFacts } from '../model/scene';
 import { easeInOut, ramp } from '../model/timing';
 import { useFrame, within } from './layer';
 import { Mark, type MarkKind } from './mark';

@@ -1,0 +1,58 @@
+import { act, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { enabledLocales } from '@/config/locales';
+import { renderPage } from '../../../../tests/render-page';
+import { demoFor } from '../index.server';
+import { Demo } from './demo';
+import { largestOf } from './view';
+
+type Report = Partial<IntersectionObserverEntry>[];
+let observers: ((entries: Report) => void)[] = [];
+
+beforeEach(() => {
+  observers = [];
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: (entries: Report) => void) {
+        observers.push(callback);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  HTMLImageElement.prototype.decode = () => Promise.resolve();
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const show = (slug: string) => {
+  const text = demoFor('en', slug);
+  if (!text) throw new Error(`${slug} has no words`);
+  renderPage(
+    <Demo slug={slug} title={slug} text={text} screens={[{ name: 'home', srcSet: '/home.avif 1170w' }]} />,
+  );
+};
+
+it.each(['vsentinel', 'tiabete'])('brings the controls of %s only when its place is near', async (slug) => {
+  show(slug);
+  expect(screen.getByText('Sample data')).toBeInTheDocument();
+  expect(screen.queryByRole('button')).toBeNull();
+
+  // The browser can join two reports in one call. The last one is what is true now.
+  act(() => observers[0]?.([{ isIntersecting: false }, { isIntersecting: true }]));
+  expect(await screen.findByRole('button', { name: 'Watch again' }, { timeout: 5000 })).toBeInTheDocument();
+  expect(screen.getByRole('slider', { name: 'Moment of the demonstration' })).toBeInTheDocument();
+});
+
+it('has every word in each language (CA7)', () => {
+  const [first, ...others] = enabledLocales.map((locale) => demoFor(locale, 'tiabete'));
+  for (const text of others) {
+    expect(Object.keys(text?.words.notes ?? {})).toEqual(Object.keys(first?.words.notes ?? {}));
+    expect(Object.values(text?.words.notes ?? {}).every(Boolean)).toBe(true);
+  }
+  expect(demoFor('en', 'data-portal')).toBeUndefined();
+});
+
+it('goes closer than the cover, so it takes the largest image', () => {
+  expect(largestOf('/a.480.avif 480w, /a.1280.avif 1280w, /a.2560.avif 2560w')).toBe('/a.2560.avif');
+});

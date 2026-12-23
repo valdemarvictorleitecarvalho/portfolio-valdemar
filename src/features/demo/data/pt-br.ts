@@ -35,5 +35,24 @@ export const ptBr: DemoTexts = {
         metrics: 'As marcas de todos os testes viram as métricas.',
       },
     },
+    tiabete: {
+      steps: { glucose: 'Glicose', meal: 'Refeição', day: 'Dia', question: 'Dúvida' },
+      presses: {
+        meal: 'Registre o almoço',
+        rice: 'Adicione o arroz',
+        chicken: 'Adicione o frango',
+        portion: 'Mais uma porção',
+        register: 'Registre a refeição',
+        assistant: 'Abra o assistente',
+        send: 'Envie a pergunta',
+      },
+      notes: {
+        reading: 'A última leitura do sensor: dentro da meta.',
+        foods: 'Almoço. Cada alimento já vem com os números dele.',
+        total: 'A conta é feita na hora.',
+        day: 'A refeição entra na linha do dia.',
+        answer: 'O assistente explica, sem dar diagnóstico.',
+      },
+    },
   },
 };

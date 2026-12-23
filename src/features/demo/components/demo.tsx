@@ -8,6 +8,7 @@ import './demo.css';
 
 const modules: Record<string, () => Promise<{ demo: DemoModule }>> = {
   vsentinel: () => import('../scenes/vsentinel/view'),
+  tiabete: () => import('../scenes/tiabete/view'),
 };
 
 type DemoProps = {
@@ -39,8 +40,9 @@ export function Demo({ slug, title, text, screens }: DemoProps) {
     if (reducedMotion || !load || !root.current) return;
     let gone = false;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
+      (entries) => {
+        // The browser can join more than one report, and only the last one is still true.
+        if (!entries.at(-1)?.isIntersecting) return;
         observer.disconnect();
         // Without it the cover stays, which is what the page shows anyway.
         load().then(

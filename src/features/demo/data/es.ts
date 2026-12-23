@@ -35,5 +35,24 @@ export const es: DemoTexts = {
         metrics: 'Las marcas de todas las pruebas se vuelven las métricas.',
       },
     },
+    tiabete: {
+      steps: { glucose: 'Glucosa', meal: 'Comida', day: 'Día', question: 'Duda' },
+      presses: {
+        meal: 'Registra el almuerzo',
+        rice: 'Añade el arroz',
+        chicken: 'Añade el pollo',
+        portion: 'Una porción más',
+        register: 'Registra la comida',
+        assistant: 'Abre el asistente',
+        send: 'Envía la pregunta',
+      },
+      notes: {
+        reading: 'La última lectura del sensor: dentro de la meta.',
+        foods: 'Almuerzo. Cada alimento ya viene con sus números.',
+        total: 'La cuenta se hace al momento.',
+        day: 'La comida entra en la línea del día.',
+        answer: 'El asistente explica, sin dar un diagnóstico.',
+      },
+    },
   },
 };

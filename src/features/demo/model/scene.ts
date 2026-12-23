@@ -1,10 +1,9 @@
+import type { Point } from '@/shared/lib/projection';
 import type { Score } from './player';
 import type { Rect } from './states';
 
 /** How the stage is framed. A phone shows less of the app, closer, with the explanations above it. */
 export type Layout = 'wide' | 'tall';
-
-export type Point = { x: number; y: number };
 
 /** An explanation in the margin: when it is there, where, and the place on the stage that its line goes to. */
 export type NoteFacts = {

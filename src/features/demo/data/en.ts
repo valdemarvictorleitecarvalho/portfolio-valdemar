@@ -35,5 +35,24 @@ export const en: DemoTexts = {
         metrics: 'The marks of every test become the metrics.',
       },
     },
+    tiabete: {
+      steps: { glucose: 'Glucose', meal: 'Meal', day: 'Day', question: 'Question' },
+      presses: {
+        meal: 'Register lunch',
+        rice: 'Add the rice',
+        chicken: 'Add the chicken',
+        portion: 'One more portion',
+        register: 'Register the meal',
+        assistant: 'Open the assistant',
+        send: 'Send the question',
+      },
+      notes: {
+        reading: 'The last reading of the sensor: on target.',
+        foods: 'Lunch. Each food comes with its own numbers.',
+        total: 'The total is done right away.',
+        day: 'The meal goes into the line of the day.',
+        answer: 'The assistant explains, without a diagnosis.',
+      },
+    },
   },
 };

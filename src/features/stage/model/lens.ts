@@ -1,5 +1,6 @@
-/** A position on the stage, in CSS pixels. */
-export type Point = { x: number; y: number };
+import type { Point } from '@/shared/lib/projection';
+
+export type { Point };
 
 /** Seconds without pointer movement until the lens goes back to rest. */
 const REST_AFTER = 6;

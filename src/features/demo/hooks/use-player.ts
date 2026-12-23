@@ -21,7 +21,10 @@ function useImages(addresses: readonly string[]): boolean {
     const images = addresses.map((address) => {
       const image = new Image();
       image.src = address;
-      return image.decode();
+      // A picture that arrived is enough. Decoding it before it is needed only avoids a late frame.
+      return image.decode().catch((error) => {
+        if (!image.naturalWidth) throw error;
+      });
     });
     Promise.all(images).then(
       () => !gone && setReady(true),
@@ -68,7 +71,8 @@ export function usePlayer(
     });
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
+        const entry = entries.at(-1);
         if (!entry) return;
         const needed = Math.min(entry.boundingClientRect.height, innerHeight) * IN_VIEW;
         if (entry.intersectionRect.height < needed) return;

@@ -54,6 +54,11 @@
   gap: calc(100% * 16 / 1104);
 }
 
+/* While the demonstration uses one of the phones, the others are on its stage and not here. */
+.work-frame:has(.demo-stage[data-on]) > .work-cover[data-upright] {
+  visibility: hidden;
+}
+
 /* On a phone the cover is closer, in the frame of the demonstration. The rest of each screen is in the page. */
 @media (width < 640px) {
   .work-cover > img {

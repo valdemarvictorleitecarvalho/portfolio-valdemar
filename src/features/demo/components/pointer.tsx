@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { Point } from '../model/scene';
+import type { Point } from '@/shared/lib/projection';
 import { easeOut, ramp } from '../model/timing';
 import { at, useFrame } from './layer';
 
