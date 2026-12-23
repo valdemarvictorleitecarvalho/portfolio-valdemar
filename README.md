@@ -28,6 +28,15 @@ pnpm build && pnpm preview    # the finished site, at http://127.0.0.1:4173
 4. If the lens does not rest on the eye, change `focus` in the same file.
 5. Run `pnpm build && pnpm og:build` to update the image of shared links.
 
+## Add a photo to "In the field"
+
+1. Ask everyone in it. Then put the original in a folder outside git.
+2. Describe it in `src/features/field/data/photos.ts`: the file, the crop, where I am, and the parts of a screen to hide.
+3. Add its name to a place in `places.ts`, and its description and caption to `en.ts`, `pt-br.ts` and `es.ts`.
+4. Run `pnpm photos:build <folder>`. It makes the sizes, writes the photo in characters and removes the location.
+
+The distances come from the coordinates in `places.ts`.
+
 ## Add a project
 
 No component changes. Create `src/features/projects/data/<slug>/` with:
