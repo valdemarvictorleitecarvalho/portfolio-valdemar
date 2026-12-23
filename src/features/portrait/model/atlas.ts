@@ -31,9 +31,14 @@ export function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   return context;
 }
 
-/** Draws the character set for a grid that fills a square of `size` pixels. */
-export function buildAtlas(size: number, { columns, rows }: PortraitGrid, ink: string): Atlas {
-  const [width, height] = [size / columns, size / rows];
+/** Draws the character set for a grid that fills some pixels. Without a height they are a square. */
+export function buildAtlas(
+  across: number,
+  { columns, rows }: PortraitGrid,
+  ink: string,
+  down = across,
+): Atlas {
+  const [width, height] = [across / columns, down / rows];
   const [glyphWidth, glyphHeight] = [Math.ceil(width) + 2, Math.ceil(height) + 2];
   const image = newCanvas(glyphWidth * portrait.charset.length, glyphHeight);
   const context = contextOf(image);
