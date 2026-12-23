@@ -20,7 +20,7 @@ export const en: ExperienceText = {
       period: 'March 2025 to today',
       points: [
         'Led a team of 4 engineers on the backend of VSentinel, with NestJS, hexagonal architecture and test-driven development. It has 98% test coverage.',
-        'Built the frontend of Data Portal, where 1,109 users in 250 groups find and govern the data of VTEX, and integrated its AI agent.',
+        'Built with the team the frontend of Data Portal, where 1,109 users in 250 groups find and govern the data of VTEX, and integrated its AI agent.',
         'Led the server-driven UI services, in NestJS and GraphQL. The interface changes without a new release of the client.',
         'Provisioned the AWS infrastructure as code with Pulumi and set up CI/CD. A deploy takes 2 minutes.',
         'Wrote 6 RFCs on system design, data modeling, API contracts and cloud costs. The cloud costs less than $60 a month.',

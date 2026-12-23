@@ -2,7 +2,7 @@ import type { ProjectText } from '../../model/project';
 
 export default {
   summary:
-    'Descoberta e governança de dados na VTEX, para 1.109 usuários em 250 grupos. Fiz o frontend em React e integrei o agente de IA.',
+    'Descoberta e governança de dados na VTEX, para 1.109 usuários em 250 grupos. Construí o frontend em React com o time e integrei o agente de IA.',
   screens: {
     agent:
       'O agente de IA respondendo quais grupos de acesso combinam com a pessoa, ao lado dos atalhos do portal.',
