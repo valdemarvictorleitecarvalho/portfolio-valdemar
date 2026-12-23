@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '@/features/i18n';
 import { useReducedMotion } from '@/shared/lib/motion';
+import { useNear } from '../hooks/use-near';
 import type { DemoText } from '../model/demo-text';
 import { Player } from './player';
 import { type DemoModule, largestOf } from './view';
@@ -35,29 +36,20 @@ export function Demo({ slug, title, text, screens }: DemoProps) {
     [screens],
   );
 
+  const near = useNear(root, !reducedMotion);
+
   useEffect(() => {
-    const load = modules[slug];
-    if (reducedMotion || !load || !root.current) return;
+    if (!near) return;
     let gone = false;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // The browser can join more than one report, and only the last one is still true.
-        if (!entries.at(-1)?.isIntersecting) return;
-        observer.disconnect();
-        // Without it the cover stays, which is what the page shows anyway.
-        load().then(
-          ({ demo }) => !gone && setModule(demo),
-          () => {},
-        );
-      },
-      { rootMargin: '50% 0px' },
+    modules[slug]?.().then(
+      ({ demo }) => !gone && startTransition(() => setModule(demo)),
+      // Without it the cover stays, which is what the page shows anyway.
+      () => {},
     );
-    observer.observe(root.current);
     return () => {
       gone = true;
-      observer.disconnect();
     };
-  }, [slug, reducedMotion]);
+  }, [slug, near]);
 
   return (
     <div ref={root} className="demo">

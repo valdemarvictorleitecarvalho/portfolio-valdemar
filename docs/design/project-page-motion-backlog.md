@@ -1,5 +1,7 @@
 # Motion for the project pages: backlog
 
+Done after v1, see `docs/specs/project-demos.md`: each app being used on its page, with notes that point to the exact place, and a small drawing beside each part of the story. They took the place of ideas 2 and 4 below.
+
 What v1 has: the screen of the stage becomes the cover of the page, the name is filled in, the system is followed step by step (including what fails), and each screen starts as a drawing.
 
 Ideas kept for later, in order of value:

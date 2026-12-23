@@ -38,6 +38,17 @@ No component changes. Create `src/features/projects/data/<slug>/` with:
 
 For a page of its own, add `page.ts` (technologies, the parts of the system and what goes through them) and `page.<language>.ts` (the story). A mistake in any of these files stops the build and names the field.
 
+## Add a demonstration
+
+The page of a project can show its app being used, by a pointer or by the visitor. The player does not change.
+
+1. Go through a path of the app and photograph each state as `<slug>-<state>.png`. Write the place of what is pressed in `<slug>.json`. Use fictional data.
+2. List the states in `src/features/demo/data/<slug>/path.ts`, and run `pnpm demo:build <folder> <slug>`.
+3. In `src/features/demo/scenes/<slug>/`, write `score.ts` (when each thing happens, and where), `view.tsx` (what moves) and `sections.tsx` (the small drawings beside the texts).
+4. Write the words in `src/features/demo/data/<language>.ts`, and add the project to `components/demo.tsx` and `components/section-scene.tsx`.
+
+`scenes.test.ts` checks that every place to press is in view when the demonstration waits for it. Why it works like this is in [ADR 0004](docs/adr/0004-show-the-apps-as-pictures-that-follow-one-clock.md).
+
 ## Add a language
 
 1. Describe it in `src/config/locales.ts`, and give it a flag in `src/features/i18n/components/language-menu.tsx`.

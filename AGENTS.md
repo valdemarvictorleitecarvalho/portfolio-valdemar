@@ -11,6 +11,7 @@ Portfolio of Valdemar Carvalho. Read `docs/specs/portfolio.md` first: it holds t
 - Use design tokens only (4px base). No magic numbers, no new colours outside `tokens.css`.
 - Animate `transform` and `opacity` only; honour `prefers-reduced-motion`. `clip-path` is allowed for the lens, the pen line and the theme change.
 - Project screens come from `pnpm screens:build <folder>`, with fictional data only. Take them with `captureScreen` (`scripts/capture-screen.ts`), which makes a second picture without the text. The drawing needs both. Never edit the images by hand.
+- The states of the demonstrations come from `pnpm demo:build <folder>`, with fictional data only. On their stage everything is a function of the time: no timers, no CSS transitions, no state in React for what moves.
 - Numbers on the page about the site come from `pnpm measure --save`. Never write them by hand. After changing the first screen, run `pnpm og:build`.
 - Links inside a page use the router `Link`. A plain `#hash` link breaks the scroll position in Firefox.
 - Icons come from Phosphor (`light` and `regular`), flags from `country-flag-icons`. No emoji.

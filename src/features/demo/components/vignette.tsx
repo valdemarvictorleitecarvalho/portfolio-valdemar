@@ -11,6 +11,7 @@ import {
 import { useReducedMotion } from '@/shared/lib/motion';
 import { runWhileVisible } from '@/shared/lib/visible-loop';
 import { Icon } from '@/shared/ui/icon';
+import { useNear } from '../hooks/use-near';
 import { type Clock, createClock } from '../model/clock';
 import { isOver, jump, type Score, toggle } from '../model/player';
 import { createTurns } from '../model/turns';
@@ -40,10 +41,11 @@ type VignetteProps = {
 export function Vignette({ size: [width, height], duration, again, children }: VignetteProps) {
   const reducedMotion = useReducedMotion();
   const root = useRef<HTMLDivElement>(null);
+  const near = useNear(root, !reducedMotion);
   const score = useMemo<Score>(() => ({ duration, steps: [0], presses: [] }), [duration]);
   const clock = useMemo<Clock | undefined>(
-    () => (reducedMotion ? undefined : createClock(score)),
-    [score, reducedMotion],
+    () => (near && !reducedMotion ? createClock(score) : undefined),
+    [score, near, reducedMotion],
   );
   const over = useSyncExternalStore(
     clock?.subscribe ?? never,

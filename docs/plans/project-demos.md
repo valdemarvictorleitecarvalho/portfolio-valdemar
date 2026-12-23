@@ -22,7 +22,7 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - [x] D7: The section scenes of TiaBete: problem, three decisions and result
       Covers: R9, R11 / CA7, CA9        Test: `pnpm test scenes && pnpm test:e2e work`
       Likely files: `src/features/demo/scenes/tiabete/*`
-- [ ] D8: Polish: slow devices, review with the animation skills, budgets, numbers of the site
+- [x] D8: Polish: slow devices, review with the animation skills, budgets, numbers of the site
       Covers: R11, R12 / CA2, CA8, CA10        Test: `pnpm measure && pnpm test:e2e`
       Likely files: `src/features/demo/*`, `AGENTS.md`, `PROGRESS.md`
 
@@ -31,3 +31,6 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - The references are launch videos of other brands. They stay out of the repository, and only their grammar is used: no image, text or character comes from them.
 - The visitor uses pictures of the app, not the app: the code of VSentinel is private.
 - Everything on the stage is a pure function of time. The visitor and the pointer that demonstrates use the same scene; the only difference is that the time stops at each press.
+- An observer of the screen can deliver two reports at once. Reading the first one made the demonstration never load for some visitors. Always read the last one.
+- What moves is only prepared when it is near the screen, and the clock of the footer waits for the browser to be free. Before that, opening a project page blocked a phone for twice as long.
+- `pnpm measure` needs the laptop plugged in. On battery the same commit went from 100 to 77 on the home.

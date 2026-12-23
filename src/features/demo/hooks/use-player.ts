@@ -1,16 +1,12 @@
-import { type RefObject, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { type RefObject, startTransition, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { firstInVisit } from '@/shared/lib/storage';
 import { runWhileVisible } from '@/shared/lib/visible-loop';
 import { type Clock, createClock, type View } from '../model/clock';
 import { atRest, isOver, type Score, toggle } from '../model/player';
+import { createTrial } from '../model/trial';
 
 /** Part of the stage, or of the window when it is smaller, that has to be in view before it plays by itself. */
 const IN_VIEW = 0.6;
-/** A frame this long, in seconds, means under 20 images per second. The loop never reports a longer one. */
-const SLOW_FRAME = 0.05;
-/** Slow frames, out of the first ones, that show that the device cannot keep up. */
-const TRIAL = { frames: 60, slow: 36 };
-
 const savesData = () => Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
 
 /** Waits for every image to be ready to paint, so no state of the app appears late. */
@@ -27,7 +23,7 @@ function useImages(addresses: readonly string[]): boolean {
       });
     });
     Promise.all(images).then(
-      () => !gone && setReady(true),
+      () => !gone && startTransition(() => setReady(true)),
       // Without one of them the demonstration would have a hole, so the cover stays.
       () => {},
     );
@@ -55,19 +51,12 @@ export function usePlayer(
   useEffect(() => {
     const element = stage.current;
     if (!ready || !element) return;
-    let trial: { frames: number; slow: number } | undefined;
+    let tooSlow: ReturnType<typeof createTrial> | undefined;
 
     const stop = runWhileVisible(element, (_, step) => {
-      const moment = clock.get();
-      if (trial && moment.playing && moment.driver === 'pointer') {
-        trial.frames++;
-        if (step >= SLOW_FRAME) trial.slow++;
-        if (trial.slow >= TRIAL.slow) {
-          trial = undefined;
-          clock.change(() => atRest(score));
-        } else if (trial.frames >= TRIAL.frames) trial = undefined;
-      }
-      clock.tick(step);
+      const { playing, driver } = clock.get();
+      if (playing && driver === 'pointer' && tooSlow?.(step)) clock.change(() => atRest(score));
+      else clock.tick(step);
     });
 
     const observer = new IntersectionObserver(
@@ -79,7 +68,7 @@ export function usePlayer(
         observer.disconnect();
         // The visitor may already be using it.
         if (!isOver(score, clock.get()) || savesData() || !firstInVisit(`demo-${key}`)) return;
-        trial = { frames: 0, slow: 0 };
+        tooSlow = createTrial();
         clock.change((moment) => toggle(score, moment));
       },
       { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
