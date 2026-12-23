@@ -5,17 +5,26 @@ const CHECK_EVERY = 1000;
 
 /** The first format takes long on a phone, so nobody asks for the time until the browser has nothing else to do. */
 let awake = false;
-const whenIdle = (task: () => void) =>
-  'requestIdleCallback' in window ? requestIdleCallback(task) : setTimeout(task, 200);
+/** Runs a task when the browser is free. Returns how to give up on it. */
+function whenIdle(task: () => void): () => void {
+  if (!('requestIdleCallback' in window)) {
+    const timer = setTimeout(task, 200);
+    return () => clearTimeout(timer);
+  }
+  const handle = requestIdleCallback(task);
+  return () => cancelIdleCallback(handle);
+}
 
 const subscribe = (listener: () => void) => {
-  if (!awake)
-    whenIdle(() => {
-      awake = true;
-      listener();
-    });
+  const giveUp = whenIdle(() => {
+    awake = true;
+    listener();
+  });
   const timer = setInterval(listener, CHECK_EVERY);
-  return () => clearInterval(timer);
+  return () => {
+    giveUp();
+    clearInterval(timer);
+  };
 };
 
 /** Kept, because React reads the time more than once for each render. */

@@ -35,6 +35,12 @@ describe('BuildNote', () => {
     expect(screen.getByText(/built from commit/)).toHaveTextContent('It is 3:42 PM');
   });
 
+  it('leaves nothing running when it goes away', () => {
+    const { unmount } = renderPage(<BuildNote build={build} />);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('speaks Portuguese', () => {
     renderPage(<BuildNote build={{ ...build, date: '22 de dezembro de 2026' }} />, 'pt-br');
     wait(500);
