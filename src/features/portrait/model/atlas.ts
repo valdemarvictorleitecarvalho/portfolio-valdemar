@@ -31,21 +31,24 @@ export function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   return context;
 }
 
+type Letters = { charset?: string; weight?: number };
+
 /** Draws the character set for a grid that fills some pixels. Without a height they are a square. */
 export function buildAtlas(
   across: number,
-  { columns, rows }: PortraitGrid,
+  { columns, rows }: Pick<PortraitGrid, 'columns' | 'rows'>,
   ink: string,
   down = across,
+  { charset = portrait.charset, weight = 400 }: Letters = {},
 ): Atlas {
   const [width, height] = [across / columns, down / rows];
   const [glyphWidth, glyphHeight] = [Math.ceil(width) + 2, Math.ceil(height) + 2];
-  const image = newCanvas(glyphWidth * portrait.charset.length, glyphHeight);
+  const image = newCanvas(glyphWidth * charset.length, glyphHeight);
   const context = contextOf(image);
-  context.font = `400 ${width / ADVANCE}px "${FONT}"`;
+  context.font = `${weight} ${width / ADVANCE}px "${FONT}"`;
   context.fillStyle = ink;
   context.textAlign = 'center';
-  [...portrait.charset].forEach((character, i) => {
+  [...charset].forEach((character, i) => {
     context.fillText(character, (i + 0.5) * glyphWidth, glyphHeight * BASELINE);
   });
   return { image, glyphWidth, glyphHeight, width, height };

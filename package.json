@@ -21,6 +21,7 @@
     "og:build": "node scripts/generate-og.ts",
     "screens:build": "node scripts/generate-screens.ts",
     "photos:build": "node scripts/generate-photos.ts",
+    "map:build": "node scripts/generate-map.ts",
     "demo:build": "node scripts/generate-demo.ts",
     "check:output": "node scripts/check-output.ts",
     "lint": "biome check .",

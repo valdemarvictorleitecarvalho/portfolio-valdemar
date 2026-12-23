@@ -8,7 +8,7 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - [x] E2: Words underlined in red instead of buttons and pills, and the phrases he approved
       Covers: R1, R6 / CA8        Test: `pnpm check`
       Likely files: `src/app/app.css`, `src/features/*/data/*`
-- [ ] E3: The map of Brazil
+- [x] E3: The map of Brazil
       Covers: R2, R8 / CA1 to CA3        Test: `pnpm test field map && pnpm test:e2e field`
       Likely files: `scripts/generate-map.ts`, `src/features/field/*`
 - [ ] E4: Experience, written with its own names
@@ -27,3 +27,5 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 ## Decisions made on the way
 
 - The home went from 148.8 KB to 140.8 KB of JavaScript. React would have sent the large parts hidden, for a script to show, so `entry.server.tsx` writes each page whole, and `check:output` fails if anything is hidden.
+- The map is three pictures drawn once and revealed by circles, so scrolling draws nothing. The grid of states is generated from the outline of IBGE and weighs 2 KB.
+- Next to the photos the map rests while they go by. On a phone it comes before them, in a scene of 3.6 screens.

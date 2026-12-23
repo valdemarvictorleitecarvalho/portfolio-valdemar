@@ -33,7 +33,7 @@ export function Characters({ picture, className, alt }: CharactersProps) {
       element.width = width;
       element.height = height;
       const ink = getComputedStyle(element).getPropertyValue('--ink').trim();
-      const atlas = buildAtlas(width, { ...picture, cells: '' }, ink, height);
+      const atlas = buildAtlas(width, picture, ink, height);
       const context = contextOf(element);
       for (const { x, y, tone } of picture.cells) {
         const level = glyphLevel(tone, currentTheme(), atlas.image.width / atlas.glyphWidth);

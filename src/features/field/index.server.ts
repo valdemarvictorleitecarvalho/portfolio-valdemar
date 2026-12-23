@@ -1,11 +1,14 @@
 import { type Locale, locales } from '@/config/locales';
+import { CELL_ASPECT } from '@/features/portrait';
 import { en } from './data/en';
 import { es } from './data/es';
+import * as pieces from './data/map.generated';
 import { PHOTO_WIDTHS, type PhotoName, type PhotoSource, photos } from './data/photos';
 import { evidence, homeName, places, type StopId, stops } from './data/places';
 import { ptBr } from './data/pt-br';
 import type { FieldText } from './model/field-text';
-import { distance, homeAt } from './model/scale';
+import { placeOn } from './model/map';
+import { distance } from './model/scale';
 
 /** A photo as the page shows it. */
 export type Photo = {
@@ -29,11 +32,16 @@ export type Stop = {
   photos: Photo[];
 };
 
+type Point = { x: number; y: number };
+
 export type FieldContent = {
-  text: Pick<FieldText, 'heading' | 'lead' | 'me' | 'choose' | 'list' | 'article'>;
+  /** Language of the page, for the numbers that change while the visitor scrolls. */
+  lang: string;
+  text: Pick<FieldText, 'heading' | 'ems' | 'lead' | 'me' | 'choose' | 'list' | 'article'>;
   evidence: typeof evidence;
-  /** Where the line is drawn from, and its place on it, from 0 to 1. */
-  home: { name: string; at: number };
+  home: string;
+  /** Shape of the map and places on it, as fractions, so they are right before anything is drawn. */
+  map: { ratio: number; home: Point; end: Point; lens: { ratio: number; home: Point; end: Point } };
   stops: Stop[];
 };
 
@@ -70,11 +78,17 @@ export function fieldFor(locale: Locale): FieldContent {
       }),
     };
   });
-  const [west, east] = shown;
-  return {
-    text,
-    evidence,
-    home: { name: homeName, at: homeAt(west?.kilometres ?? 0, east?.kilometres ?? 1) },
-    stops: shown,
+  const { desktop: country, paraiba } = pieces;
+  const ratioOf = ({ columns, rows }: typeof country) => columns / (rows * CELL_ASPECT);
+  const map = {
+    ratio: ratioOf(country),
+    home: placeOn(country, places.home),
+    end: placeOn(country, places['sao-paulo']),
+    lens: {
+      ratio: ratioOf(paraiba),
+      home: placeOn(paraiba, places.home),
+      end: placeOn(paraiba, places['joao-pessoa']),
+    },
   };
+  return { lang: locales[locale].lang, text, evidence, home: homeName, map, stops: shown };
 }

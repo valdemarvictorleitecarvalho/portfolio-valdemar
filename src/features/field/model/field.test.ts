@@ -5,23 +5,16 @@ import { places } from '../data/places';
 import { prints } from '../data/prints.generated';
 import { fieldFor } from '../index.server';
 import { bringForward } from './order';
-import { distance, homeAt } from './scale';
+import { distance } from './scale';
 
-describe('the line to scale', () => {
+describe('the trips', () => {
   it('measures the trips', () => {
     expect(Math.round(distance(places.home, places['sao-paulo']))).toBe(2147);
     expect(Math.round(distance(places.home, places['joao-pessoa']))).toBe(115);
   });
 
-  it('puts home where the two trips meet', () => {
-    expect(homeAt(300, 100)).toBe(0.75);
-    const { home, stops } = fieldFor('en');
-    expect(home.at / (1 - home.at)).toBeCloseTo((stops[0]?.kilometres ?? 0) / (stops[1]?.kilometres ?? 1));
-  });
-
-  it('has the west on the left', () => {
-    expect(places['sao-paulo'].longitude).toBeLessThan(places.home.longitude);
-    expect(places['joao-pessoa'].longitude).toBeGreaterThan(places.home.longitude);
+  it('tells the trips in the order they happened', () => {
+    expect(fieldFor('en').stops.map(({ id }) => id)).toEqual(['joao-pessoa', 'sao-paulo']);
   });
 });
 

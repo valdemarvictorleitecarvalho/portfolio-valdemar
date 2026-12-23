@@ -9,10 +9,10 @@ export const places = {
 } satisfies Record<string, Place>;
 export const homeName = 'Campina Grande';
 
-/** Where the work took Valdemar, from west to east. The first photo of each one starts in the large place. */
+/** Where the work took Valdemar, in the order of the trips. The first photo of each one starts in the large place. */
 export const stops = [
-  { id: 'sao-paulo', photos: ['campus', 'usp', 'claro', 'coding'] },
   { id: 'joao-pessoa', photos: ['talk', 'team', 'kitchen', 'shoreline', 'sea', 'sign'] },
+  { id: 'sao-paulo', photos: ['campus', 'usp', 'claro', 'coding'] },
 ] as const satisfies readonly { id: keyof typeof places; photos: readonly PhotoName[] }[];
 
 export type StopId = (typeof stops)[number]['id'];

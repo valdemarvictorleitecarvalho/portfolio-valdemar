@@ -2,6 +2,7 @@ import type { FieldText } from '../model/field-text';
 
 export const ptBr: FieldText = {
   heading: 'Em campo',
+  ems: 6.09,
   lead: 'O trabalho também me tirou de Campina Grande. As distâncias estão em escala, em linha reta.',
   me: 'Eu',
   choose: 'Ver em tamanho grande: {photo}',

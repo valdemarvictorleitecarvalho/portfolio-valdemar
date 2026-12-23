@@ -2,6 +2,7 @@ import type { FieldText } from '../model/field-text';
 
 export const en: FieldText = {
   heading: 'In the field',
+  ems: 5.66,
   lead: 'Work has also taken me out of Campina Grande. The distances are to scale, in a straight line.',
   me: 'Me',
   choose: 'See it large: {photo}',

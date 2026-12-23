@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { visit } from './live';
 
 const place = (page: Page, name: RegExp) => page.locator('#field').getByRole('article', { name });
 const middle = (page: Page, selector: string) =>
@@ -24,7 +25,11 @@ test('characters become the photo in the middle of the screen', async ({ page })
   const cover = page.locator('#field .stop-large .drafted-cover').first();
   const cut = () => cover.evaluate((element) => getComputedStyle(element).clipPath);
 
-  await page.locator('#field-title').evaluate((element) => element.scrollIntoView({ block: 'end' }));
+  await visit(page, '#field .stop');
+  await page
+    .locator('#field .stop-large')
+    .first()
+    .evaluate((element) => scrollBy(0, element.getBoundingClientRect().top - innerHeight));
   await expect(cover.locator('canvas')).toBeAttached();
   await expect.poll(cut).toBe('inset(0px 0px 0px 0%)');
   await page
@@ -39,6 +44,7 @@ for (const way of ['pointer', 'keyboard'] as const) {
     await page.goto('/pt-br/');
     const joaoPessoa = place(page, /João Pessoa/);
     const kitchen = joaoPessoa.getByRole('button', { name: /cozinha/ });
+    await visit(page, '#field .stop');
     await kitchen.evaluate((element) => element.scrollIntoView({ block: 'end' }));
     await expect(joaoPessoa.locator('.stop-large canvas').first()).toBeAttached();
     const where = () =>
@@ -69,26 +75,85 @@ for (const way of ['pointer', 'keyboard'] as const) {
   });
 }
 
-test('no label of the line touches another on the smallest phone', async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
-  for (const address of ['/', '/pt-br/', '/es/']) {
-    await page.goto(address);
-    const touching = await page.locator('.route').evaluate((route) => {
-      const boxes = [...route.querySelectorAll('.route-city, .route-far')].map((label) => ({
-        name: label.textContent,
-        box: label.getBoundingClientRect(),
-      }));
-      return boxes.flatMap(({ name, box: a }, i) =>
-        boxes
-          .slice(i + 1)
-          .filter(
-            ({ box: b }) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
-          )
-          .map((other) => `${name} and ${other.name}`),
+/** Goes to a place of the scene, in screens from its start. */
+const goTo = (page: Page, screens: number) =>
+  page.locator('.field-track').evaluate((track, down) => {
+    scrollTo(0, track.getBoundingClientRect().top + scrollY + down * innerHeight);
+  }, screens);
+
+for (const width of [320, 768, 1440]) {
+  test(`the whole name of the section is there at the start, ${width} pixels wide (CA1)`, async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({ viewport: { width, height: 720 } });
+    for (const address of ['/', '/pt-br/', '/es/']) {
+      await page.goto(address);
+      await visit(page, '#field');
+      await goTo(page, 0);
+      const box = await page.locator('#field-title').boundingBox();
+      expect([address, (box?.x ?? -1) >= 0, (box?.x ?? 0) + (box?.width ?? 9999) <= width]).toEqual([
+        address,
+        true,
+        true,
+      ]);
+      await expect(page.locator('#field-title')).toBeInViewport({ ratio: 1 });
+    }
+    await page.close();
+  });
+}
+
+test('the same place of the scroll shows the same picture, down and up (CA3)', async ({ page }) => {
+  await page.goto('/pt-br/');
+  await visit(page, '#field');
+  const picture = () =>
+    page
+      .locator('.field-map')
+      .evaluate((map) =>
+        [
+          '.field-land',
+          '.field-lens',
+          '.field-near',
+          '.field-far',
+          '.field-end',
+          '.field-near-km',
+          '.field-far-km',
+        ]
+          .map((name) => map.querySelector<HTMLElement>(name))
+          .map((part) => `${part?.style.clipPath} ${part?.style.transform} ${part?.textContent}`),
       );
-    });
-    expect([address, touching]).toEqual([address, []]);
+  // One in each part of the scene. Between them it rests while the photos go by.
+  const places = [0.6, 1.2, 1.7, 2.4, 3.4];
+  const seen: string[][] = [];
+  for (const place of places) {
+    await goTo(page, place);
+    await page.waitForTimeout(100);
+    seen.push(await picture());
   }
+  expect(new Set(seen.map(String)).size).toBe(places.length);
+  expect(seen.at(-1)?.at(-1)).toContain('2.147 km');
+  for (const [i, place] of [...places.entries()].reverse()) {
+    await goTo(page, place);
+    await expect.poll(picture).toEqual(seen[i]);
+  }
+});
+
+test('no name inside the lens touches another on the smallest phone', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
+  await page.goto('/pt-br/');
+  await visit(page, '#field');
+  await goTo(page, 1.45);
+  await expect(page.locator('.field-near-km')).toHaveText('115 km');
+  const touching = await page.locator('.field-lens').evaluate((lens) => {
+    const boxes = [...lens.querySelectorAll('.field-home, .field-km')].map((label) =>
+      label.getBoundingClientRect(),
+    );
+    return boxes.some((a, i) =>
+      boxes
+        .slice(i + 1)
+        .some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom),
+    );
+  });
+  expect(touching).toBe(false);
   await page.close();
 });
 
@@ -109,7 +174,10 @@ test.describe('with reduced motion', () => {
       .click();
 
     await expect(place(page, /João Pessoa/).getByRole('img', { name: /office kitchen/ })).toBeVisible();
-    await expect(page.locator('#field canvas')).toHaveCount(0);
+    await expect(page.locator('.field-stops canvas')).toHaveCount(0);
+    // The country is finished: both trips are drawn, and the lens is open.
+    await expect(page.locator('.field-near-km')).toHaveText('115 km');
+    await expect(page.locator('.field-far-km')).toHaveText('2,147 km');
   });
 });
 
@@ -125,5 +193,7 @@ test.describe('without JavaScript', () => {
     ).toBeVisible();
     await expect(place(page, /São Paulo/).getByRole('link', { name: 'Ver a lista oficial' })).toBeVisible();
     await expect(page.locator('#field .drafted-cover').first()).toHaveCSS('clip-path', /100%\)$/);
+    await expect(page.locator('#field-title')).toBeVisible();
+    await expect(page.locator('.field-map')).toBeHidden();
   });
 });

@@ -1,4 +1,5 @@
 export { Characters, type Picture } from './components/characters';
 export { Resolution } from './components/resolution';
 export { createFace, type Face, type Writing } from './model/face';
-export { decodeGrid, type PortraitGrid } from './model/grid';
+export { CELL_ASPECT, decodeGrid, type PortraitGrid } from './model/grid';
+export { type Letter, loadLetters, writeLetters } from './model/letters';

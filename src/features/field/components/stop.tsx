@@ -6,7 +6,7 @@ import type { FieldContent, Photo, Stop as StopContent } from '../index.server';
 import { bringForward } from '../model/order';
 
 /** Size of a photo on the page, so the browser picks the right file: large first, and then small. */
-const SIZES = { large: '(min-width: 1024px) 528px, 100vw', small: '(min-width: 1024px) 168px, 33vw' };
+const SIZES = { large: '(min-width: 1024px) 480px, 100vw', small: '(min-width: 1024px) 90px, 33vw' };
 const [WIDTH, HEIGHT] = [1200, 900];
 
 type StopProps = {

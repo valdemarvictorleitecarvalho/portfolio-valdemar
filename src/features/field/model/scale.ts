@@ -11,6 +11,3 @@ export function distance(from: Place, to: Place): number {
   const along = Math.sin((b - a) / 2) ** 2;
   return 2 * EARTH_RADIUS * Math.asin(Math.sqrt(along + Math.cos(a) * Math.cos(b) * across));
 }
-
-/** Where home is on a line that goes from the farthest place in the west to the farthest one in the east. */
-export const homeAt = (west: number, east: number) => west / (west + east);
