@@ -30,9 +30,9 @@ export const es: PracticeText = {
   },
   autofix: {
     title: 'El modelo describe, el código decide',
-    text: 'En VTEX estoy construyendo dk-pr-auto-fix, una GitHub App que corrige comentarios pequeños de revisión sin salir del pull request. El modelo escribe un plan. Reglas en código deciden si puede ejecutarse, así que un texto dentro del pull request no puede aprobarse a sí mismo.',
+    text: 'En VTEX estoy construyendo dk-pr-auto-fix, una GitHub App que corrige comentarios pequeños de revisión sin salir del pull request. El modelo escribe un plan. Reglas en código deciden si puede ejecutarse, así que un texto dentro del pull request no puede aprobarse a sí mismo. Lo que es riesgoso, como seguridad y dependencias, ni siquiera llega al modelo.',
     status:
-      'En curso. Hoy lee los comandos y responde. Los planes y las correcciones vienen después, y funcionarán así.',
+      'En curso. Hoy recibe eventos reales de GitHub, reconoce los comandos, ignora los repetidos y responde. Los planes y las correcciones vienen después, y funcionarán así.',
     you: 'Tú',
     comment: 'Comenta en el pull request',
     send: 'Comentar',

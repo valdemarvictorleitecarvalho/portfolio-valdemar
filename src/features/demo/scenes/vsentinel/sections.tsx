@@ -1,7 +1,7 @@
 import { grow, Part, Reveal, shift, Vignette } from '../../components/vignette';
 import { easeInOut, linear, ramp } from '../../model/timing';
 
-export type Label = 'rule' | 'silence';
+export type Label = 'rule' | 'silence' | 'copies' | 'spare' | 'cost';
 type SceneProps = { labels: Record<Label, string>; again: string };
 
 /** Corners of the shape that stands for the rules, as in the drawing of the system. */
@@ -244,6 +244,44 @@ export function Silence({ labels, again }: SceneProps) {
       </text>
       <text className="v-end" x="320" y="154">
         15 min
+      </text>
+    </Vignette>
+  );
+}
+
+/** A database, as a drum. */
+const drum = (x: number, y: number) =>
+  `M${x} ${y}v56c0 8 16 14 36 14s36 -6 36 -14v-56c0 -8 -16 -14 -36 -14s-36 6 -36 14zM${x} ${y}c0 8 16 14 36 14s36 -6 36 -14`;
+
+/** One database that stops for a while and comes back, with its copies. The second one was never bought. */
+export function Cheap({ labels, again }: SceneProps) {
+  return (
+    <Vignette size={[320, 148]} duration={3.6} again={again}>
+      <path className="v-dashed" d={drum(16, 26)} />
+      <Part pose={(now) => ({ opacity: 1 - ramp(now, 1.5, 0.2, linear) + ramp(now, 2.5, 0.25, linear) })}>
+        <path className="v-ink v-fill-paper" d={drum(16, 26)} />
+        <path className="v-red" style={{ strokeWidth: 3 }} d="M36 66h32" />
+      </Part>
+      {[0, 1, 2].map((i) => (
+        <Part
+          key={i}
+          pose={(now) => {
+            const done = ramp(now, 0.3 + i * 0.35, 0.45, easeInOut);
+            return { transform: shift(-52 * (1 - done), 0), opacity: ramp(now, 0.3 + i * 0.35, 0.15) };
+          }}
+        >
+          <rect className="v-ink v-fill-paper" x={112 + i * 12} y={34 + i * 12} width="34" height="42" />
+        </Part>
+      ))}
+      <path className="v-dashed" d={drum(232, 26)} />
+      <text className="v-middle v-ink-text" x="52" y="138">
+        {labels.cost}
+      </text>
+      <text className="v-middle" x="141" y="138">
+        {labels.copies}
+      </text>
+      <text className="v-middle" x="268" y="138">
+        {labels.spare}
       </text>
     </Vignette>
   );

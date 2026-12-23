@@ -45,3 +45,4 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - `pnpm measure` needs the laptop plugged in. On battery the same commit went from 100 to 77 on the home.
 - The short code on the screens of OckhamLink is the one that the app gives to its link number 1043. The first capture had an invented code of four characters, which the real API would refuse.
 - Data Portal shows its real suggestion of groups before a request. It explains better than anything else why access lives in groups.
+- The documents of VTEX Lab were read to enrich the pages. Only what Valdemar wrote and what the code confirms was used, without names, addresses, results of experiments or anything that is not decided yet.

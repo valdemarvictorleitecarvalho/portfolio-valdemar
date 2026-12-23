@@ -35,7 +35,13 @@ export const ptBr: DemoTexts = {
         person: 'Uma pessoa confere: o que ela encontrou de verdade?',
         metrics: 'As marcas de todos os testes viram as métricas.',
       },
-      labels: { rule: 'regra', silence: 'sem resposta' },
+      labels: {
+        rule: 'regra',
+        silence: 'sem resposta',
+        copies: 'cópias',
+        spare: 'sem reserva',
+        cost: '< US$ 60/mês',
+      },
     },
     ockhamlink: {
       steps: { paste: 'Colar', cut: 'Cortar', link: 'Link', check: 'Conferir' },

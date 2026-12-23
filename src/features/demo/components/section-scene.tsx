@@ -11,7 +11,7 @@ type Drawing = ComponentType<{ labels: never; again: string }>;
 const drawings: Record<string, { problem: Drawing; decisions: readonly Drawing[]; result: Drawing }> = {
   vsentinel: {
     problem: vsentinel.Problem,
-    decisions: [vsentinel.Port, vsentinel.Clock, vsentinel.Silence],
+    decisions: [vsentinel.Port, vsentinel.Clock, vsentinel.Silence, vsentinel.Cheap],
     result: vsentinel.Result,
   },
   ockhamlink: {

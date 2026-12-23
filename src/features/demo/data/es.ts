@@ -35,7 +35,13 @@ export const es: DemoTexts = {
         person: 'Una persona revisa: ¿qué encontró de verdad?',
         metrics: 'Las marcas de todas las pruebas se vuelven las métricas.',
       },
-      labels: { rule: 'regla', silence: 'sin respuesta' },
+      labels: {
+        rule: 'regla',
+        silence: 'sin respuesta',
+        copies: 'copias',
+        spare: 'sin reserva',
+        cost: '< US$ 60/mes',
+      },
     },
     ockhamlink: {
       steps: { paste: 'Pegar', cut: 'Cortar', link: 'Enlace', check: 'Revisar' },

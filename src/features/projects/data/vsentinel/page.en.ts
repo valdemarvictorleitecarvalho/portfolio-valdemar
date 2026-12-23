@@ -53,6 +53,11 @@ export default {
       text: 'A tool that does not answer in 15 minutes counts as timed out. One that was never asked counts apart, because that is our configuration and not its behavior.',
       cost: 'An answer that takes longer than that looks like silence.',
     },
+    {
+      title: 'Cheap before always on',
+      text: 'Asking for a review already means waiting, so a few minutes offline do not spoil an experiment. That is why I chose a single database, with backups, and a small cache, instead of two of everything. The cloud stays under 60 dollars a month.',
+      cost: 'If the machine of the database goes down, VSentinel waits for it to come back.',
+    },
   ],
   result:
     'The backend was written test first and has 98% test coverage. Six AI tools use the same port: CodeRabbit, Copilot, Qodo, Gemini, Greptile and Cursor Bugbot.',

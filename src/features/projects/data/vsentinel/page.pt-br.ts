@@ -53,6 +53,11 @@ export default {
       text: 'Uma ferramenta que não responde em 15 minutos conta como sem resposta. Uma que nunca foi chamada conta separado, porque isso é configuração nossa e não comportamento dela.',
       cost: 'Uma resposta que demora mais do que isso parece silêncio.',
     },
+    {
+      title: 'Barato antes de sempre no ar',
+      text: 'Pedir um review já é esperar, então alguns minutos fora do ar não estragam um experimento. Por isso escolhi um banco só, com cópias de segurança, e um cache pequeno, em vez de tudo em dobro. A nuvem fica abaixo de 60 dólares por mês.',
+      cost: 'Se a máquina do banco cair, o VSentinel espera ela voltar.',
+    },
   ],
   result:
     'O backend foi escrito com os testes primeiro e tem 98% de cobertura. Seis ferramentas de IA usam a mesma porta: CodeRabbit, Copilot, Qodo, Gemini, Greptile e Cursor Bugbot.',

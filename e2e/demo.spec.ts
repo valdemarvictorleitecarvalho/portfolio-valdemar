@@ -2,10 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
 const demos = [
-  { slug: 'vsentinel', title: 'VSentinel', presses: 9 },
-  { slug: 'ockhamlink', title: 'OckhamLink', presses: 7 },
-  { slug: 'data-portal', title: 'Data Portal', presses: 6 },
-  { slug: 'tiabete', title: 'TiaBete', presses: 7 },
+  { slug: 'vsentinel', title: 'VSentinel', presses: 9, drawings: 6 },
+  { slug: 'ockhamlink', title: 'OckhamLink', presses: 7, drawings: 5 },
+  { slug: 'data-portal', title: 'Data Portal', presses: 6, drawings: 5 },
+  { slug: 'tiabete', title: 'TiaBete', presses: 7, drawings: 5 },
 ];
 
 /** Opens the page as in a second look, when nothing plays by itself. */
@@ -189,14 +189,14 @@ test('pressing the app during the demonstration takes it over', async ({ page })
   await expect(page.getByRole('button', { name: 'Back to watching' })).toBeVisible();
 });
 
-for (const { slug, title } of demos) {
+for (const { slug, title, drawings: count } of demos) {
   test(`the small drawings of ${title} move one at a time and end as they are drawn (CA9)`, async ({
     page,
   }) => {
     test.setTimeout(60_000);
     await page.goto(`/work/${slug}/`);
     const drawings = page.locator('.vignette');
-    await expect(drawings).toHaveCount(5);
+    await expect(drawings).toHaveCount(count);
     for (const drawing of await drawings.all()) {
       await drawing.evaluate((element) => element.scrollIntoView({ block: 'center' }));
       await expect(drawing.locator('.vignette-again')).toHaveAttribute('data-on', 'true', {
@@ -229,7 +229,7 @@ test('with reduced motion there is only the cover (CA9)', async ({ page }) => {
   await expect(page.locator('.work-cover-main')).toBeVisible();
   await expect(page.locator('.work-frame').getByText('Sample data')).toBeVisible();
   await expect(page.locator('.demo-stage, .demo-pause, .vignette-again')).toHaveCount(0);
-  await expect(page.locator('.vignette svg')).toHaveCount(5);
+  await expect(page.locator('.vignette svg')).toHaveCount(6);
 });
 
 test.describe('without JavaScript', () => {
