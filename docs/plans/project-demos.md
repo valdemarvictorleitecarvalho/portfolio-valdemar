@@ -4,7 +4,7 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 
 - [x] D1: Prototype, kept in `docs/private/` since it is thrown away. The first one (films) was refused, the second one (demonstrations) was approved
       Covers: R1 to R7        Test: Valdemar used it
-- [ ] D2: States of the apps. A script turns the pictures of a path into one image for each screen and one small part for each change
+- [x] D2: States of the apps. A script turns the pictures of a path into one image for each screen and one small part for each change
       Covers: R3, R12 / CA11        Test: `pnpm test generate-demo`
       Likely files: `scripts/generate-demo.ts`, `src/features/demo/data/*`
 - [ ] D3: The time, and VSentinel on a wide screen: watch, take over, pause, drag, see again
