@@ -74,11 +74,11 @@ describe('buildPage', () => {
 describe.each(enabledLocales)('the pages in %s', (locale) => {
   const withPage = projectsFor(locale).filter(({ hasPage }) => hasPage);
 
-  it('are the ones of VSentinel and TiaBete, and lead to each other', () => {
-    expect(withPage.map(({ slug }) => slug)).toEqual(['vsentinel', 'tiabete']);
-    expect(pageFor(locale, 'vsentinel')?.next?.slug).toBe('tiabete');
+  it('are one for each project, and the last one leads back to the first', () => {
+    expect(withPage.map(({ slug }) => slug)).toEqual(['vsentinel', 'ockhamlink', 'data-portal', 'tiabete']);
+    expect(pageFor(locale, 'vsentinel')?.next?.slug).toBe('ockhamlink');
     expect(pageFor(locale, 'tiabete')?.next?.slug).toBe('vsentinel');
-    expect(pageFor(locale, 'data-portal')).toBeUndefined();
+    expect(pageFor(locale, 'nothing')).toBeUndefined();
   });
 
   it('credit the author of the assistant of TiaBete (R6)', () => {

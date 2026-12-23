@@ -14,7 +14,7 @@ A fast, memorable, static site that opens with "Software Engineer" and backs it 
 
 - WebGL and Three.js. The orbit uses CSS perspective.
 - A writing or RFC section, a contact form, a custom domain.
-- Full pages for OckhamLink and Data Portal (home cards only).
+- Full pages for OckhamLink and Data Portal (home cards only). Added after v1, on 2026-12-23: see `project-demos.md`.
 - AtalJudge and Curativapp. VTEX source code snippets.
 
 ## Requirements

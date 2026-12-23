@@ -67,7 +67,8 @@
   --text-title: clamp(44px, 5vw, 72px);
   --text-title--line-height: 0.98;
   --text-title--letter-spacing: -0.035em;
-  --text-project: clamp(48px, 11vw, 144px);
+  /* The longest name, OckhamLink, fits a screen of 320 pixels. */
+  --text-project: clamp(40px, 6px + 10.6vw, 144px);
   --text-name: clamp(56px, 14vw, 192px);
   --text-name--line-height: 0.86;
   --text-name--letter-spacing: -0.045em;

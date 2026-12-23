@@ -2,9 +2,10 @@ import type { ProjectText } from '../../model/project';
 
 export default {
   summary:
-    'Descubrimiento y gobierno de datos en VTEX, para 1.109 usuarios en 250 grupos. Hice el frontend en React e integré el agente de IA.',
+    'Descubrimiento y gobernanza de datos en VTEX, para 1.109 usuarios en 250 grupos. Hice el frontend en React e integré el agente de IA.',
   screens: {
-    agent: 'El agente de IA respondiendo qué tablas tienen ventas diarias, junto a los accesos del portal.',
+    agent:
+      'El agente de IA respondiendo qué grupos de acceso encajan con la persona, junto a los accesos del portal.',
     tables: 'La lista de tablas de datos, con búsqueda y descripciones.',
     groups: 'La lista de grupos de acceso y cuántas tablas tiene cada uno.',
   },
