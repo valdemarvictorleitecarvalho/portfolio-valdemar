@@ -23,6 +23,13 @@ const never = () => () => {};
 /** The decisions are close to each other, and three drawings at once would explain nothing. */
 const turns = createTurns<Clock>();
 
+/** A clock at the first moment, so the drawing is never seen finished before it starts. */
+function startingClock(score: Score): Clock {
+  const clock = createClock(score);
+  clock.change((moment) => jump(score, { ...moment, playing: true }, 0));
+  return clock;
+}
+
 type VignetteProps = {
   /** Size of the drawing, in its own pixels. */
   size: readonly [width: number, height: number];
@@ -44,7 +51,7 @@ export function Vignette({ size: [width, height], duration, again, children }: V
   const near = useNear(root, !reducedMotion);
   const score = useMemo<Score>(() => ({ duration, steps: [0], presses: [] }), [duration]);
   const clock = useMemo<Clock | undefined>(
-    () => (near && !reducedMotion ? createClock(score) : undefined),
+    () => (near && !reducedMotion ? startingClock(score) : undefined),
     [score, near, reducedMotion],
   );
   const over = useSyncExternalStore(
@@ -57,7 +64,6 @@ export function Vignette({ size: [width, height], duration, again, children }: V
     const element = root.current;
     if (!element || !clock) return;
     let seen = false;
-    clock.change((moment) => jump(score, { ...moment, playing: true }, 0));
     const stop = runWhileVisible(element, (_, step) => {
       if (isOver(score, clock.get())) turns.leave(clock);
       else if (seen && turns.take(clock)) clock.tick(step);
