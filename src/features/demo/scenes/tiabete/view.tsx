@@ -5,7 +5,7 @@ import { Screen } from '../../components/screen';
 import type { DemoModule, ViewProps } from '../../components/view';
 import states from '../../data/tiabete/states.generated.json';
 import type { Layout } from '../../model/scene';
-import type { Rect, States } from '../../model/states';
+import { type Rect, statesOf } from '../../model/states';
 import { easeInOut, easeSoft, linear, ramp } from '../../model/timing';
 import {
   APP,
@@ -30,18 +30,19 @@ import {
 } from './score';
 import './tiabete.css';
 
-const { images } = states as unknown as States;
-const addresses = import.meta.glob<string>('../../data/tiabete/*.avif', {
-  eager: true,
-  query: '?url&no-inline',
-  import: 'default',
-});
-const addressOf = (state: string) => addresses[`../../data/tiabete/${state}.avif`] ?? '';
+const { addresses, stateOf } = statesOf(
+  states,
+  import.meta.glob<string>('../../data/tiabete/*.avif', {
+    eager: true,
+    query: '?url&no-inline',
+    import: 'default',
+  }),
+);
 const SCREEN: Rect = [0, 0, APP.width, APP.height];
 const presses = Object.values(PRESS);
 
 /** A state of the app, or the part of it that a press changed. */
-const State = ({ name }: { name: string }) => <Screen src={addressOf(name)} rect={images[name] ?? SCREEN} />;
+const State = ({ name }: { name: string }) => <Screen {...stateOf(name)} />;
 
 /** An app with its middle in the middle of the stage, which is how `phoneStyle` measures its place. */
 const centred = (layout: Layout) => ({
@@ -168,7 +169,8 @@ const ANSWER = ['asked', 'answer1', 'answer2', 'answer3', 'answer4', 'answer5'];
 
 /** The question is typed letter by letter, and the answer explains without a diagnosis. */
 function Assistant() {
-  const [left, top, width, height] = images.question ?? SCREEN;
+  const { src, rect } = stateOf('question');
+  const [left, top, width, height] = rect;
   return (
     <Page show={[PRESS.assistant + 0.03]}>
       <State name="assistant" />
@@ -184,7 +186,7 @@ function Assistant() {
           return { clipPath: `inset(0 ${right}px ${top + height - QUESTION.bottom}px 0)` };
         }}
       >
-        <Screen src={addressOf('question')} rect={[0, 0, width, height]} />
+        <Screen src={src} rect={[0, 0, width, height]} />
       </Layer>
       {ANSWER.map((name, i) => (
         <Layer key={name} show={[PRESS.send + 0.02 + i * 0.36]}>
@@ -277,7 +279,7 @@ function View({ layout, covers }: ViewProps) {
             };
           }}
         >
-          <img className="food-photo" src={addressOf(food.name)} alt="" draggable={false} />
+          <img className="food-photo" src={stateOf(food.name).src} alt="" draggable={false} />
         </Layer>
       ))}
       <Layer show={[3.2, 16.3]}>
@@ -292,6 +294,6 @@ export const demo: DemoModule = {
   names: { steps: ['glucose', 'meal', 'day', 'question'], presses: Object.keys(PRESS) },
   kind: 'pen',
   curve: timeCurve,
-  images: Object.values(addresses),
+  images: addresses,
   View,
 };

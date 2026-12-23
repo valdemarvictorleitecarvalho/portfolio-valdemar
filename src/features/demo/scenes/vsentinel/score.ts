@@ -1,16 +1,14 @@
 import type { Point } from '@/shared/lib/projection';
 import states from '../../data/vsentinel/states.generated.json';
 import type { Score } from '../../model/player';
-import { boxAround, cornersOf, type DemoWords, type Layout, type Scene } from '../../model/scene';
+import type { DemoWords, Layout, Scene } from '../../model/scene';
 import type { Rect, States } from '../../model/states';
 import { easeInOut, linear, ramp, track } from '../../model/timing';
+import { COVER, createWindow, middleOf, NO_MARGIN, SIZE } from '../../model/window';
 
 type Place =
   'newTest' | 'repository' | 'first' | 'second' | 'third' | 'run' | 'logic' | 'resource' | 'compare';
 const { images, places } = states as unknown as States<'first' | 'second' | 'third', Place>;
-
-/** Size of the app in its own pixels. Every place below is in them. */
-export const APP = { width: 1280, height: 800 };
 
 /** When each thing is pressed. The app changes at that very moment, as the real one does. */
 export const PRESS = {
@@ -64,27 +62,12 @@ export const score: Score = {
 const SCROLL = 260;
 export const scrolled = (now: number) => SCROLL * ramp(now, MOMENT.scroll, 0.9, easeInOut);
 
-type Frame = {
-  /** Space that the window of the app leaves for the explanations. */
-  margin: { left: number; top: number; bottom: number };
-  /** Middle of what is in the window, and how much closer it is. */
-  camera: { x: number; y: number; zoom: number };
-};
-
-const SIZE = { wide: { width: 1104, height: 690 }, tall: { width: 358, height: 420 } };
-
-/** The whole app, as on the cover. On a phone the cover shows its first half, which has a complete chart. */
-const COVER: Record<Layout, Frame['camera']> = {
-  wide: { x: 640, y: 400, zoom: 1104 / 1280 },
-  tall: { x: 179 / 0.525, y: 400, zoom: 0.525 },
-};
-
 const marginAt = {
-  wide: track({ left: 0, top: 0, bottom: 0 }, [
+  wide: track(NO_MARGIN, [
     [0.55, 0.9, { left: 292, top: 36, bottom: 36 }],
-    [MOMENT.leave, 1, { left: 0, top: 0, bottom: 0 }],
+    [MOMENT.leave, 1, NO_MARGIN],
   ]),
-  tall: track({ left: 0, top: 0, bottom: 0 }, [
+  tall: track(NO_MARGIN, [
     [0.55, 0.9, { top: 124 }],
     [MOMENT.leave, 1, { top: 0 }],
   ]),
@@ -115,24 +98,12 @@ const cameraAt = {
   ]),
 };
 
-/** The window of the app at a moment: its margins, its middle on the stage and where the camera is. */
-export function frameAt(layout: Layout, now: number) {
-  const { width, height } = SIZE[layout];
-  const margin = marginAt[layout](now);
-  const middle = {
-    x: margin.left + (width - margin.left) / 2,
-    y: margin.top + (height - margin.top - margin.bottom) / 2,
-  };
-  return { margin, middle, camera: cameraAt[layout](now) };
-}
+export const appWindow = createWindow({
+  wide: { margin: marginAt.wide, camera: cameraAt.wide },
+  tall: { margin: marginAt.tall, camera: cameraAt.tall },
+});
+const { frameAt, toStage, placeOnStage } = appWindow;
 
-/** Where a point of the app is on the stage. */
-export function toStage(layout: Layout, now: number, { x, y }: Point): Point {
-  const { middle, camera } = frameAt(layout, now);
-  return { x: middle.x + (x - camera.x) * camera.zoom, y: middle.y + (y - camera.y) * camera.zoom };
-}
-
-const middleOf = ([x, y, width, height]: Rect): Point => ({ x: x + width / 2, y: y + height / 2 });
 /** Places of the answer are measured before it scrolls. */
 const onScroll = ({ x, y }: Point, now: number): Point => ({ x, y: y - scrolled(now) });
 const scrolledRect = ([x, y, width, height]: Rect): Rect => [x, y - SCROLL, width, height];
@@ -256,15 +227,16 @@ function targetOf(note: NoteName, layout: Layout, now: number): Point {
 }
 
 function sceneFor(layout: Layout): Scene<NoteName> {
-  const place = (rect: Rect, now: number) =>
-    boxAround(cornersOf(rect).map((corner) => toStage(layout, now, corner)));
   return {
     size: SIZE[layout],
     score,
     rest: layout === 'wide' ? { x: 24, y: 250 } : { x: 8, y: 12 },
     spots: (Object.keys(PRESS) as PressName[]).map((name) => {
       const { area, mark = area } = spots[name];
-      return { area: place(area, OPEN[name]), mark: place(mark, OPEN[name]) };
+      return {
+        area: placeOnStage(layout, OPEN[name], area),
+        mark: placeOnStage(layout, OPEN[name], mark),
+      };
     }),
     notes: (Object.keys(TIMES) as NoteName[]).map((name) => ({
       name,

@@ -3,6 +3,8 @@ import { expect, type Page, test } from '@playwright/test';
 
 const demos = [
   { slug: 'vsentinel', title: 'VSentinel', presses: 9 },
+  { slug: 'ockhamlink', title: 'OckhamLink', presses: 7 },
+  { slug: 'data-portal', title: 'Data Portal', presses: 6 },
   { slug: 'tiabete', title: 'TiaBete', presses: 7 },
 ];
 
@@ -202,7 +204,7 @@ for (const { slug, title } of demos) {
       });
       const displaced = await drawing.evaluate(
         (element) =>
-          [...element.querySelectorAll<SVGGElement>('g:not(.v-passing)')].filter((part) => {
+          [...element.querySelectorAll<SVGGElement>('[data-part]:not(.v-passing)')].filter((part) => {
             const { transform, opacity } = getComputedStyle(part);
             const { a, b, c, d, e, f } = new DOMMatrix(transform);
             const moved = [a - 1, b, c, d - 1, e, f].some((value) => Math.abs(value) > 0.01);

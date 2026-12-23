@@ -1,0 +1,76 @@
+/* The address on the paper, and what is left of it. The measures are of the drawing, as in demo.css. */
+.ockham-address,
+.ockham-count,
+.ockham-code,
+.ockham-whole {
+  font-family: var(--font-code);
+  white-space: nowrap;
+}
+
+/* Each one is a point, with its words around it. */
+.ockham-address > span,
+.ockham-count > span,
+.ockham-code > span,
+.ockham-whole > span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.ockham-piece {
+  display: inline-block;
+}
+
+.ockham-count {
+  color: var(--color-muted);
+}
+
+.ockham-counter {
+  display: flex;
+  line-height: 1.4;
+}
+
+/* A window of one line, with two digits behind it. */
+.ockham-digit {
+  height: 1.4em;
+  overflow: hidden;
+  color: var(--color-redline);
+}
+
+.ockham-digit span {
+  display: block;
+}
+
+.ockham-code {
+  color: var(--color-redline);
+  font-weight: var(--font-weight-strong);
+}
+
+.ockham-blade::before {
+  content: "";
+  position: absolute;
+  top: -110px;
+  left: -2px;
+  width: 4px;
+  height: 220px;
+  background: var(--color-redline);
+}
+
+[data-layout="tall"] .ockham-blade::before {
+  top: -60px;
+  height: 120px;
+}
+
+/* The field of the app cuts the address, so the stage shows all of it. */
+.ockham-whole {
+  width: 480px;
+  height: 40px;
+  margin-left: -240px;
+  border-bottom: 3px solid var(--color-redline);
+  background: var(--color-paper);
+  font-size: 14px;
+}
+
+.ockham-whole > span {
+  top: 50%;
+  left: 50%;
+}

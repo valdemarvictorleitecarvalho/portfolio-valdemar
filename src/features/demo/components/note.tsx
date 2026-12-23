@@ -1,10 +1,10 @@
 import { Fragment, type ReactNode, useRef } from 'react';
 import type { Point } from '@/shared/lib/projection';
 import { leaderPath } from '../model/leader';
-import type { Layout, NoteFacts } from '../model/scene';
+import type { Layout, MarkKind, NoteFacts } from '../model/scene';
 import { easeInOut, ramp } from '../model/timing';
 import { useFrame, within } from './layer';
-import { Mark, type MarkKind } from './mark';
+import { Mark } from './mark';
 
 const LEAVING = 0.3;
 /** Space between the end of the words and the start of the line. */
@@ -68,7 +68,7 @@ export function Note({ from, until, at, target, text, kind, layout, size, instru
     const end = target(now);
     const { x, y } = textEnd.current;
     const start = { x: left + x + GAP, y: top + y };
-    svg.querySelector('path')?.setAttribute('d', leaderPath(start, end, kind === 'pen', layout, size.width));
+    svg.querySelector('path')?.setAttribute('d', leaderPath(start, end, kind, layout, size.width));
     const drawn = ramp(now, from + 0.35, 0.45, easeInOut);
     svg.style.clipPath =
       layout === 'wide'

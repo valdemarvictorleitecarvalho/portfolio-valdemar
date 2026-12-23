@@ -61,6 +61,14 @@
   fill: var(--color-ink);
 }
 
+.vignette .v-red-text {
+  fill: var(--color-redline);
+}
+
+.vignette .v-code {
+  font-family: var(--font-code);
+}
+
 .vignette .v-dots {
   stroke-width: 4;
   stroke-linecap: round;

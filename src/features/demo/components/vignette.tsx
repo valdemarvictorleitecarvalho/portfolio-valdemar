@@ -132,7 +132,7 @@ export function Part({
     element.current.style.opacity = `${opacity}`;
   });
   return (
-    <g ref={element} className={className}>
+    <g ref={element} className={className} data-part="">
       {children}
     </g>
   );

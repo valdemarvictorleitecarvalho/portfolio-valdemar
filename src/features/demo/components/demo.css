@@ -265,6 +265,10 @@
   stroke-linejoin: round;
 }
 
+.demo-mark-dot {
+  fill: var(--color-redline);
+}
+
 /* Keeps the mark clear of what is under it, as the note on the orbit does. */
 .demo-mark-halo {
   stroke: var(--color-paper);

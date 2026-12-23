@@ -9,6 +9,8 @@ import './demo.css';
 
 const modules: Record<string, () => Promise<{ demo: DemoModule }>> = {
   vsentinel: () => import('../scenes/vsentinel/view'),
+  ockhamlink: () => import('../scenes/ockhamlink/view'),
+  'data-portal': () => import('../scenes/data-portal/view'),
   tiabete: () => import('../scenes/tiabete/view'),
 };
 

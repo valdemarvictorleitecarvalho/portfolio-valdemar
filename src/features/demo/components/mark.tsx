@@ -1,7 +1,8 @@
-/** Who points in a demonstration: the lens of an inspection, or the pen that draws a day. */
-export type MarkKind = 'lens' | 'pen';
+import type { ReactNode } from 'react';
+import type { MarkKind } from '../model/scene';
 
-const PAD: Record<MarkKind, number> = { lens: 14, pen: 9 };
+/** Space between what is marked and the mark. */
+const PAD: Record<MarkKind, number> = { lens: 14, pen: 9, cut: 11, route: 9 };
 /** Size of the mark in the legend, where it goes around nothing. */
 const LEGEND = 28;
 
@@ -20,6 +21,46 @@ function loop(width: number, height: number, roundness: number) {
   return `M${points.join('L')}`;
 }
 
+/** Each mark as lines in a box of a width and a height. `small` is the one of the legend. */
+const SHAPES: Record<MarkKind, (width: number, height: number, small: boolean) => ReactNode> = {
+  lens: (w, h, small) => {
+    const tick = small ? 8 : 11;
+    return (
+      <>
+        <rect x="3" y="3" width={w - 6} height={h - 6} rx={(h - 6) / 2} />
+        <path
+          d={`M${w / 2} -5V${tick}M${w / 2} ${h - tick}V${h + 5}M-5 ${h / 2}H${tick}M${w - tick} ${h / 2}H${w + 5}`}
+        />
+      </>
+    );
+  },
+  pen: (w, h, small) => <path d={loop(w, h, small ? 1 : 0.62)} />,
+  // The marks that a printer follows to trim a sheet.
+  cut: (w, h, small) => {
+    const arm = small ? 8 : 13;
+    const corners = [
+      `M2 ${arm}V2H${arm}`,
+      `M${w - arm} 2H${w - 2}V${arm}`,
+      `M${w - 2} ${h - arm}V${h - 2}H${w - arm}`,
+      `M${arm} ${h - 2}H2V${h - arm}`,
+    ];
+    return <path d={small ? `${corners.join('')}M9 ${h - 9}L${w - 9} 9` : corners.join('')} />;
+  },
+  // A stop of the route, which arrives from the left.
+  route: (w, h, small) =>
+    small ? (
+      <>
+        <circle cx={w / 2} cy={h / 2} r="9" />
+        <circle className="demo-mark-dot" cx={w / 2} cy={h / 2} r="3" />
+      </>
+    ) : (
+      <>
+        <rect x="2" y="2" width={w - 4} height={h - 4} rx="10" />
+        <circle className="demo-mark-dot" cx="2" cy={h / 2} r="5" />
+      </>
+    ),
+};
+
 type MarkProps = {
   kind: MarkKind;
   /** Size of what is marked. Without it, the mark is the one of the legend. */
@@ -33,18 +74,7 @@ export function Mark({ kind, width, height }: MarkProps) {
   const pad = small ? 0 : PAD[kind];
   const w = (width ?? LEGEND) + pad * 2;
   const h = (height ?? LEGEND) + pad * 2;
-  const tick = small ? 8 : 11;
-  const shape =
-    kind === 'pen' ? (
-      <path d={loop(w, h, small ? 1 : 0.62)} />
-    ) : (
-      <>
-        <rect x="3" y="3" width={w - 6} height={h - 6} rx={(h - 6) / 2} />
-        <path
-          d={`M${w / 2} -5V${tick}M${w / 2} ${h - tick}V${h + 5}M-5 ${h / 2}H${tick}M${w - tick} ${h / 2}H${w + 5}`}
-        />
-      </>
-    );
+  const shape = SHAPES[kind](w, h, small);
   return (
     <svg
       className="demo-mark"

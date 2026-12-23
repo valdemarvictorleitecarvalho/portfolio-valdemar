@@ -3,25 +3,26 @@ import { at, boxed, Layer, useFrame } from '../../components/layer';
 import { Pointer } from '../../components/pointer';
 import { Piece, Screen } from '../../components/screen';
 import type { DemoModule, ViewProps } from '../../components/view';
+import { cameraPose, Window } from '../../components/window';
 import states from '../../data/vsentinel/states.generated.json';
 import type { Layout } from '../../model/scene';
-import type { Rect, States } from '../../model/states';
+import { type Rect, statesOf } from '../../model/states';
 import { easeInOut, linear, ramp } from '../../model/timing';
-import { APP, frameAt, lensAt, MOMENT, PRESS, pointerAt, scenes, scrolled } from './score';
+import { APP } from '../../model/window';
+import { appWindow, lensAt, MOMENT, PRESS, pointerAt, scenes, scrolled } from './score';
 
-const { images } = states as unknown as States;
-const addresses = import.meta.glob<string>('../../data/vsentinel/*.avif', {
-  eager: true,
-  query: '?url&no-inline',
-  import: 'default',
-});
-const addressOf = (state: string) => addresses[`../../data/vsentinel/${state}.avif`] ?? '';
+const { addresses, stateOf } = statesOf(
+  states,
+  import.meta.glob<string>('../../data/vsentinel/*.avif', {
+    eager: true,
+    query: '?url&no-inline',
+    import: 'default',
+  }),
+);
 const presses = Object.values(PRESS);
 
 /** A state of the app, or the part of it that a press changed. */
-const State = ({ name }: { name: string }) => (
-  <Screen src={addressOf(name)} rect={images[name] ?? [0, 0, 0, 0]} />
-);
+const State = ({ name }: { name: string }) => <Screen {...stateOf(name)} />;
 
 /** From the empty test to the button that runs it. Each press adds its part over what was already there. */
 function Test() {
@@ -50,7 +51,8 @@ const LINES: Rect[] = [0, 1, 2].map((i) => [303, 502 + i * 24, 524, 24.5]);
 
 /** The answer of a tool. The header and the menu stay in place, and the rest scrolls under them. */
 function Answer() {
-  const whole = { width: images.answer?.[2] ?? 0, height: images.answer?.[3] ?? 0 };
+  const { src, rect } = stateOf('answer');
+  const whole = { width: rect[2], height: rect[3] };
   return (
     <>
       <div className="demo-page" style={APP}>
@@ -85,8 +87,8 @@ function Answer() {
           />
         </Layer>
       </div>
-      <Piece src={addressOf('answer')} size={whole} rect={[0, 0, APP.width, 57]} />
-      <Piece src={addressOf('answer')} size={whole} rect={[0, 0, 160, APP.height]} />
+      <Piece src={src} size={whole} rect={[0, 0, APP.width, 57]} />
+      <Piece src={src} size={whole} rect={[0, 0, 160, APP.height]} />
     </>
   );
 }
@@ -162,52 +164,17 @@ function Lens({ layout }: { layout: Layout }) {
   );
 }
 
-/** The edges of the window. Each one is a line that moves, because changing the size of a box is slow. */
-function Edges({ layout }: { layout: Layout }) {
-  const { width, height } = scenes[layout].size;
-  const edge = (side: 'left' | 'right' | 'top' | 'bottom') => (now: number) => {
-    const { left, top, bottom } = frameAt(layout, now).margin;
-    const across = side === 'top' || side === 'bottom';
-    const x = side === 'left' ? left : side === 'right' ? width - 1 : 0;
-    const y = side === 'top' ? top : side === 'bottom' ? height - bottom - 1 : 0;
-    return {
-      transform: `translate(${x}px, ${y}px)`,
-      clipPath: across ? `inset(0 0 0 ${left}px)` : `inset(${top}px 0 ${bottom}px 0)`,
-      opacity: Math.min(1, Math.max(left, top) / 24),
-    };
-  };
-  return (
-    <>
-      <Layer className="demo-edge" style={{ width: 1, height }} pose={edge('left')} />
-      <Layer className="demo-edge" style={{ width: 1, height }} pose={edge('right')} />
-      <Layer className="demo-edge" style={{ width, height: 1 }} pose={edge('top')} />
-      <Layer className="demo-edge" style={{ width, height: 1 }} pose={edge('bottom')} />
-    </>
-  );
-}
-
 /**
  * VSentinel is an inspection. The window makes room for the explanations, the camera goes where the hand goes, and
  * everything moves straight.
  */
 function View({ layout, covers }: ViewProps) {
   const cover = covers[0]?.src ?? '';
-  const camera = (now: number) => {
-    const { middle, camera } = frameAt(layout, now);
-    return {
-      transform: at(middle.x - camera.x * camera.zoom, middle.y - camera.y * camera.zoom, camera.zoom),
-    };
-  };
+  const camera = cameraPose(appWindow, layout);
   return (
     <>
       <div className="demo-paper" />
-      <Layer
-        className="demo-window"
-        pose={(now) => {
-          const { left, top, bottom } = frameAt(layout, now).margin;
-          return { clipPath: `inset(${top}px 0 ${bottom}px ${left}px)` };
-        }}
-      >
+      <Window layout={layout} frame={appWindow}>
         <Layer show={[0, MOMENT.answer]} pose={camera}>
           <Layer show={[0, PRESS.newTest]}>
             <Screen src={cover} rect={[0, 0, APP.width, APP.height]} />
@@ -223,7 +190,7 @@ function View({ layout, covers }: ViewProps) {
           className="demo-window"
           show={[MOMENT.answer, PRESS.compare]}
           pose={(now) => {
-            const { middle } = frameAt(layout, now);
+            const { middle } = appWindow.frameAt(layout, now);
             return { clipPath: `circle(${lensAt(layout, now).opened}px at ${middle.x}px ${middle.y}px)` };
           }}
         >
@@ -234,8 +201,7 @@ function View({ layout, covers }: ViewProps) {
         <Layer show={[PRESS.compare]} pose={camera}>
           <Comparison cover={cover} />
         </Layer>
-      </Layer>
-      <Edges layout={layout} />
+      </Window>
       <Lens layout={layout} />
       <Pointer place={(now) => pointerAt(layout, now)} presses={presses} />
     </>
@@ -249,6 +215,6 @@ export const demo: DemoModule = {
     presses: Object.keys(PRESS),
   },
   kind: 'lens',
-  images: Object.values(addresses),
+  images: addresses,
   View,
 };

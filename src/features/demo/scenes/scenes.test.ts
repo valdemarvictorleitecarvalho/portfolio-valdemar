@@ -2,12 +2,18 @@ import { describe, expect, it } from 'vitest';
 import type { Point } from '@/shared/lib/projection';
 import type { Layout, Scene } from '../model/scene';
 import type { Rect } from '../model/states';
+import * as dataPortal from './data-portal/score';
+import * as ockhamlink from './ockhamlink/score';
 import * as tiabete from './tiabete/score';
 import * as vsentinel from './vsentinel/score';
 
 const all: [project: string, layout: Layout, scene: Scene, margin: (now: number) => number][] = [
   ['vsentinel', 'wide', vsentinel.scenes.wide, () => 292],
   ['vsentinel', 'tall', vsentinel.scenes.tall, () => 0],
+  ['ockhamlink', 'wide', ockhamlink.scenes.wide, () => 292],
+  ['ockhamlink', 'tall', ockhamlink.scenes.tall, () => 0],
+  ['data-portal', 'wide', dataPortal.scenes.wide, () => 292],
+  ['data-portal', 'tall', dataPortal.scenes.tall, () => 0],
   ['tiabete', 'wide', tiabete.scenes.wide, () => 0],
   ['tiabete', 'tall', tiabete.scenes.tall, () => 0],
 ];

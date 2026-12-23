@@ -1,3 +1,7 @@
+import type * as dataPortal from '../scenes/data-portal/score';
+import type { Label as DataPortalLabel } from '../scenes/data-portal/sections';
+import type * as ockhamlink from '../scenes/ockhamlink/score';
+import type { Label as OckhamlinkLabel } from '../scenes/ockhamlink/sections';
 import type * as tiabete from '../scenes/tiabete/score';
 import type { Label as TiabeteLabel } from '../scenes/tiabete/sections';
 import type * as vsentinel from '../scenes/vsentinel/score';
@@ -27,6 +31,8 @@ export type DemoTexts = {
   controls: ControlsText;
   projects: {
     vsentinel: vsentinel.Words & { labels: Record<VsentinelLabel, string> };
+    ockhamlink: ockhamlink.Words & { labels: Record<OckhamlinkLabel, string> };
+    'data-portal': dataPortal.Words & { labels: Record<DataPortalLabel, string> };
     tiabete: tiabete.Words & { labels: Record<TiabeteLabel, string> };
   };
 };

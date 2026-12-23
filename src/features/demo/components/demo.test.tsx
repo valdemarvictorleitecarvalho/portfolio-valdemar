@@ -33,7 +33,9 @@ const show = (slug: string) => {
   );
 };
 
-it.each(['vsentinel', 'tiabete'])('brings the controls of %s only when its place is near', async (slug) => {
+const slugs = ['vsentinel', 'ockhamlink', 'data-portal', 'tiabete'];
+
+it.each(slugs)('brings the controls of %s only when its place is near', async (slug) => {
   show(slug);
   expect(screen.getByText('Sample data')).toBeInTheDocument();
   expect(screen.queryByRole('button')).toBeNull();
@@ -45,12 +47,14 @@ it.each(['vsentinel', 'tiabete'])('brings the controls of %s only when its place
 });
 
 it('has every word in each language (CA7)', () => {
-  const [first, ...others] = enabledLocales.map((locale) => demoFor(locale, 'tiabete'));
-  for (const text of others) {
-    expect(Object.keys(text?.words.notes ?? {})).toEqual(Object.keys(first?.words.notes ?? {}));
-    expect(Object.values(text?.words.notes ?? {}).every(Boolean)).toBe(true);
+  for (const slug of slugs) {
+    const [first, ...others] = enabledLocales.map((locale) => demoFor(locale, slug));
+    for (const text of others) {
+      expect(Object.keys(text?.words.notes ?? {})).toEqual(Object.keys(first?.words.notes ?? {}));
+      expect(Object.values(text?.words.notes ?? {}).every(Boolean)).toBe(true);
+    }
   }
-  expect(demoFor('en', 'data-portal')).toBeUndefined();
+  expect(demoFor('en', 'nothing')).toBeUndefined();
 });
 
 it('goes closer than the cover, so it takes the largest image', () => {

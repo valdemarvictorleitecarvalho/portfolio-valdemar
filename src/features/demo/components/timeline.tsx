@@ -1,9 +1,9 @@
-import { type CSSProperties, type KeyboardEvent, useContext, useRef } from 'react';
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useContext, useRef } from 'react';
 import type { View } from '../model/clock';
 import { goToStep, type Score, scrub } from '../model/player';
+import type { MarkKind } from '../model/scene';
 import { linear } from '../model/timing';
 import { ClockContext, useFrame } from './layer';
-import type { MarkKind } from './mark';
 import './timeline.css';
 
 /** How far one arrow of the keyboard goes, in seconds. */
@@ -17,6 +17,21 @@ function pathOf(curve: (now: number) => number, duration: number) {
   });
   return `M${points.join('L')}`;
 }
+
+/** What marks the moment on the line. Without one here, it is a dot. */
+const HEADS: Partial<Record<MarkKind, ReactNode>> = {
+  lens: (
+    <svg viewBox="-16 -16 32 32" aria-hidden="true">
+      <circle r="9" />
+      <path d="M0 -14V-6M0 6V14M-14 0H-6M6 0H14" />
+    </svg>
+  ),
+  cut: (
+    <svg className="demo-blade" viewBox="-16 -16 32 32" aria-hidden="true">
+      <path d="M-7 13L7 -13" />
+    </svg>
+  ),
+};
 
 type TimelineProps = {
   score: Score;
@@ -133,14 +148,7 @@ export function Timeline({ score, view, kind, curve, steps, label }: TimelinePro
           onChange={(event) => go(event.target.valueAsNumber)}
         />
         <div ref={head} className="demo-head" aria-hidden="true">
-          {curve ? (
-            <span />
-          ) : (
-            <svg viewBox="-16 -16 32 32" aria-hidden="true">
-              <circle r="9" />
-              <path d="M0 -14V-6M0 6V14M-14 0H-6M6 0H14" />
-            </svg>
-          )}
+          {HEADS[kind] ?? <span />}
         </div>
       </div>
       {steps.map((name, i) => (

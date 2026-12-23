@@ -1,6 +1,6 @@
 # Demonstrations on the project pages
 
-Status: approved by Valdemar on 2026-12-22, after four rounds of grilling and two prototypes. Extends `portfolio.md`; when they disagree about the project pages, this one wins.
+Status: approved by Valdemar on 2026-12-22, after four rounds of grilling and two prototypes. OckhamLink and Data Portal were added on 2026-12-23, when he asked for their pages. Extends `portfolio.md`; when they disagree about the project pages, this one wins.
 
 ## Context
 
@@ -14,7 +14,6 @@ A visitor watches each app being used, understands what happens at each step, an
 
 ## Out of scope
 
-- Pages for OckhamLink and Data Portal. The system has to accept them later with content only.
 - Running the real apps in the page. The code of VSentinel is private, so the demonstration is made of pictures of its real states.
 - Sound, video files, WebGL, animation libraries, mascots, glows, gradients and new colours.
 - The order of the sections, the interactive system in "How it works" and the "Screens" section.
@@ -22,10 +21,12 @@ A visitor watches each app being used, understands what happens at each step, an
 ## Requirements
 
 - **R1 Demonstration.** In the place of the cover, 20 to 25 seconds long. It starts and ends on the cover.
-- **R2 Two identities.** VSentinel is **an inspection**: the lens leads, and things move straight and exact. TiaBete is **one day, one line**: the pen leads, and things move along a soft curve that never breaks.
+- **R2 One identity for each project.** VSentinel is **an inspection**: the lens leads, and things move straight and exact. TiaBete is **one day, one line**: the pen leads, and things move along a soft curve that never breaks. OckhamLink is **a cut**: what is not needed falls, and what is left finds its place. Data Portal is **a route**: it turns at right angles and stops at each thing that was found.
 - **R3 The app in use.** A pointer goes through a real path, and each press changes the screen as the app does.
   - VSentinel: choose the repository and the tools, run the test, read the comment, mark what it found, compare.
   - TiaBete: see the glucose, register a meal, see it in the day, ask the assistant about a banana.
+  - OckhamLink: paste a long address, cut it, go to the other side and see where a short link leads.
+  - Data Portal: look for a table, open it, ask for access and see the group that already gives it.
 - **R4 Explanations.** Short notes in the margin, each with a red line to the exact place it talks about. No slogans, and nothing flies without a cause in the app.
 - **R5 The visitor can take over.** At any moment, from the control or by pressing the app. The time then stops at each press and waits. The place to press gets the mark of the project (lens or pen), and the margin says what to do, next to the same mark.
 - **R6 Control.** The time is a line of the drawing that can be dragged, with the steps written on it. There is a pause, and a way to see it again. It plays by itself once per visit, when most of it is in view. Scrolling is never held.
@@ -40,6 +41,14 @@ A visitor watches each app being used, understands what happens at each step, an
 | Decision 2 | A message falls, the clock goes around and brings it | The line of the sensor breaks and goes on from the last reading |
 | Decision 3 | Five answers arrive, and one place stays empty until time is over | The pantry goes into the database, and only the matching recipes come out |
 | Result | 100 squares, 98 fill | 389 dots, the pen circles one. Then 143 people |
+
+| Section | OckhamLink | Data Portal |
+| --- | --- | --- |
+| Problem | A long address does not fit on the poster until it is cut | Tables that were everywhere come to one place |
+| Decision 1 | Two requests together, and the counter gives a code to each | People reach tables through a group, and the direct way is the exception |
+| Decision 2 | The link is saved in both directions | Half a link waits for the other half before it is shown |
+| Decision 3 | Files wait on one cloud, a container starts on the other | The next page is there before anyone asks |
+| Result | The app is turned off, the code stays open | 1,109 users and 250 groups, one dot each |
 
 - **R10 Phones.** The same path, framed vertically and closer, with the notes above the app. On a phone the cover is cropped to the same frame, so the demonstration fits in its place.
 - **R11 No motion.** With reduced motion or without JavaScript there is the cover and the last picture of each scene, with no controls. A device that cannot keep up goes to the cover, and can still play it by hand.
@@ -76,6 +85,7 @@ A visitor watches each app being used, understands what happens at each step, an
 
 ## Risks and open questions
 
+- **Q2** The page of Data Portal says that he worked in a team, because the history of the repository shows one.
 - **Q1** The Spanish words need a fluent reader. Valdemar approved the Portuguese ones.
 - **Risk** A real phone was not measured yet. R11 has a way out, but the limit has to be tuned on a device.
 - **Risk** The states are pictures, so they get old when the apps change. The capture is a script, and it can be run again.

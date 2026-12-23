@@ -54,6 +54,21 @@
   background: var(--color-ink);
 }
 
+/* Each step of a cut is a cut, and each step of a route is a stop. */
+.demo-time[data-kind="cut"] .demo-tick {
+  transform: rotate(28deg);
+}
+
+.demo-time[data-kind="route"] .demo-tick {
+  top: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-paper);
+}
+
 /* The curve needs the space, so its marks are under it. */
 .demo-time[data-kind="pen"] .demo-tick {
   top: calc(100% - var(--spacing-2));
@@ -112,6 +127,11 @@
   fill: var(--color-paper);
   stroke: var(--color-redline);
   stroke-width: 2.5;
+}
+
+.demo-head > .demo-blade {
+  stroke-width: 4;
+  stroke-linecap: square;
 }
 
 .demo-head > span {

@@ -59,7 +59,7 @@ test('the next project starts from the top', async ({ page }) => {
   await page.goto('/work/vsentinel/');
   await page.locator('.work-next').click();
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('TiaBete');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('OckhamLink');
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
 
@@ -74,6 +74,8 @@ test('the language menu keeps the visitor on the same project', async ({ page })
 
 for (const [address, colorScheme] of [
   ['/work/vsentinel/', 'light'],
+  ['/work/ockhamlink/', 'dark'],
+  ['/es/work/data-portal/', 'light'],
   ['/pt-br/work/tiabete/', 'dark'],
 ] as const) {
   test(`${address} has no serious accessibility violations`, async ({ page }) => {

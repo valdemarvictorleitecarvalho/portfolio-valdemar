@@ -5,6 +5,12 @@ import type { Rect } from './states';
 /** How the stage is framed. A phone shows less of the app, closer, with the explanations above it. */
 export type Layout = 'wide' | 'tall';
 
+/**
+ * Who leads a demonstration, which is the identity of its motion: the lens of an inspection, the pen that draws a day,
+ * the cut that leaves only what is needed, or the route from a question to its answer.
+ */
+export type MarkKind = 'lens' | 'pen' | 'cut' | 'route';
+
 /** An explanation in the margin: when it is there, where, and the place on the stage that its line goes to. */
 export type NoteFacts = {
   from: number;

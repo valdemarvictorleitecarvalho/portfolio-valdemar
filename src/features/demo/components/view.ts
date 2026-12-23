@@ -1,6 +1,5 @@
 import type { ComponentType } from 'react';
-import type { Layout, Scene } from '../model/scene';
-import type { MarkKind } from './mark';
+import type { Layout, MarkKind, Scene } from '../model/scene';
 
 /** A screen of the cover of the page, as an address. */
 export type Cover = { name: string; src: string };
