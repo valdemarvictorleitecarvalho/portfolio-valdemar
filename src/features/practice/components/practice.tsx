@@ -11,7 +11,6 @@ import type { Step } from '../model/test-run';
 import { Conversation } from './conversation';
 import { Port } from './port';
 import { TestBench } from './test-bench';
-import './practice.css';
 
 type CommitProps = {
   /** Commit message, in the format of Conventional Commits. */

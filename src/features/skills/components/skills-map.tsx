@@ -6,7 +6,6 @@ import { Section } from '@/shared/ui/section';
 import { type LineId, lines, type StationId, stations } from '../data/map';
 import { laneAt, linesAt, MAP, marks, routeOf } from '../model/routes';
 import type { SkillsText } from '../model/skills-text';
-import './skills-map.css';
 
 /** The whole network. The chosen line is drawn over it in red, from its first stop to its last. */
 function Network({ chosen, onPoint }: { chosen: LineId; onPoint: (station: StationId | null) => void }) {

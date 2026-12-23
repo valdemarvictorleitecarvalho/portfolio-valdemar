@@ -33,6 +33,7 @@ test('the footer leads to how the site was made, and the face gains detail', asy
   await expect(page).toHaveURL('/about-this-site/');
 
   const slider = page.getByRole('slider', { name: 'Characters per line' });
+  await expect(slider).toBeVisible();
   const ink = () =>
     page.locator('main canvas').evaluate((canvas: HTMLCanvasElement) => {
       const { data } = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height) ?? {

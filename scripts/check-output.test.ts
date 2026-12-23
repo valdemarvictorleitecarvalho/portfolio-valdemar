@@ -39,6 +39,11 @@ describe('gapsIn', () => {
     expect(gapsIn(page(['en', 'es', 'x-default']), ['en', 'es'])).toEqual([]);
   });
 
+  it('finds a part that only a script would show', () => {
+    const hidden = page(['en', 'x-default']).concat('<div hidden="" id="S:0"><p>Late</p></div>');
+    expect(gapsIn(hidden, ['en'])).toEqual(['a part that is hidden without JavaScript']);
+  });
+
   it('finds what is missing, and a language that is not enabled (CA8)', () => {
     expect(gapsIn('<title>Home</title>', [])).toContain('0 of canonical');
     expect(gapsIn(page(['en', 'es', 'x-default']), ['en'])).toEqual(['hreflang en, es, x-default']);

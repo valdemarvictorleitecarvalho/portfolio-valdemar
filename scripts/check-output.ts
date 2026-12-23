@@ -36,6 +36,8 @@ export function gapsIn(html: string, languages: readonly string[]): string[] {
   need('description', /<meta name="description" content="[^"]+"/);
   need('canonical', /<link rel="canonical" href="https?:[^"]+"/);
   need('image to share', /<meta property="og:image" content="https?:[^"]+"/);
+  // React hides what it sends late, and only a script would show it.
+  if (/<div hidden="" id="S:/.test(html)) gaps.push('a part that is hidden without JavaScript');
   const found = [...html.matchAll(/rel="alternate" hreflang="([^"]+)"/gi)].map(([, language]) => language);
   if (found.toString() !== [...languages, 'x-default'].toString()) gaps.push(`hreflang ${found.join(', ')}`);
   return gaps;

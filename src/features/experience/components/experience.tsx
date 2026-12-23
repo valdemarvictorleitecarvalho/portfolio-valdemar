@@ -5,7 +5,6 @@ import { tracks } from '../data/tracks';
 import type { ExperienceContent } from '../index.server';
 import { activeIn, monthNumber } from '../model/timeline';
 import { Timeline } from './timeline';
-import './experience.css';
 
 /** Where I worked and studied: a timeline to scale, and what I did in each place. */
 export function Experience({ content: { text, today } }: { content: ExperienceContent }) {

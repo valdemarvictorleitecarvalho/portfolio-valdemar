@@ -6,7 +6,6 @@ import type { prints } from '../data/prints.generated';
 import type { FieldContent } from '../index.server';
 import { Route } from './route';
 import { Stop } from './stop';
-import './field.css';
 
 /** Where the work took Valdemar: a line to scale, and what he saw in each place. */
 export function Field({ content }: { content: FieldContent }) {

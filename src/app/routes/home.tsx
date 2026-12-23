@@ -34,6 +34,18 @@ export function loader({ url }: Route.LoaderArgs) {
   };
 }
 
+/** Everything below the first screen. Its HTML is always there, and its code arrives when the visitor is near. */
+const askForParts = () => Promise.all([Practice, Experience, Field, SkillsMap].map((part) => part.preload()));
+
+// The build draws the whole page, so it needs all of them from the start.
+if (import.meta.env.SSR) await askForParts();
+
+/** Only runs when the visitor comes from another page of the site. A link to a part has to find it there. */
+export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
+  const [data] = await Promise.all([serverLoader(), askForParts()]);
+  return data;
+}
+
 /** Home page. */
 export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderData'>) {
   const { home } = useLocale().messages;

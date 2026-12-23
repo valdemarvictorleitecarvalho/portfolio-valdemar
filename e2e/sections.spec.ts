@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
+import { visit } from './live';
 
 /** Goes down the whole page the way a person does, so that everything is drawn. */
 async function readEverything(page: Page) {
@@ -16,6 +17,8 @@ test('the pen turns each drawing into the real thing, and back', async ({ page }
   const cover = page.locator('#practice .drafted-cover').first();
   const cut = () => cover.evaluate((element) => getComputedStyle(element).clipPath);
 
+  await visit(page, '#practice .drafted');
+  await page.locator('#practice-title').evaluate((title) => title.scrollIntoView({ block: 'end' }));
   await expect.poll(cut).toBe('inset(0px 0px 0px 0%)');
   await page.locator('#practice .piece').first().scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollBy(0, innerHeight / 2));
@@ -25,7 +28,7 @@ test('the pen turns each drawing into the real thing, and back', async ({ page }
 test('the red line of the timeline follows the mouse and the keyboard', async ({ page }) => {
   await page.goto('/');
   const line = page.getByRole('slider', { name: 'Month' });
-  await line.scrollIntoViewIfNeeded();
+  await visit(page, '#experience input');
   const box = await line.boundingBox();
   if (!box) throw new Error('The timeline is not on the page');
 
@@ -39,6 +42,7 @@ test('the red line of the timeline follows the mouse and the keyboard', async ({
 
 test('a plug lands in the port', async ({ page }) => {
   await page.goto('/');
+  await visit(page, '.port');
   await page.locator('.port-plug', { hasText: 'Greptile' }).click();
 
   const distance = () =>
@@ -52,6 +56,7 @@ test('a plug lands in the port', async ({ page }) => {
 
 test('a line of the map leads to its project', async ({ page }) => {
   await page.goto('/');
+  await visit(page, '.map-line');
   await page.locator('.map-line', { hasText: 'OckhamLink' }).click();
   await page.locator('#skills').getByRole('link', { name: 'See the project' }).click();
 
