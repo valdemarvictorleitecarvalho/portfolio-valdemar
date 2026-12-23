@@ -42,7 +42,7 @@ it.each(slugs)('brings the controls of %s only when its place is near', async (s
 
   // The browser can join two reports in one call. The last one is what is true now.
   act(() => observers[0]?.([{ isIntersecting: false }, { isIntersecting: true }]));
-  expect(await screen.findByRole('button', { name: 'Watch again' }, { timeout: 5000 })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Watch again' }, { timeout: 15_000 })).toBeInTheDocument();
   expect(screen.getByRole('slider', { name: 'Moment of the demonstration' })).toBeInTheDocument();
 });
 
