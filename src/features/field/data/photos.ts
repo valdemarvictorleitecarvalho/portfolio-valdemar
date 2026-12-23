@@ -15,7 +15,7 @@ export type PhotoSource = {
 /** Every photo of the section. Whoever appears in them agreed to it. */
 export const photos = {
   campus: { file: 'cm.png', crop: [100, 0, 1010], me: [0.44, 0.225] },
-  usp: { file: 'valdemarusp.jpeg', crop: [0, 740, 902], me: [0.79, 0.43] },
+  usp: { file: 'valdemarusp.jpeg', crop: [0, 740, 902], me: [0.755, 0.475] },
   claro: { file: 'clarohq.png', crop: [0, 0, 1200] },
   coding: { file: 'coding.png', crop: [150, 0, 700] },
   talk: {
