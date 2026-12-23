@@ -35,8 +35,14 @@ function Figure({ screen, sizes }: { screen: ProjectScreen; sizes: string }) {
   );
 }
 
+type ProjectPageViewProps = {
+  page: ProjectPage;
+  /** Goes over the cover, inside a box with the same width, and brings its own note about the data. */
+  demo?: ReactNode;
+};
+
 /** The story of a project: why it exists, how it works, what we decided and what came out of it. */
-export function ProjectPageView({ page }: { page: ProjectPage }) {
+export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
   const { locale, messages } = useLocale();
   const { work: text, projects } = messages;
   const { project, gallery, next } = page;
@@ -86,23 +92,26 @@ export function ProjectPageView({ page }: { page: ProjectPage }) {
       </header>
 
       {cover && (
-        <div className="work-cover" data-upright={upright || undefined}>
-          {(upright ? [cover, ...others] : [cover]).map(({ name, src, srcSet, alt, width, height }, i) => (
-            <img
-              key={name}
-              className={i === 0 ? 'work-cover-main' : undefined}
-              src={src}
-              srcSet={srcSet}
-              sizes={upright ? '(width >= 1200px) 260px, 45vw' : '(width >= 1200px) 1104px, 100vw'}
-              alt={alt}
-              width={width}
-              height={height}
-              fetchPriority={i === 0 ? 'high' : undefined}
-            />
-          ))}
+        <div className="work-frame">
+          <div className="work-cover" data-upright={upright || undefined}>
+            {(upright ? [cover, ...others] : [cover]).map(({ name, src, srcSet, alt, width, height }, i) => (
+              <img
+                key={name}
+                className={i === 0 ? 'work-cover-main' : undefined}
+                src={src}
+                srcSet={srcSet}
+                sizes={upright ? '(width >= 1200px) 260px, 45vw' : '(width >= 1200px) 1104px, 100vw'}
+                alt={alt}
+                width={width}
+                height={height}
+                fetchPriority={i === 0 ? 'high' : undefined}
+              />
+            ))}
+          </div>
+          {demo ??
+            (project.sampleData && <p className="mt-3 text-muted text-small">{projects.sampleData}</p>)}
         </div>
       )}
-      {project.sampleData && <p className="mt-3 text-muted text-small">{projects.sampleData}</p>}
 
       <div className="work-body">
         <SectionNav label={text.contents} sections={sections} />

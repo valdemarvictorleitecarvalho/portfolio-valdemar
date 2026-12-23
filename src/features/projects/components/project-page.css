@@ -37,14 +37,39 @@
   color: var(--color-muted);
 }
 
-.work-cover {
-  display: grid;
-  gap: var(--spacing-4);
+/* The demonstration goes over the cover, so both share this box. */
+.work-frame {
+  position: relative;
   margin-top: var(--spacing-12);
 }
 
+.work-cover {
+  display: grid;
+  gap: var(--spacing-4);
+}
+
+/* The space between them is part of the drawing of the demonstration, so it shrinks with the rest: 16 of 1104. */
 .work-cover[data-upright] {
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(100% * 16 / 1104);
+}
+
+/* On a phone the cover is closer, in the frame of the demonstration. The rest of each screen is in the page. */
+@media (width < 640px) {
+  .work-cover > img {
+    aspect-ratio: 358 / 420;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+
+  .work-cover[data-upright] {
+    grid-template-columns: repeat(2, 1fr);
+    gap: calc(100% * 12 / 358);
+  }
+
+  .work-cover[data-upright] > img {
+    aspect-ratio: 173 / 254;
+  }
 }
 
 .work-cover > img,
@@ -122,10 +147,6 @@
 @media (width >= 1024px) {
   .work-intro {
     grid-template-columns: 7fr 5fr;
-  }
-
-  .work-cover[data-upright] {
-    grid-template-columns: repeat(4, 1fr);
   }
 
   .work-body {

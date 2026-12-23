@@ -1,3 +1,4 @@
+import again from '@phosphor-icons/core/regular/arrow-counter-clockwise.svg?url';
 import arrowLeft from '@phosphor-icons/core/regular/arrow-left.svg?url';
 import arrowUpRight from '@phosphor-icons/core/regular/arrow-up-right.svg?url';
 import caretDown from '@phosphor-icons/core/regular/caret-down.svg?url';
@@ -14,6 +15,7 @@ import x from '@phosphor-icons/core/regular/x.svg?url';
 import type { CSSProperties } from 'react';
 
 const icons = {
+  again,
   arrowLeft,
   arrowUpRight,
   caretDown,

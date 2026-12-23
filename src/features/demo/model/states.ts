@@ -12,7 +12,7 @@ export type DemoPath = {
 };
 
 /** What `pnpm demo:build` writes: where each image goes, and where the things that are pressed are. */
-export type States = {
-  images: Record<string, Rect>;
-  places: Record<string, Rect>;
+export type States<Image extends string = string, Place extends string = string> = {
+  images: Record<Image, Rect>;
+  places: Record<Place, Rect>;
 };

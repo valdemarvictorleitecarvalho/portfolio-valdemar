@@ -7,13 +7,13 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - [x] D2: States of the apps. A script turns the pictures of a path into one image for each screen and one small part for each change
       Covers: R3, R12 / CA11        Test: `pnpm test generate-demo`
       Likely files: `scripts/generate-demo.ts`, `src/features/demo/data/*`
-- [ ] D3: The time, and VSentinel on a wide screen: watch, take over, pause, drag, see again
+- [x] D3: The time, and VSentinel, already with its frame for phones: watch, take over, pause, drag, see again
       Covers: R1 to R8, R13 / CA1 to CA7, CA9        Test: `pnpm test demo && pnpm test:e2e demo`
       Likely files: `src/features/demo/{model,hooks,components,scenes}/*`, `docs/adr/0004-*.md`
-- [ ] D4: TiaBete on a wide screen
+- [ ] D4: TiaBete, in both frames
       Covers: R2, R3 / CA1, CA5, CA7        Test: `pnpm test demo && pnpm test:e2e demo`
       Likely files: `src/features/demo/scenes/tiabete/*`
-- [ ] D5: Both on phones, with the cover cropped to the same frame
+- [ ] D5: Both checked on phones, step by step, with the cover cropped to the same frame
       Covers: R10 / CA8        Test: `pnpm test demo && pnpm test:e2e demo`
       Likely files: `src/features/demo/scenes/*`, `src/features/projects/components/project-page.css`
 - [ ] D6: The section scenes of VSentinel: problem, three decisions and result

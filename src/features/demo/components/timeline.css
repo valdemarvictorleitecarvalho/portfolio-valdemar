@@ -1,0 +1,168 @@
+/* The time as a line of a technical drawing, 40 pixels tall, with the names of the steps below it. */
+.demo-time {
+  position: relative;
+  min-width: 0;
+  /* Half of the handle, so it does not leave the space at the ends. */
+  margin-inline: var(--spacing-3);
+}
+
+.demo-line {
+  position: relative;
+  height: calc(var(--spacing-8) + var(--spacing-2));
+}
+
+.demo-line > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.demo-line > .demo-ahead {
+  top: calc(50% - 1px);
+  width: 100%;
+  border-top: 2px dashed var(--color-control);
+}
+
+.demo-line > .demo-piece {
+  top: calc(50% - 1.5px);
+  left: calc(var(--at) * 100%);
+  width: calc(var(--length) * 100%);
+  height: 3px;
+  background: var(--color-ink);
+  transform-origin: left;
+}
+
+.demo-piece[data-on] {
+  background: var(--color-redline);
+}
+
+/* Where something is pressed, like the small divisions of a ruler. */
+.demo-line > .demo-press {
+  top: calc(50% + var(--spacing-1));
+  left: calc(var(--at) * 100%);
+  width: 1px;
+  height: 6px;
+  background: var(--color-control);
+}
+
+.demo-line > .demo-tick {
+  top: calc(50% - 7px);
+  left: calc(var(--at) * 100%);
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  background: var(--color-ink);
+}
+
+/* The curve needs the space, so its marks are under it. */
+.demo-time[data-kind="pen"] .demo-tick {
+  top: calc(100% - var(--spacing-2));
+  height: var(--spacing-3);
+}
+
+.demo-line > .demo-curve {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-control);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.demo-line > .demo-curve[data-done] {
+  stroke: var(--color-redline);
+  stroke-width: 3.5;
+  stroke-dasharray: none;
+  stroke-linejoin: round;
+}
+
+.demo-curve path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* What is dragged is the real input. The handle that is seen only follows it. */
+.demo-line > input {
+  left: calc(var(--spacing-3) * -1);
+  width: calc(100% + var(--spacing-6));
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+/*
+ * As wide as the line, so moving it by a part of itself moves it by the same part of the line. The handle is at its
+ * right end, because what goes out of the page on that side would make it scroll.
+ */
+.demo-line > .demo-head {
+  top: 50%;
+  left: -100%;
+  width: 100%;
+  pointer-events: none;
+}
+
+.demo-head > svg {
+  position: absolute;
+  top: calc(var(--spacing-4) * -1);
+  left: calc(100% - var(--spacing-4));
+  width: var(--spacing-8);
+  height: var(--spacing-8);
+  fill: var(--color-paper);
+  stroke: var(--color-redline);
+  stroke-width: 2.5;
+}
+
+.demo-head > span {
+  position: absolute;
+  top: calc(var(--spacing-2) * -1);
+  left: calc(100% - var(--spacing-2));
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+  border-radius: 50%;
+  background: var(--color-redline);
+  box-shadow: 0 0 0 4px var(--color-paper);
+}
+
+.demo-line > input:focus-visible + .demo-head::after {
+  content: "";
+  position: absolute;
+  top: -20px;
+  left: calc(100% - 20px);
+  width: 40px;
+  height: 40px;
+  outline: 2px solid var(--color-redline);
+}
+
+.demo-step {
+  position: absolute;
+  top: calc(var(--spacing-8) + var(--spacing-2));
+  left: calc(var(--at) * 100%);
+  padding: var(--spacing-1) var(--spacing-2) var(--spacing-1) 0;
+  color: var(--color-muted);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.demo-step[aria-current] {
+  color: var(--color-ink);
+}
+
+@media (hover: hover) {
+  .demo-step:hover {
+    color: var(--color-ink);
+  }
+}
+
+/* On a phone there is room for one name: the step that is on the stage. The line itself goes to the others. */
+@media (width < 640px) {
+  .demo-step {
+    left: 0;
+  }
+
+  .demo-step:not([aria-current]) {
+    display: none;
+  }
+}

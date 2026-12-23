@@ -95,6 +95,8 @@
   --color-line: var(--line);
   --color-grid: var(--grid);
   --color-redline: var(--redline);
+  --color-screen: var(--screen);
+  --color-screen-ink: var(--screen-ink);
 }
 
 :root {
@@ -107,6 +109,9 @@
   --line: #c9d1da;
   --grid: #e3e8ed;
   --redline: #c4122f;
+  /* What is painted over the screens of the projects. The apps are light in both themes. */
+  --screen: #ffffff;
+  --screen-ink: #121a26;
 }
 
 [data-theme="dark"] {
