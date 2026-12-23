@@ -62,7 +62,7 @@ Archivo covers headline and body with one family: expanded and heavy for the nam
 | Small | 14px | 1.45 | 0 | Archivo 500 |
 | Data | 12px | 16px | 0 | Martian Mono 400, width 75 |
 
-Martian Mono is only for the portrait, code and real build data. It is not a decoration for labels. Subset to Latin, the three files total 37 KB: body 18.3, headline 11.0, mono 7.7. Neither font has `↗` or `⌘`, so those are SVG icons.
+Martian Mono is only for the portrait, code and real build data. It is not a decoration for labels. Subset to Latin, the four files total 51 KB: body 18.1, heading 10.9, name 10.7, mono 11.6. The mono has the accents of Portuguese and Spanish, because the years are written with words such as COMPUTAÇÃO. Neither font has `⌘`, so it is an SVG icon.
 
 ### Colour
 
@@ -121,6 +121,22 @@ No boxes or badges. One sentence is lettered along the orbit, like a note on a d
 
 - **Language menu:** [APG menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), navigation variant, because each language is a link. Enter or Space opens it and focuses the first item.
 - **Palette:** [APG combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) with a listbox. Focus stays in the input, arrows move `aria-activedescendant`, Enter runs, Escape closes.
+
+## The parts after the first scene
+
+Second research, 2026-12-23. Question: **why does the page look generated once the first scene ends?** Because each part went back to the same mould. What the audit found, and what replaced it:
+
+| What looked generated | Where it was | What is there now |
+| --- | --- | --- |
+| Title, sentence and box, in every part | How I work, Experience, the page about the site | One large object in each part, and none begins like another |
+| Panels with a border and a dark button | How I work | Code on the page itself, corrected by the pen. A control is a word underlined in red |
+| Rows of a resume between hairlines | Experience | Time written with the names of what filled it, to scale |
+| A small diagram of distances | In the field | Brazil written with the letters of its states |
+| Three equal columns, and a table of scores | The page about the site | The first screen taken apart, and the scores as a sentence |
+| Arrows after links, pills | Everywhere | Plain words |
+| Phrases that balance two halves | Titles | Phrases that say one thing |
+
+What the references have in common: [rauno.me](https://rauno.me) and [ciechanow.ski](https://ciechanow.ski) give each part one object that can be handled, and let the text be short because the object explains. Avoided on purpose: the set of engineering drawings, with numbered sheets, title blocks, blueprint paper and a crosshair as the pointer, which other portfolios already use. Mobbin needs an account, and Spotted in Prod, Igloo Inc. and US Graphics did not load well enough to judge.
 
 ## Skip
 

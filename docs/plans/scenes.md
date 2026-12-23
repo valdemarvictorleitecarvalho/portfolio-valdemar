@@ -20,7 +20,7 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - [x] E6: The page about the site, taken apart
       Covers: R5 / CA7        Test: `pnpm test about && pnpm test:e2e about`
       Likely files: `src/features/about/*`
-- [ ] E7: Everything looked at again, measured and written down
+- [x] E7: Everything looked at again, measured and written down
       Covers: CA9, CA10        Test: `pnpm check && pnpm test:e2e && pnpm measure`
       Likely files: `docs/design/research.md`, `README.md`, `PROGRESS.md`, `AGENTS.md`
 
@@ -35,3 +35,4 @@ Every slice is delegated, as Valdemar chose. Each one ends with a green `pnpm ch
 - A tool is dragged with a mouse or a pen, and touched with a finger, because dragging with a finger would stop the scroll.
 - On the page about the site the scroll takes the screen apart and then gives each layer its turn. On a phone, or in a low window, the drawing stays on top and the texts go by, all of them open.
 - The prototype said that the lens shows three times more characters. It is 336 for each 128, so the text now takes both numbers from the data.
+- The page about the site says that it "opens with" its JavaScript, and not that it "loads" it: the number is the one of the first load, and the parts below arrive later.

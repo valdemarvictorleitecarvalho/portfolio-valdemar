@@ -11,6 +11,8 @@ Portfolio of Valdemar Carvalho. Read `docs/specs/portfolio.md` first: it holds t
 - Use design tokens only (4px base). No magic numbers, no new colours outside `tokens.css`.
 - Animate `transform` and `opacity` only; honour `prefers-reduced-motion`. `clip-path` is allowed for the lens, the pen line and the theme change.
 - Project screens come from `pnpm screens:build <folder>`, with fictional data only. Take them with `captureScreen` (`scripts/capture-screen.ts`), which makes a second picture without the text. The drawing needs both. Never edit the images by hand.
+- The map comes from `pnpm map:build`. Never edit `map.generated.ts` by hand.
+- No mould: no box around content, no pill, no dark button, no arrow after a link, no columns of equal text, no phrase that only balances two halves. A control is a word underlined in red. See `docs/specs/scenes.md`.
 - The states of the demonstrations come from `pnpm demo:build <folder>`, with fictional data only. On their stage everything is a function of the time: no timers, no CSS transitions, no state in React for what moves.
 - Photos of people come from `pnpm photos:build <folder>`, only with their consent and without names. What is private on a photographed screen is hidden there. The originals stay out of git.
 - TiaBete was a semi-finalist in Campus Mobile (102 of 447 projects), never a finalist. The startup Tia Bete is not his.

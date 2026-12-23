@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
 import { homeAddress } from '@/config/locales';
 import { fill, useLocale } from '@/features/i18n';
-import { Icon } from '@/shared/ui/icon';
 import type { Project } from '../model/project';
 
 /** Name, summary and code link of a project. The article around it is labelled by the title. */
@@ -34,7 +33,6 @@ export function ProjectText({
           {code && (
             <a className="link" href={code} aria-label={fill(text.codeOf, { title })}>
               {text.code}
-              <Icon name="arrowUpRight" />
             </a>
           )}
           {sampleData && <p className="text-muted text-small">{text.sampleData}</p>}

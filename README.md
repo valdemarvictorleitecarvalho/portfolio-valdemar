@@ -2,7 +2,7 @@
 
 A static site in three languages. It opens on a portrait written with characters, with my projects orbiting it as drawings. One rule organizes the page: **everything starts as a drawing and becomes real when you look at it.**
 
-How it was decided: [specification](docs/specs/portfolio.md), [plan](docs/plans/portfolio.md), [design research](docs/design/research.md) and [decisions](docs/adr).
+How it was decided: [specification](docs/specs/portfolio.md) and the one of [its scenes](docs/specs/scenes.md), [plan](docs/plans/portfolio.md), [design research](docs/design/research.md) and [decisions](docs/adr).
 
 ## Run it
 
@@ -35,7 +35,7 @@ pnpm build && pnpm preview    # the finished site, at http://127.0.0.1:4173
 3. Add its name to a place in `places.ts`, and its description and caption to `en.ts`, `pt-br.ts` and `es.ts`.
 4. Run `pnpm photos:build <folder>`. It makes the sizes, writes the photo in characters and removes the location.
 
-The distances come from the coordinates in `places.ts`.
+The distances come from the coordinates in `places.ts`. The map is written by `pnpm map:build`, from the outline of the states in `assets/source/brazil.geo.json`. It only has to run again if the size of the letters changes.
 
 ## Add a project
 
@@ -79,9 +79,9 @@ src/app        pages, header, footer and what connects the features
 src/config     languages, portrait, owner and addresses
 src/features   one folder per part of the site. They only talk through index.ts
 src/shared     design tokens, and small pieces that any feature can use
-scripts        what turns photos, screenshots and commits into data, and the checks
+scripts        what turns photos, screenshots, maps and commits into data, and the checks
 ```
 
 ## Credits
 
-[Archivo](https://github.com/Omnibus-Type/Archivo) and [Martian Mono](https://github.com/evilmartians/mono) (OFL), [Phosphor Icons](https://phosphoricons.com) (MIT), [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) (MIT). Food photos in the TiaBete screens come from [Unsplash](https://unsplash.com).
+[Archivo](https://github.com/Omnibus-Type/Archivo) and [Martian Mono](https://github.com/evilmartians/mono) (OFL), [Phosphor Icons](https://phosphoricons.com) (MIT), [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) (MIT). The outline of Brazil comes from [IBGE](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3). Food photos in the TiaBete screens come from [Unsplash](https://unsplash.com).

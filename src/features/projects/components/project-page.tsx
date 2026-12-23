@@ -88,7 +88,7 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
             href={project.code}
             aria-label={fill(projects.codeOf, { title: project.title })}
           >
-            {projects.code} <Icon name="arrowUpRight" />
+            {projects.code}
           </a>
         )}
       </header>

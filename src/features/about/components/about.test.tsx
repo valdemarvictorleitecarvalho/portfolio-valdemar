@@ -20,7 +20,7 @@ describe('About', () => {
   it('says the numbers as one sentence, in the format of the language', () => {
     renderPage(<About content={aboutFor('pt-br')} measured={measured} />, 'pt-br');
     expect(words()).toContain(
-      'Carrega 141 KB de JavaScript, passa em 1.200 testes e tem nota 100 no Lighthouse em um celular simulado.',
+      'Abre com 141 KB de JavaScript, passa em 1.200 testes e tem nota 100 no Lighthouse em um celular simulado.',
     );
     expect(words()).toContain('em 23 de dezembro de 2026.');
   });
