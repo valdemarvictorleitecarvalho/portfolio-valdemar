@@ -106,7 +106,8 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
                 alt={alt}
                 width={width}
                 height={height}
-                fetchPriority={i === 0 ? 'high' : undefined}
+                // On a phone two upright screens share the first row, and either can be the largest thing on it.
+                fetchPriority={i < (upright ? 2 : 1) ? 'high' : undefined}
               />
             ))}
           </div>
