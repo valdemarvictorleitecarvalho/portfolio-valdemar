@@ -59,7 +59,7 @@ export default {
     },
   ],
   result:
-    'Foi selecionado entre 389 times no Campus Mobile, um programa da Claro e da Universidade de São Paulo, e testado com 143 usuários.',
+    'Foi semifinalista do Campus Mobile, um programa da Claro e da Universidade de São Paulo: um dos 102 projetos escolhidos entre 447. Também foi testado com 143 usuários.',
   credit: 'A API do assistente foi escrita por Joaogomesbrandao.',
   screens: {
     meal: 'O registro de uma refeição, com busca e uma lista de alimentos para adicionar.',

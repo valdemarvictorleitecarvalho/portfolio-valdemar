@@ -2,7 +2,7 @@ import type { ProjectText } from '../../model/project';
 
 export default {
   summary:
-    'Una app para el control de la diabetes, seleccionada entre 389 equipos en Campus Mobile y probada con 143 usuarios. Lideré el equipo y diseñé el producto.',
+    'Una app para el control de la diabetes, semifinalista entre 447 proyectos en Campus Mobile y probada con 143 usuarios. Lideré el equipo y diseñé el producto.',
   screens: {
     home: 'Glucosa dentro de la meta, botones para registrar comida o insulina y recetas que combinan con la despensa.',
     recipe: 'Una receta con carbohidratos, proteínas, grasas, fibras y calorías.',

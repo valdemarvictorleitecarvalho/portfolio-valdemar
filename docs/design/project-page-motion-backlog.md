@@ -10,5 +10,5 @@ Ideas kept for later, in order of value:
 2. **Annotations on the screens.** Red notes with a line to the part they explain, one per decision.
 3. **A lens on the cover.** The magnifier of the stage, over the large screen.
 4. **Short recordings.** Muted video of one flow of the app, playing only while it is visible.
-5. **Numbers that count.** Only for numbers of the resume (98%, 389, 143), once, and never as the first thing.
+5. **Numbers that count.** Only for numbers of the resume (98%, 447, 143), once, and never as the first thing.
 6. **From one project to the next.** The outlined name at the end of a page becomes the title of the next one.

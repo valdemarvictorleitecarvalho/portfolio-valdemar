@@ -59,7 +59,7 @@ export default {
     },
   ],
   result:
-    'It was selected among 389 teams for Campus Mobile, a program of Claro and the University of São Paulo, and tested with 143 users.',
+    'It was a semi-finalist in Campus Mobile, a program of Claro and the University of São Paulo: one of 102 projects chosen among 447. It was also tested with 143 users.',
   credit: 'The API of the assistant was written by Joaogomesbrandao.',
   screens: {
     meal: 'Registering a meal, with a search and a list of foods to add.',

@@ -41,7 +41,7 @@ A visitor watches each app being used, understands what happens at each step, an
 | Decision 2 | A message falls, the clock goes around and brings it | The line of the sensor breaks and goes on from the last reading |
 | Decision 3 | Five answers arrive, and one place stays empty until time is over | The pantry goes into the database, and only the matching recipes come out |
 | Decision 4 | One database stops and comes back, with its copies and no spare | |
-| Result | 100 squares, 98 fill | 389 dots, the pen circles one. Then 143 people |
+| Result | 100 squares, 98 fill | 447 dots, 102 get darker and the pen circles one. Then 143 people |
 
 | Section | OckhamLink | Data Portal |
 | --- | --- | --- |

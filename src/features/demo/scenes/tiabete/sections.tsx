@@ -13,7 +13,8 @@ export type Label =
   | 'pantry'
   | 'database'
   | 'app'
-  | 'teams'
+  | 'projects'
+  | 'chosen'
   | 'users';
 type SceneProps = { labels: Record<Label, string>; again: string };
 
@@ -222,27 +223,37 @@ export function Pantry({ labels, again }: SceneProps) {
 }
 
 /** Dots as the round ends of lines with no length, so hundreds of them are one path. */
-const dots = (count: number, columns: number, left: number) =>
-  Array.from(
-    { length: count },
-    (_, i) => `M${left + (i % columns) * 8} ${5 + Math.floor(i / columns) * 8}h0`,
-  ).join('');
-const TEAMS = dots(389, 30, 5);
-const USERS = dots(143, 13, 320);
-/** The team, somewhere among the others. */
-const TEAM = { x: 5 + 17 * 8, y: 5 + 5 * 8 };
+const dots = (list: readonly number[], columns: number, left: number) =>
+  list.map((i) => `M${left + (i % columns) * 8} ${5 + Math.floor(i / columns) * 8}h0`).join('');
+const upTo = (count: number) => Array.from({ length: count }, (_, i) => i);
+const [PROJECTS, CHOSEN, PEOPLE] = [447, 102, 143];
+const COLUMNS = 32;
+/** TiaBete, somewhere among the others. */
+const OURS = 5 * COLUMNS + 17;
+const TEAM = { x: 5 + (OURS % COLUMNS) * 8, y: 5 + Math.floor(OURS / COLUMNS) * 8 };
+const ALL = dots(upTo(PROJECTS), COLUMNS, 5);
+/** Spread without a visible order. 101 shares no divisor with 447, so exactly 102 dots pass, and ours is the first. */
+const SEMIFINALISTS = dots(
+  upTo(PROJECTS).filter((i) => ((i - OURS + PROJECTS) * 101) % PROJECTS < CHOSEN),
+  COLUMNS,
+  5,
+);
+const USERS = dots(upTo(PEOPLE), 13, 320);
 
-/** One dot for each team and for each person who tested the app. The pen finds one among the 389. */
+/** One dot for each project and for each person who tested the app. Some projects are chosen, and the pen finds one. */
 export function Result({ labels, again }: SceneProps) {
   return (
     <Vignette size={[424, 142]} duration={3.8} again={again}>
-      <Reveal from={0} to={240} drawn={(now) => ramp(now, 0.2, 1.1, easeInOut)}>
-        <path className="v-dots" d={TEAMS} />
+      <Reveal from={0} to={262} drawn={(now) => ramp(now, 0.2, 0.9, easeInOut)}>
+        <path className="v-dots" d={ALL} />
       </Reveal>
-      <Part pose={(now) => ({ transform: grow(TEAM.x, TEAM.y, ramp(now, 1.3, 0.3)) })}>
+      <Part pose={(now) => ({ opacity: ramp(now, 1.1, 0.4) })}>
+        <path className="v-dots v-ink" d={SEMIFINALISTS} />
+      </Part>
+      <Part pose={(now) => ({ transform: grow(TEAM.x, TEAM.y, ramp(now, 1.6, 0.3)) })}>
         <circle className="v-fill-red" cx={TEAM.x} cy={TEAM.y} r="4" />
       </Part>
-      <Reveal from={TEAM.x - 14} to={TEAM.x + 14} drawn={(now) => ramp(now, 1.5, 0.5, linear)}>
+      <Reveal from={TEAM.x - 14} to={TEAM.x + 14} drawn={(now) => ramp(now, 1.8, 0.5, linear)}>
         <path
           className="v-red"
           style={{ strokeWidth: 3, strokeLinecap: 'round' }}
@@ -253,11 +264,12 @@ export function Result({ labels, again }: SceneProps) {
         <path className="v-dots v-ink" d={USERS} />
       </Reveal>
       <text x="1" y="134">
-        <tspan className="v-ink-text">389</tspan> {labels.teams}
+        <tspan className="v-ink-text">{PROJECTS}</tspan> {labels.projects}{' '}
+        <tspan className="v-ink-text">{CHOSEN}</tspan> {labels.chosen}
       </text>
       <Part pose={(now) => ({ opacity: ramp(now, 2.3, 0.4) })}>
         <text x="316" y="134">
-          <tspan className="v-ink-text">143</tspan> {labels.users}
+          <tspan className="v-ink-text">{PEOPLE}</tspan> {labels.users}
         </text>
       </Part>
     </Vignette>

@@ -59,7 +59,7 @@ export default {
     },
   ],
   result:
-    'Fue seleccionada entre 389 equipos en Campus Mobile, un programa de Claro y la Universidad de São Paulo, y probada con 143 usuarios.',
+    'Fue semifinalista de Campus Mobile, un programa de Claro y la Universidad de São Paulo: uno de los 102 proyectos elegidos entre 447. También se probó con 143 usuarios.',
   credit: 'La API del asistente la escribió Joaogomesbrandao.',
   screens: {
     meal: 'El registro de una comida, con búsqueda y una lista de alimentos para agregar.',
