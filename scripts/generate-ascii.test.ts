@@ -43,6 +43,29 @@ describe('buildGrids', () => {
     expect(at(0.5, 0.95)).toBeDefined();
   });
 
+  it('removes a shadow as dark as the shirt, and keeps the shirt because it has a texture', async () => {
+    const stripes = Array.from({ length: 10 }, (_, i) => `<rect y="${322 + i * 8}" width="400" height="4"/>`);
+    const image = await sharp(
+      Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
+        <rect width="400" height="400" fill="#e8e8e6"/>
+        <filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>
+        <rect x="70" y="230" width="100" height="100" fill="#6e706e" filter="url(#soft)"/>
+        <rect y="320" width="400" height="80" fill="#4a4e4c"/>
+        <g fill="#6e7270">${stripes.join('')}</g>
+        <ellipse cx="200" cy="190" rx="80" ry="130" fill="#c99d84"/>
+        <ellipse cx="200" cy="90" rx="80" ry="45" fill="#070601"/>
+      </svg>`),
+    )
+      .png()
+      .toBuffer();
+    const { cells, grid, at } = await cellsOf(image);
+    const shirt = cells.filter(({ y }) => y === grid.rows - 2);
+
+    expect(at(0.22, 0.65)).toBeUndefined();
+    expect(at(0.5, 0.6)).toBeDefined();
+    expect(shirt.length).toBeGreaterThan(grid.columns * 0.95);
+  });
+
   it('keeps the order of the tones: hair, shaded skin, lit skin', async () => {
     const { at } = await cellsOf(await photo());
     const [hair = 9, shaded = 9, lit = 0] = [at(0.5, 0.1), at(0.42, 0.45), at(0.58, 0.45)];

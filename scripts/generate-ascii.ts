@@ -20,6 +20,12 @@ const HEIGHT = 800;
 /** The wall is lighter than this and nearly grey. Shadows on it are too, but skin, hair and clothes are not. */
 const WALL_LIGHT = 122;
 const WALL_COLOUR = 22;
+/**
+ * A deep shadow, like the one beside the neck, is as dark as a grey shirt. What tells them apart is that the wall is
+ * smooth. `rough` is how much a pixel differs from the ones around it, on average: under 2 on the wall, and over 3
+ * on the shirt.
+ */
+const SHADOW = { light: 92, rough: 2.6 };
 /** Skin has at least this much colour. Its range of light decides the tones of the face. */
 const SKIN_COLOUR = 28;
 /** Space above the hair, as a fraction of the height. */
@@ -36,8 +42,16 @@ async function filter(plane: Plane, change: (image: Sharp) => Sharp): Promise<Fl
   return Float32Array.from(await image.toColourspace('b-w').raw().toBuffer());
 }
 
+/** How much each pixel differs from its surroundings. The picture has whole numbers, so it is measured enlarged. */
+async function roughnessOf(light: Plane): Promise<Float32Array> {
+  const [size, enlarged] = [3, 8];
+  const around = await filter(light, (image) => image.blur(size));
+  const data = light.data.map((value, i) => Math.abs(value - (around[i] ?? value)) * enlarged);
+  return (await filter({ ...light, data }, (image) => image.blur(size))).map((value) => value / enlarged);
+}
+
 /** Spreads from the borders through everything that looks like wall. Light areas inside the person stay. */
-function findPerson(light: Plane, colour: Float32Array): Float32Array {
+function findPerson(light: Plane, colour: Float32Array, rough: Float32Array): Float32Array {
   const { width, height } = light;
   const person = new Float32Array(width * height).fill(255);
   const queue: number[] = [];
@@ -46,7 +60,9 @@ function findPerson(light: Plane, colour: Float32Array): Float32Array {
 
   let wall = 0;
   for (let i = queue.pop(); i !== undefined; i = queue.pop()) {
-    const isWall = (light.data[i] ?? 0) > WALL_LIGHT && (colour[i] ?? 255) < WALL_COLOUR;
+    const value = light.data[i] ?? 0;
+    const inShadow = value > SHADOW.light && (rough[i] ?? 255) < SHADOW.rough;
+    const isWall = (value > WALL_LIGHT || inShadow) && (colour[i] ?? 255) < WALL_COLOUR;
     if (!isWall || person[i] === 0) continue;
     person[i] = 0;
     wall++;
@@ -114,7 +130,7 @@ export async function buildGrids(
     colour[i] = Math.max(red, green, blue) - Math.min(red, green, blue);
   }
 
-  const found = findPerson(light, colour);
+  const found = findPerson(light, colour, await roughnessOf(light));
   const person = await filter({ data: found, width, height }, (image) => image.median(9).blur(1.6));
   const crop = cropAroundHead({ data: person, width, height });
 
