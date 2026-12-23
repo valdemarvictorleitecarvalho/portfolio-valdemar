@@ -15,7 +15,14 @@ import { serve } from './serve.ts';
  */
 const PORT = 4176;
 const RUNS = 3;
-const PAGES = ['/', '/work/vsentinel/', '/work/tiabete/', '/about-this-site/'];
+const PAGES = [
+  '/',
+  '/work/vsentinel/',
+  '/work/ockhamlink/',
+  '/work/data-portal/',
+  '/work/tiabete/',
+  '/about-this-site/',
+];
 const REPORTS = '.lighthouse';
 
 /** From docs/specs/portfolio.md. Scores go to 100, times are in milliseconds. */
