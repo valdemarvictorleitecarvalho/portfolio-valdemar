@@ -99,16 +99,92 @@ const cutText = z.strictObject({
   sides: z.tuple([words, words]),
 });
 
+/** A page told with a cover: what cannot be read is under it, until the access arrives. Names and rows are invented. */
+const vaultFacts = z.strictObject({
+  /** The table of the story, and the names of its columns. */
+  table: words,
+  columns: z.array(words).min(1),
+  /** The group that the agent suggests, and the other tables that it opens. */
+  group: words,
+  opens: z.array(words).min(1),
+  /** Who is shown asking for access, loose or in a group. */
+  team: z.array(words).min(1),
+  people: z.number().int().positive(),
+  groups: z.number().int().positive(),
+  /** For how long the portal keeps a list. */
+  minutes: z.number().int().positive(),
+});
+
+const vaultText = z.strictObject({
+  search: z.strictObject({
+    label: words,
+    find: words,
+    waiting: words,
+    none: words,
+    one: words,
+    many: words,
+    note: words,
+  }),
+  sheet: z.strictObject({
+    about: words,
+    note: words,
+    states: z.strictObject({ none: words, pending: words, granted: words }),
+  }),
+  desk: z.strictObject({
+    found: words,
+    ask: words,
+    warning: words,
+    suggest: words,
+    only: words,
+    agent: words,
+    writing: words,
+    stop: words,
+    join: words,
+    reasonGroup: words,
+    reasonTable: words,
+    reason: words,
+    send: words,
+    pending: words,
+    approve: words,
+    openedGroup: words,
+    openedOne: words,
+    again: words,
+  }),
+  /** The answer of the agent, in the pieces that it arrives in. */
+  answer: z.array(z.string().min(1)).min(1),
+  toys: z.strictObject({
+    loose: words,
+    group: words,
+    looseSay: words,
+    groupSay: words,
+    receive: words,
+    arrived: words,
+    seen: words,
+    held: words,
+    complete: words,
+    after: words,
+    remembered: words,
+    instant: words,
+    asked: words,
+    cleared: words,
+    expired: words,
+    before: words,
+    without: words,
+  }),
+  crowd: z.strictObject({ people: words, groups: words, label: words, note: words }),
+});
+
 const factsSchema = z.strictObject({
   review: reviewFacts.optional(),
   cut: cutFacts.optional(),
+  vault: vaultFacts.optional(),
   /** Screens that only the page shows, after the ones of the home. */
   gallery: z.array(screenFacts).default([]),
   /** Technologies, in the order they matter. */
   stack: z.array(words).min(1),
   /** Someone else's work inside the project, with a public address. */
   credit: z.url().optional(),
-  /** The drawing of the system. A page with a `cut` shows its shortener instead. */
+  /** The drawing of the system. A page with a `cut` or a `vault` shows its own object instead. */
   flow: z
     .strictObject({
       nodes: z.array(
@@ -133,6 +209,7 @@ const factsSchema = z.strictObject({
 const textSchema = z.strictObject({
   review: reviewText.optional(),
   cut: cutText.optional(),
+  vault: vaultText.optional(),
   role: words,
   period: words,
   problem: words,
@@ -176,10 +253,14 @@ export type Review = {
 /** The razor page, ready to be shown in one language. */
 export type Cut = z.output<typeof cutFacts> & { words: z.output<typeof cutText> };
 
+/** The page told with a cover, ready to be shown in one language. */
+export type Vault = z.output<typeof vaultFacts> & { words: z.output<typeof vaultText> };
+
 /** The page of a project in one language. */
 export type ProjectPage = {
   review?: Review;
   cut?: Cut;
+  vault?: Vault;
   project: Project;
   role: string;
   period: string;
@@ -220,8 +301,12 @@ export function buildPage(
   const next = pages[(index + 1) % pages.length];
 
   const where = `${slug} (page.${locale}.ts)`;
-  const { flow, credit, stack, gallery, review, cut } = check(factsSchema, source.page, `${slug} (page.ts)`);
-  if (!flow && !cut) throw new Error(`Project ${slug} (page.ts) needs a flow or a cut`);
+  const { flow, credit, stack, gallery, review, cut, vault } = check(
+    factsSchema,
+    source.page,
+    `${slug} (page.ts)`,
+  );
+  if (!flow && !cut && !vault) throw new Error(`Project ${slug} (page.ts) needs a flow, a cut or a vault`);
   const {
     nodes,
     scenarios,
@@ -229,6 +314,7 @@ export function buildPage(
     screens,
     review: reviewWords,
     cut: cutWords,
+    vault: vaultWords,
     ...text
   } = check(textSchema, source.pageText?.[locale], where);
 
@@ -259,11 +345,18 @@ export function buildPage(
     return { ...cut, words: cutWords };
   };
 
+  const covered = (): Vault | undefined => {
+    if (!vault) return undefined;
+    if (!vaultWords) throw new Error(`Project ${where} has no text for its vault`);
+    return { ...vault, words: vaultWords };
+  };
+
   const known = new Set(flow?.nodes.map(({ id }) => id));
   return {
     ...text,
     review: staged(),
     cut: razor(),
+    vault: covered(),
     project,
     stack,
     flow: flow && {

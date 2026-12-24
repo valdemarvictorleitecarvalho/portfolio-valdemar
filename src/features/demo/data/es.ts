@@ -75,16 +75,7 @@ export const es: DemoTexts = {
         group: 'Antes de la excepción, el portal sugiere un grupo.',
         agent: 'El agente responde con los grupos que encajan con la persona.',
       },
-      labels: {
-        person: 'personas',
-        group: 'grupo',
-        tables: 'tablas',
-        waiting: 'esperando',
-        screen: 'en la pantalla',
-        minutes: '20 minutos',
-        users: '1.109 usuarios',
-        groups: '250 grupos',
-      },
+      labels: {},
     },
     tiabete: {
       steps: { glucose: 'Glucosa', meal: 'Comida', day: 'Día', question: 'Duda' },

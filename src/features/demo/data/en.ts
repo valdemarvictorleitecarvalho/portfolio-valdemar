@@ -75,16 +75,7 @@ export const en: DemoTexts = {
         group: 'Before the exception, the portal suggests a group.',
         agent: 'The agent answers with the groups that fit the person.',
       },
-      labels: {
-        person: 'people',
-        group: 'group',
-        tables: 'tables',
-        waiting: 'waiting',
-        screen: 'on the screen',
-        minutes: '20 minutes',
-        users: '1,109 users',
-        groups: '250 groups',
-      },
+      labels: {},
     },
     tiabete: {
       steps: { glucose: 'Glucose', meal: 'Meal', day: 'Day', question: 'Question' },

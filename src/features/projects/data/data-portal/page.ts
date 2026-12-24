@@ -3,44 +3,28 @@ import type { PageFacts } from '../../model/page';
 export default {
   stack: ['React', 'TypeScript', 'TanStack Query', 'Vercel AI SDK', 'Shoreline', 'OIDC', 'Vitest'],
   gallery: [{ name: 'table', width: 2560, height: 1600 }],
-  flow: {
-    nodes: [
-      { id: 'portal', at: [0, 1], core: true },
-      { id: 'memory', at: [0, 0] },
-      { id: 'api', at: [1, 1] },
-      { id: 'catalog', at: [2, 0] },
-      { id: 'groups', at: [2, 1] },
-      { id: 'agent', at: [1, 2] },
+  vault: {
+    table: 'fact_sales_daily',
+    columns: ['sale_date', 'total_revenue', 'units_sold', 'transaction_count'],
+    group: 'sales_readers',
+    opens: [
+      'fact_sales_hourly',
+      'fact_orders_daily',
+      'fact_orders_items',
+      'fact_refunds_daily',
+      'dim_stores',
+      'dim_products',
+      'dim_sellers',
+      'dim_channels',
+      'vw_revenue_monthly',
+      'vw_sales_by_region',
+      'stg_orders_raw',
+      'stg_payments_raw',
+      'fact_payments_daily',
     ],
-    scenarios: [
-      {
-        id: 'search',
-        steps: [
-          { from: 'portal', to: 'memory' },
-          { from: 'portal', to: 'api' },
-          { from: 'api', to: 'catalog' },
-          { from: 'api', to: 'portal' },
-          { from: 'portal', to: 'memory' },
-        ],
-      },
-      {
-        id: 'access',
-        steps: [
-          { from: 'portal', to: 'agent' },
-          { from: 'agent', to: 'portal' },
-          { from: 'portal', to: 'api' },
-          { from: 'api', to: 'groups' },
-          { from: 'portal', to: 'memory' },
-        ],
-      },
-      {
-        id: 'stop',
-        steps: [
-          { from: 'portal', to: 'agent' },
-          { from: 'agent', to: 'portal' },
-          { from: 'agent', to: 'portal', lost: true },
-        ],
-      },
-    ],
+    team: ['Ana', 'Bruno', 'Carla'],
+    people: 1109,
+    groups: 250,
+    minutes: 20,
   },
 } satisfies PageFacts;

@@ -1,0 +1,559 @@
+/*
+ * The page told with a cover: what cannot be read is under it, and leaves when the access arrives. Without the pen no
+ * name is covered, so these are the values that the page arrives with.
+ */
+
+/* The column of the story never grows for a long name of a table: it wraps or is cut. */
+.work-vault .work-body > div {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.covered-name {
+  position: relative;
+  width: fit-content;
+  overflow: clip;
+  font: var(--font-weight-name) clamp(32px, 9vw, 96px) / 1.05 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+  white-space: nowrap;
+}
+
+.covered-name::after {
+  content: "";
+  position: absolute;
+  inset-block: 0.1em 0.08em;
+  inset-inline: 0;
+  border-left: var(--spacing-2) solid var(--color-redline);
+  background: var(--color-ink);
+  translate: calc((1 - var(--covered, 0)) * 101%) 0;
+}
+
+.vault-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-3) var(--spacing-8);
+  margin-top: var(--spacing-6);
+}
+
+.vault-quiet.word {
+  border-color: var(--color-control);
+}
+
+.vault-note,
+.vault-caption,
+.vault-who,
+.catalog output {
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.vault-note {
+  max-width: var(--container-prose);
+  margin-top: var(--spacing-6);
+}
+
+/* One table among many: the catalog is a wall of names. */
+.catalog {
+  margin-top: var(--spacing-12);
+}
+
+.catalog-field {
+  display: block;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.catalog-field input {
+  width: 100%;
+  border-bottom: 2px solid var(--color-control);
+  background: none;
+  color: var(--color-ink);
+  font: var(--font-weight-regular) clamp(28px, 4.6vw, 64px) / 1.6 var(--font-code);
+  font-stretch: 75%;
+}
+
+.catalog-field input:focus {
+  border-color: var(--color-ink);
+}
+
+/* The button that the browser adds to clear a search has a colour of its own. */
+.catalog-field input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.catalog-field input::placeholder {
+  color: var(--color-line);
+}
+
+.catalog-names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--spacing-4);
+  height: 20em;
+  margin-top: var(--spacing-8);
+  overflow: hidden;
+  font: var(--font-weight-regular) var(--text-code) / 2 var(--font-code);
+  font-stretch: 75%;
+  color: var(--color-muted);
+}
+
+.catalog-names[data-searching] > span {
+  opacity: 0.12;
+}
+
+.catalog-names[data-searching] > span[data-hit] {
+  /* What answers goes to the top, or the wall could cut it out. */
+  order: -1;
+  color: var(--color-ink);
+  font-weight: var(--font-weight-strong);
+  opacity: 1;
+}
+
+.catalog-names[data-searching] > span[data-hit][data-target] {
+  color: var(--color-redline);
+}
+
+/* The table, and beside it the way to the access. */
+.vault {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-8);
+  align-items: start;
+  margin-top: var(--spacing-12);
+}
+
+.vault-sheet {
+  /* The name, the state and the columns are sized by this column, which is narrower than the window. */
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--spacing-2) var(--spacing-6);
+}
+
+.vault-table {
+  font: var(--font-weight-name) clamp(18px, 6cqw, 36px) / 1.3 var(--font-code);
+  font-stretch: 75%;
+  overflow-wrap: anywhere;
+}
+
+.vault-state {
+  font: var(--font-weight-name) clamp(18px, 5cqw, 32px) / 1.1 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+  white-space: nowrap;
+  color: var(--color-redline);
+}
+
+.vault[data-access="pending"] .vault-state {
+  color: var(--color-muted);
+}
+
+.vault[data-access="granted"] .vault-state {
+  color: var(--color-ink);
+}
+
+.vault-about,
+.vault-sheet table,
+.vault-sheet .vault-note {
+  grid-column: 1 / -1;
+}
+
+.vault-about {
+  color: var(--color-muted);
+}
+
+.vault-sheet table {
+  width: 100%;
+  margin-top: var(--spacing-4);
+  border-collapse: collapse;
+  font: var(--font-weight-regular) var(--text-code) / 1 var(--font-code);
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+}
+
+.vault-sheet th {
+  padding: var(--spacing-3) var(--spacing-2) var(--spacing-3) 0;
+  border-bottom: 2px solid var(--color-ink);
+  text-align: left;
+  font-weight: var(--font-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.vault-sheet td {
+  white-space: nowrap;
+  height: var(--spacing-8);
+  padding-right: var(--spacing-2);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.vault-cell {
+  position: relative;
+  display: block;
+  overflow: clip;
+  line-height: 20px;
+}
+
+.vault-cell::after {
+  content: "";
+  position: absolute;
+  inset-block: 2px;
+  left: 0;
+  width: var(--width);
+  background: var(--color-ink);
+}
+
+.vault-sheet td b {
+  visibility: hidden;
+  font-weight: var(--font-weight-regular);
+}
+
+/* A request that waits shows that it was seen: the covers lose their weight, and still cover. */
+.vault[data-access="pending"] .vault-cell::after {
+  background: repeating-linear-gradient(115deg, var(--color-ink) 0 3px, transparent 3px 7px);
+}
+
+.vault[data-access="granted"] .vault-cell::after {
+  translate: 200% 0;
+  opacity: 0;
+}
+
+.vault[data-access="granted"] td b {
+  visibility: visible;
+}
+
+.vault-say {
+  font: var(--font-weight-strong) var(--text-lead) / var(--text-lead--line-height) var(--font-heading);
+}
+
+.vault-who {
+  margin-bottom: var(--spacing-2);
+}
+
+.answer > * + * {
+  margin-top: var(--spacing-2);
+}
+
+.answer li {
+  padding-left: var(--spacing-4);
+  border-left: 3px solid var(--color-line);
+}
+
+.answer li + li {
+  margin-top: var(--spacing-2);
+}
+
+.answer code {
+  font-family: var(--font-code);
+  font-stretch: 75%;
+  font-weight: var(--font-weight-strong);
+}
+
+.answer-link {
+  text-decoration: underline 2px var(--color-redline);
+  text-underline-offset: 4px;
+}
+
+.vault-reason {
+  display: block;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.vault-reason-field {
+  width: 100%;
+  border-bottom: 2px solid var(--color-control);
+  background: none;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: 2.4;
+}
+
+.vault-opened {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-4);
+  margin-top: var(--spacing-4);
+  font: var(--font-weight-regular) var(--text-code) / var(--text-code--line-height) var(--font-code);
+  font-stretch: 75%;
+}
+
+.vault-opened li:first-child {
+  color: var(--color-redline);
+  font-weight: var(--font-weight-strong);
+}
+
+/*
+ * Below the title and the reason of a decision, on the same two columns: what the hand holds under the title, and what
+ * it changes under the reason.
+ */
+.decision-toy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-6) var(--spacing-12);
+  align-items: start;
+  margin-top: var(--spacing-3);
+}
+
+.decision-toy > * {
+  min-width: 0;
+}
+
+.toy-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-8);
+  margin-bottom: var(--spacing-4);
+}
+
+.toy-tab {
+  padding-block: var(--spacing-1);
+  border-bottom: 3px solid transparent;
+  font-weight: var(--font-weight-strong);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.toy-tab[aria-pressed="true"] {
+  border-color: var(--color-redline);
+  color: var(--color-ink);
+}
+
+.toy-matrix {
+  display: grid;
+  gap: var(--spacing-1);
+}
+
+.toy-person {
+  display: grid;
+  grid-template-columns: var(--spacing-12) repeat(14, minmax(0, 1fr));
+  gap: var(--spacing-1);
+  align-items: center;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.toy-matrix i {
+  aspect-ratio: 1;
+  background: var(--color-ink);
+}
+
+.toy-matrix i[data-off] {
+  opacity: 0.12;
+  scale: 0.6;
+}
+
+.toy-slide {
+  display: block;
+  font-weight: var(--font-weight-strong);
+}
+
+.toy-range {
+  display: block;
+  width: 100%;
+  height: var(--spacing-8);
+  margin-top: var(--spacing-2);
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+}
+
+.toy-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--color-line);
+}
+
+.toy-range::-moz-range-track {
+  height: 2px;
+  background: var(--color-line);
+}
+
+.toy-range::-webkit-slider-thumb {
+  width: var(--spacing-6);
+  height: var(--spacing-4);
+  margin-top: -7px;
+  appearance: none;
+  background: var(--color-ink);
+}
+
+.toy-range::-moz-range-thumb {
+  width: var(--spacing-6);
+  height: var(--spacing-4);
+  border: 0;
+  border-radius: 0;
+  background: var(--color-ink);
+}
+
+.toy-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-6);
+  min-height: var(--spacing-32);
+  font-size: var(--text-small);
+}
+
+.toy-pair pre {
+  margin-top: var(--spacing-2);
+  font: var(--font-weight-regular) var(--text-code) / var(--text-code--line-height) var(--font-code);
+  font-stretch: 75%;
+  color: var(--color-muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.toy-pair mark {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.toy-pair .answer {
+  margin-top: var(--spacing-2);
+}
+
+.toy-clock > p:first-child {
+  min-height: 2.3em;
+  font: var(--font-weight-name) clamp(32px, 3.4vw, 48px) / 1.15 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+}
+
+/* One dot for each person. */
+.crowd {
+  margin-top: var(--spacing-12);
+}
+
+.crowd canvas {
+  display: block;
+  width: 100%;
+  height: 440px;
+  color: var(--color-ink);
+}
+
+@media (width < 640px) {
+  /* On a phone the name of the table and its state do not fit side by side. */
+  .vault-table,
+  .vault-state {
+    grid-column: 1 / -1;
+  }
+
+  .vault-sheet :is(th, td):nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (width >= 640px) {
+  .toy-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (width >= 1024px) {
+  .work-vault .covered-name {
+    font-size: min(96px, 7.6vw);
+  }
+
+  .vault {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: var(--spacing-12);
+  }
+
+  /* Beside the desk the column can be narrow, and a name of a column broken in two cannot be read. */
+  .vault-sheet table {
+    font-size: clamp(11px, 2.6cqw, var(--text-code));
+  }
+
+  .vault-desk {
+    position: sticky;
+    top: var(--spacing-32);
+  }
+
+  .catalog-names {
+    height: 26em;
+  }
+
+  .work-vault .decision {
+    grid-template-rows: auto auto;
+  }
+
+  .work-vault .decision > .decision-text {
+    grid-area: 1 / 2 / 2 / 3;
+  }
+
+  .work-vault .decision > .decision-toy {
+    grid-area: 2 / 1 / 3 / 3;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .crowd canvas {
+    height: 360px;
+  }
+}
+
+@media (scripting: enabled) {
+  .vault-step[data-off] {
+    display: none;
+  }
+}
+
+/* Without scripts nothing can be pressed: the steps are written one after the other. */
+@media (scripting: none) {
+  /* The access cannot arrive, so the data is shown, and no state that would deny it. */
+  .vault-cell::after,
+  .vault-state {
+    display: none;
+  }
+
+  .vault-sheet td b {
+    visibility: visible;
+  }
+
+  .vault-step + .vault-step {
+    margin-top: var(--spacing-6);
+  }
+
+  .vault-step :is(.vault-actions),
+  form.vault-step,
+  .catalog-field,
+  .catalog .vault-actions,
+  .toy-tabs,
+  .toy-slide,
+  .decision-toy .vault-actions,
+  .crowd canvas,
+  .crowd .vault-note {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-names > span {
+    transition: opacity var(--duration-menu) ease;
+  }
+
+  /* Only when the access arrives. Taking it away covers the data at once. */
+  .vault[data-access="granted"] .vault-cell::after {
+    transition:
+      translate var(--duration-move) var(--ease-in-out) var(--delay),
+      opacity 0s linear calc(var(--delay) + var(--duration-move));
+  }
+
+  /* A value shorter than its cover does not show before the cover moves. */
+  .vault[data-access="granted"] td b {
+    transition: visibility 0s linear var(--delay);
+  }
+
+  .vault-opened li {
+    animation: vault-in var(--duration-page) var(--ease-out) var(--delay) both;
+  }
+
+  .toy-matrix i {
+    transition:
+      opacity var(--duration-page) var(--ease-out),
+      scale var(--duration-page) var(--ease-out);
+  }
+}
+
+@keyframes vault-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--spacing-2) * -1) 0;
+  }
+}

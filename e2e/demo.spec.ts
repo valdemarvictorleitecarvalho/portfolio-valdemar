@@ -4,7 +4,7 @@ import { expect, type Page, test } from '@playwright/test';
 const demos = [
   { slug: 'vsentinel', title: 'VSentinel', presses: 9, drawings: 0 },
   { slug: 'ockhamlink', title: 'OckhamLink', presses: 7, drawings: 0 },
-  { slug: 'data-portal', title: 'Data Portal', presses: 6, drawings: 5 },
+  { slug: 'data-portal', title: 'Data Portal', presses: 6, drawings: 0 },
   { slug: 'tiabete', title: 'TiaBete', presses: 7, drawings: 5 },
 ];
 
@@ -189,7 +189,7 @@ test('pressing the app during the demonstration takes it over', async ({ page })
   await expect(page.getByRole('button', { name: 'Back to watching' })).toBeVisible();
 });
 
-// VSentinel and OckhamLink tell these parts in a form of their own, without small drawings.
+// VSentinel, OckhamLink and Data Portal tell these parts in a form of their own, without small drawings.
 for (const { slug, title, drawings: count } of demos.filter(({ drawings }) => drawings > 0)) {
   test(`the small drawings of ${title} move one at a time and end as they are drawn (CA9)`, async ({
     page,
@@ -230,7 +230,13 @@ test('with reduced motion there is only the cover (CA9)', async ({ page }) => {
   await expect(page.locator('.work-cover-main')).toBeVisible();
   await expect(page.locator('.work-frame').getByText('Sample data')).toBeVisible();
   await expect(page.locator('.demo-stage, .demo-pause, .vignette-again')).toHaveCount(0);
+});
+
+test('with reduced motion the small drawings are there, finished', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/work/tiabete/');
   await expect(page.locator('.vignette svg')).toHaveCount(5);
+  await expect(page.locator('.vignette-again')).toHaveCount(0);
 });
 
 test.describe('without JavaScript', () => {

@@ -1,17 +1,11 @@
 import type { ComponentType } from 'react';
 import type { DemoText } from '../model/demo-text';
-import * as dataPortal from '../scenes/data-portal/sections';
 import * as tiabete from '../scenes/tiabete/sections';
 
 // Each scene asks only for the labels of its project, and the build checks that the words have all of them.
 type Drawing = ComponentType<{ labels: never; again: string }>;
 
 const drawings: Record<string, { problem: Drawing; decisions: readonly Drawing[]; result: Drawing }> = {
-  'data-portal': {
-    problem: dataPortal.Problem,
-    decisions: [dataPortal.Group, dataPortal.Whole, dataPortal.TwentyMinutes],
-    result: dataPortal.Result,
-  },
   tiabete: {
     problem: tiabete.Problem,
     decisions: [tiabete.Doctor, tiabete.LastReading, tiabete.Pantry],

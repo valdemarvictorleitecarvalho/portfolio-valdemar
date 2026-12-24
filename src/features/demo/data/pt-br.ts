@@ -75,16 +75,7 @@ export const ptBr: DemoTexts = {
         group: 'Antes da exceção, o portal sugere um grupo.',
         agent: 'O agente responde com os grupos que combinam com a pessoa.',
       },
-      labels: {
-        person: 'pessoas',
-        group: 'grupo',
-        tables: 'tabelas',
-        waiting: 'esperando',
-        screen: 'na tela',
-        minutes: '20 minutos',
-        users: '1.109 usuários',
-        groups: '250 grupos',
-      },
+      labels: {},
     },
     tiabete: {
       steps: { glucose: 'Glicose', meal: 'Refeição', day: 'Dia', question: 'Dúvida' },

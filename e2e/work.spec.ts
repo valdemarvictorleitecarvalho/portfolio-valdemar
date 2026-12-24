@@ -36,8 +36,8 @@ test('the large screen on stage opens the page too', async ({ page }) => {
 });
 
 test('the system can be followed step by step with the keyboard (CA10)', async ({ page }) => {
-  await page.goto('/work/data-portal/');
-  await page.getByRole('radio', { name: 'Asking for access' }).press('Space');
+  await page.goto('/work/tiabete/');
+  await page.getByRole('radio', { name: 'The sensor does not answer' }).press('Space');
   const next = page.locator('.flow').getByRole('button');
   await next.press('Enter');
 
@@ -176,6 +176,141 @@ test.describe('the razor of OckhamLink', () => {
   });
 });
 
+test.describe('the covered table of Data Portal', () => {
+  const vault = '.vault';
+
+  test('opens to the group by the keyboard alone, and keeps the focus (CA2, CA3)', async ({ page }) => {
+    await page.goto('/work/data-portal/');
+    await visit(page, vault);
+    const press = async (name: string) => {
+      const control = page.getByRole('button', { name, exact: true });
+      await expect(control).toBeFocused();
+      await control.press('Enter');
+    };
+    await expect(page.locator('.vault td b').first()).toBeHidden();
+    await page.getByRole('button', { name: 'Request access', exact: true }).press('Enter');
+    await press('See the suggested groups');
+    await press('Ask to join sales_readers');
+    await expect(page.getByRole('textbox', { name: /Why do you need to join/ })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.vault-state')).toHaveText('Pending');
+    await press('Approve as that colleague');
+
+    await expect(page.locator('.vault-state')).toHaveText('Granted');
+    await expect(page.locator('.vault-opened li')).toHaveCount(14);
+    await expect(page.locator('.vault td b').first()).toBeVisible();
+    await press('Start again');
+    await expect(page.getByRole('button', { name: 'Request access', exact: true })).toBeFocused();
+  });
+
+  test('opens one table when only it is asked for, and waits for a reason (CA2)', async ({ page }) => {
+    await page.goto('/work/data-portal/');
+    await visit(page, vault);
+    await page.getByRole('button', { name: 'Request access', exact: true }).click();
+    await page.getByRole('button', { name: 'Ask for this table only' }).click();
+    const reason = page.getByRole('textbox', { name: /Why do you need/ });
+    await reason.fill(' ');
+    await reason.press('Enter');
+    await expect(page.locator('.vault-state')).toHaveText('No access');
+    await reason.fill('A report');
+    await reason.press('Enter');
+    await page.getByRole('button', { name: 'Approve as that colleague' }).click();
+
+    await expect(page.locator('.vault-opened li')).toHaveCount(1);
+  });
+
+  test('finds one table among many, once the typing stops (CA1)', async ({ page }) => {
+    await page.goto('/work/data-portal/');
+    await visit(page, '.catalog');
+    await page.getByRole('button', { name: /Search for the one/ }).click();
+    await expect(page.locator('.catalog output')).toHaveText('1 table');
+    await page.getByRole('searchbox').fill('nothing');
+    await expect(page.locator('.catalog output')).toHaveText('No table with that name.');
+  });
+
+  test('shows the table it found, even on a narrow screen (R3)', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/work/data-portal/');
+    await visit(page, '.catalog');
+    await page.getByRole('button', { name: /Search for the one/ }).click();
+    const [wall, found] = await Promise.all(
+      ['.catalog-names', '.catalog-names > [data-target]'].map((part) => page.locator(part).boundingBox()),
+    );
+    expect(found?.y).toBeGreaterThanOrEqual(wall?.y ?? 0);
+    expect((found?.y ?? 0) + (found?.height ?? 0)).toBeLessThanOrEqual((wall?.y ?? 0) + (wall?.height ?? 0));
+  });
+
+  test('stops the answer where it is, and keeps the focus', async ({ page }) => {
+    await page.goto('/work/data-portal/');
+    await visit(page, vault);
+    await page.getByRole('button', { name: 'Request access', exact: true }).click();
+    await page.getByRole('button', { name: 'See the suggested groups' }).click();
+    await page.getByRole('button', { name: 'Stop', exact: true }).press('Enter');
+    await expect(page.getByRole('button', { name: 'Ask to join sales_readers' })).toBeFocused();
+    await page.waitForTimeout(600);
+    await expect(page.locator('.vault .answer')).not.toContainText('store_analytics');
+  });
+
+  test('starts again in another language', async ({ page }) => {
+    await page.goto('/work/data-portal/');
+    await visit(page, vault);
+    await page.getByRole('button', { name: 'Request access', exact: true }).click();
+    await page.getByRole('button', { name: 'Ask for this table only' }).click();
+    await page.getByRole('button', { name: 'Language: English' }).click();
+    await page.getByRole('link', { name: 'Español' }).click();
+
+    await expect(page).toHaveURL('/es/work/data-portal/');
+    await expect(page.getByRole('button', { name: 'Pedir acceso', exact: true })).toBeVisible();
+  });
+
+  test('asks for the list again after twenty minutes or a request (CA5)', async ({ page }) => {
+    await page.goto('/work/data-portal/');
+    await visit(page, '.toy-clock');
+    const minutes = page.getByRole('slider', { name: /Come back to the list/ });
+    const clock = page.locator('.toy-clock');
+    await minutes.fill('25');
+    await expect(clock).toContainText('The twenty minutes are over.');
+    await minutes.fill('5');
+    await expect(clock).toContainText('The list comes from memory.');
+    await page.getByRole('button', { name: 'Ask for access before coming back' }).click();
+    await expect(clock).toContainText('cleared what was kept');
+  });
+
+  test('covers no name with reduced motion (CA7)', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/work/data-portal/');
+    await visit(page, vault);
+    const cover = await page
+      .locator('#how .covered-name')
+      .evaluate((name) => getComputedStyle(name, '::after').translate);
+    expect(cover).toContain('101%');
+  });
+
+  test('can be read without JavaScript (CA7)', async ({ browser }) => {
+    const page = await browser.newPage({ javaScriptEnabled: false });
+    await page.goto('/work/data-portal/');
+    await expect(page.getByRole('heading', { name: 'Decisions', exact: true })).toBeVisible();
+    await expect(page.getByText('You found the table, but you cannot read its data.')).toBeVisible();
+    await expect(page.locator('.vault .answer')).toContainText('store_analytics has 9 tables');
+    await expect(page.locator('.vault td b').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Request access', exact: true })).toBeHidden();
+    await page.close();
+  });
+
+  test('a small phone does not scroll sideways (CA8)', async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
+    await page.goto('/es/work/data-portal/');
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 300) {
+        scrollTo(0, y);
+        await new Promise((resolve) => setTimeout(resolve, 40));
+      }
+    });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.close();
+  });
+});
+
 test('the list of contents follows the reading', async ({ page }) => {
   await page.goto('/work/tiabete/');
   const contents = page.getByRole('navigation', { name: 'On this page' });
@@ -206,6 +341,7 @@ for (const [address, colorScheme] of [
   ['/work/vsentinel/', 'light'],
   ['/work/ockhamlink/', 'dark'],
   ['/es/work/data-portal/', 'light'],
+  ['/pt-br/work/data-portal/', 'dark'],
   ['/pt-br/work/tiabete/', 'dark'],
 ] as const) {
   test(`${address} has no serious accessibility violations`, async ({ page }) => {

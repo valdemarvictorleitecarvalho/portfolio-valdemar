@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { enabledLocales } from '@/config/locales';
 import { pageFor, projectsFor } from '../index.server';
 import { buildPage } from './page';
+import { shown } from './vault';
 
 const facts = {
   title: 'Demo',
@@ -83,7 +84,26 @@ describe('a page with a cut', () => {
       clouds: ['One', 'Two'],
     };
     expect(() => build({ page: { cut } })).toThrow(/no text for its cut/);
-    expect(() => build({ page: { flow: undefined } })).toThrow(/needs a flow or a cut/);
+    expect(() => build({ page: { flow: undefined } })).toThrow(/needs a flow, a cut or a vault/);
+  });
+});
+
+describe('a page with a vault', () => {
+  const vault = {
+    table: 'fact',
+    columns: ['day'],
+    group: 'readers',
+    opens: ['dim'],
+    team: ['Ana'],
+    people: 9,
+    groups: 2,
+    minutes: 20,
+  };
+
+  it('needs its words, and takes the place of the drawing of the system', () => {
+    expect(() => build({ page: { vault, flow: undefined }, words: { scenarios: {}, nodes: {} } })).toThrow(
+      /no text for its vault/,
+    );
   });
 });
 
@@ -95,6 +115,12 @@ describe.each(enabledLocales)('the pages in %s', (locale) => {
     expect(pageFor(locale, 'vsentinel')?.next?.slug).toBe('ockhamlink');
     expect(pageFor(locale, 'tiabete')?.next?.slug).toBe('vsentinel');
     expect(pageFor(locale, 'nothing')).toBeUndefined();
+  });
+
+  it('tell Data Portal with an answer that ends whole (R4)', () => {
+    const answer = pageFor(locale, 'data-portal')?.vault?.words.answer ?? [];
+    expect(answer.length).toBeGreaterThan(0);
+    expect(shown(answer, answer.length)).toBe(answer.join(''));
   });
 
   it('credit the author of the assistant of TiaBete (R6)', () => {

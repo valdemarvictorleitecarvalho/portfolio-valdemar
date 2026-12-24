@@ -12,18 +12,20 @@ export function loader({ url, params }: Route.LoaderArgs) {
   const locale = localeFromPath(url.pathname);
   const page = pageFor(locale, params.slug);
   if (!page) throw data(null, { status: 404 });
-  return { page, demo: demoFor(locale, params.slug) };
+  return { locale, page, demo: demoFor(locale, params.slug) };
 }
 
 /** Page of one project. */
-export default function Work({ loaderData: { page, demo } }: Pick<Route.ComponentProps, 'loaderData'>) {
+export default function Work({
+  loaderData: { locale, page, demo },
+}: Pick<Route.ComponentProps, 'loaderData'>) {
   const { slug, title, summary, screens } = page.project;
   return (
     <main id="content" tabIndex={-1} className="outline-none">
       <PageMeta title={`${title}, ${owner.name}`} description={summary} />
-      {/* A new key, so that going to the next project starts its page from the beginning. */}
+      {/* A new key, so that another project or another language starts the page from the beginning. */}
       <ProjectPageView
-        key={slug}
+        key={`${locale} ${slug}`}
         page={page}
         demo={demo && <Demo slug={slug} title={title} text={demo} screens={screens} />}
         scene={demo && ((part) => <SectionScene slug={slug} part={part} text={demo} />)}

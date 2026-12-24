@@ -208,18 +208,18 @@
 }
 
 /* The pages with a form of their own have no small drawings, so the text of a decision sits beside its title. */
-:is(.work-review, .work-cut) .decision {
+:is(.work-review, .work-cut, .work-vault) .decision {
   border-top: 0;
   padding-top: 0;
 }
 
-:is(.work-review, .work-cut) .decision-text > p + p {
+:is(.work-review, .work-cut, .work-vault) .decision-text > p + p {
   padding-left: var(--spacing-4);
   border-left: 3px solid var(--color-redline);
 }
 
 @media (width >= 1024px) {
-  :is(.work-review, .work-cut) .decision {
+  :is(.work-review, .work-cut, .work-vault) .decision {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 }
