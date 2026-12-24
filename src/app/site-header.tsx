@@ -15,8 +15,12 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
       <Link className="skip" to="#content" onClick={() => document.getElementById('content')?.focus()}>
         {messages.header.skip}
       </Link>
-      <header className="site-header fixed inset-x-0 top-0 z-20 flex items-center gap-2 px-4 py-3 font-medium desktop:px-12 desktop:py-4">
-        <Link className="mr-auto py-2" to={home} aria-label={messages.header.home}>
+      <header className="site-header fixed inset-x-0 top-0 z-20 flex items-center gap-1 px-4 py-3 font-medium tablet:gap-2 desktop:px-12 desktop:py-4">
+        <Link
+          className="mr-auto whitespace-nowrap py-2 text-small tablet:text-body"
+          to={home}
+          aria-label={messages.header.home}
+        >
           {owner.name}
         </Link>
         <nav className="mr-4 hidden gap-6 tablet:flex">

@@ -56,7 +56,7 @@ export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderD
       <PageMeta
         title={home.title}
         description={home.description}
-        person={{ jobTitle: 'Software Engineer' }}
+        person={{ jobTitle: home.role.replace(/\.$/, '') }}
       />
       <Stage projects={loaderData.projects} build={build}>
         <p className="text-lead">

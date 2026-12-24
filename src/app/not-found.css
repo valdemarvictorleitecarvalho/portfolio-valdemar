@@ -13,7 +13,7 @@
   margin-block: auto;
   /* The lens follows the pointer, so it would always be in front of the links. */
   pointer-events: none;
-  font: var(--font-weight-name) clamp(160px, 40vw, 560px) / 0.8 var(--font-name);
+  font: var(--font-weight-name) clamp(128px, 40vw, 560px) / 0.8 var(--font-name);
   letter-spacing: var(--text-name--letter-spacing);
   color: var(--color-paper);
   -webkit-text-stroke: 3px var(--color-ink);

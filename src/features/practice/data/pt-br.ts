@@ -53,7 +53,7 @@ export const ptBr: PracticeText = {
       title: 'Divido o trabalho para ninguém esbarrar em ninguém',
       paragraphs: [
         'No dk-pr-auto-fix são 66 tasks em duas trilhas. Cada uma tem objetivo, passos, dependências, estimativa e o que precisa passar para estar pronta, e daí vai para o kanban.',
-        'Também escrevi o onboarding de quem entra no lab, com um crash course de back-end e exercícios.',
+        'Também escrevi o onboarding de quem entra no lab, com um crash course de backend e exercícios.',
       ],
     },
     build: {

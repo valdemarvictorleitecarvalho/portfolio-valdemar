@@ -1,5 +1,7 @@
 /** Below this width the orbit is larger than the screen, so sheets come and go at the sides. */
 const NARROW = 1024;
+/** A narrow window at least this much wider than tall has no room above the text. */
+const LYING = 1.3;
 /** The path leans to one side, which leaves room for the text in the bottom left corner. */
 const TILT = 8;
 /** How far sheets move towards the viewer in front, and away behind the head. */
@@ -14,6 +16,8 @@ export type StageGeometry = {
   width: number;
   height: number;
   narrow: boolean;
+  /** Narrow and wider than tall, as a phone lying down. The text takes the left half. */
+  lying: boolean;
   centreX: number;
   centreY: number;
   radiusX: number;
@@ -34,6 +38,7 @@ export function stageGeometry(width: number, height: number, tilt = TILT): Stage
     width,
     height,
     narrow,
+    lying: narrow && width > height * LYING,
     centreX: width / 2,
     centreY: height * (narrow ? 0.47 : 0.555),
     radiusX,

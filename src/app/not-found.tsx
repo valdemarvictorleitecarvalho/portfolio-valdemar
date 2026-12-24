@@ -1,4 +1,4 @@
-import { useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Link, useLocation } from 'react-router';
 import { defaultLocale, homeAddress, type Locale, locales } from '@/config/locales';
 import { localeFromPath } from '@/features/i18n';
@@ -40,6 +40,10 @@ export function NotFound() {
   const text = texts[locale];
   const home = homeAddress(locale);
   const number = useRef<HTMLParagraphElement>(null);
+  // The file of the 404 is the English one, so the document is told the language too.
+  useEffect(() => {
+    document.documentElement.lang = locales[locale].lang;
+  }, [locale]);
 
   return (
     <main

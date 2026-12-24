@@ -80,7 +80,7 @@ export default {
       language: 'Language',
       check: 'Check',
       format: 'Formatting',
-      organization: 'Organisation',
+      organization: 'Organization',
       library: 'Libraries',
       logic: 'Logic',
       resource: 'Resources',

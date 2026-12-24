@@ -4,18 +4,19 @@ import { Choices } from './choices';
 
 /** A risky idea as one sentence, with its test and what decides it. */
 export function Bet({ text }: { text: PracticeText['bet'] }) {
-  const [chosen, setChosen] = useState(text.items[0]?.name ?? '');
+  // The place in the list, and not the name, which changes with the language.
+  const [chosen, setChosen] = useState(0);
   return (
     <div className="bet">
       <Choices
         legend={text.choose}
-        options={text.items.map(({ name }) => ({ value: name, name }))}
-        value={chosen}
-        onChange={setChosen}
+        options={text.items.map(({ name }, i) => ({ value: `${i}`, name }))}
+        value={`${chosen}`}
+        onChange={(value) => setChosen(Number(value))}
       />
       <div aria-live="polite">
-        {text.items.map((item) => (
-          <p key={item.name} className="bet-sentence" data-off={item.name !== chosen || undefined}>
+        {text.items.map((item, i) => (
+          <p key={item.name} className="bet-sentence" data-off={i !== chosen || undefined}>
             {text.hypothesis} <em>{item.hypothesis}</em>. {text.test} <em>{item.test}</em>. {text.decides}{' '}
             <em>{item.decides}</em>.
           </p>

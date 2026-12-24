@@ -5,14 +5,11 @@ import type { Page } from '@playwright/test';
  * visitor is near, a moment before they get there.
  */
 export async function visit(page: Page, selector: string) {
-  const part = page.locator(selector).first();
-  await part.scrollIntoViewIfNeeded();
-  await part.evaluate(
-    (element) =>
-      new Promise<void>((resolve) => {
-        const live = () => Object.keys(element).some((key) => key.startsWith('__reactProps'));
-        const wait = () => (live() ? resolve() : setTimeout(wait, 20));
-        wait();
-      }),
-  );
+  // Found and scrolled to in one step, and asked by selector each time: the element of the prerendered page is
+  // replaced when the code of its part arrives.
+  await page.waitForFunction((query) => {
+    const element = document.querySelector(query);
+    element?.scrollIntoView({ block: 'nearest' });
+    return Object.keys(element ?? {}).some((key) => key.startsWith('__reactProps'));
+  }, selector);
 }

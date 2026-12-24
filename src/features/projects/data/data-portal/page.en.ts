@@ -90,7 +90,7 @@ export default {
     {
       title: 'A group before an exception',
       text: 'Whoever asks for access to a table first gets a suggestion: a group may already give that access. The agent shows the groups that fit the person. This keeps access in groups, which are easier to govern than loose requests.',
-      cost: 'One more step for who already knows what they want. The direct request is still beside it.',
+      cost: 'One more step for someone who already knows what they want. The direct request is still beside it.',
     },
     {
       title: 'Only whole text on the screen',

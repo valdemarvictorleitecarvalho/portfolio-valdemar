@@ -69,14 +69,14 @@ export function DayLine({ curve }: { curve: Curve }) {
           <div key={id}>
             <span
               className="day-meal"
-              style={{ left: percent(inside(at)), '--joined': percent(y(value(at)) + 12) } as CSSProperties}
+              style={{ left: percent(inside(at)), '--joined': (y(value(at)) + 12) / 100 } as CSSProperties}
             >
               <i />
               {fill(words.day.meals[id]?.mark ?? '', { carbs: `${carbs}` })}
             </span>
             <span
               className="day-dose"
-              style={{ left: percent(inside(at)), '--joined': percent(y(value(at)) - 14) } as CSSProperties}
+              style={{ left: percent(inside(at)), '--joined': (y(value(at)) - 14) / 100 } as CSSProperties}
             >
               {units} {words.day.unit}
             </span>

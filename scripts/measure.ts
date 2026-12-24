@@ -126,7 +126,8 @@ async function main() {
       0,
     );
     const measured: Measured = {
-      date: new Date().toISOString().slice(0, 10),
+      // Where I am, so that a run at night is not dated tomorrow. `en-CA` writes year-month-day.
+      date: new Date().toLocaleDateString('en-CA', { timeZone: 'America/Fortaleza' }),
       performance: home.performance,
       accessibility: home.accessibility,
       bestPractices: home['best-practices'],

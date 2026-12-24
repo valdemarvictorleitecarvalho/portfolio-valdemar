@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { fill, useLocale } from '@/features/i18n';
 import { type Command, isAutofix, move, search } from '../model/commands';
 import './palette.css';
@@ -31,10 +31,16 @@ export default function Palette({ commands, commit, onAutofix, onClose }: Palett
   const found = autofix ? [] : search(commands, query);
   const chosen = found[active];
 
-  useEffect(() => {
+  const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // A layout effect closes the dialog while it is still on the page, and only then the browser gives the focus back.
+  useLayoutEffect(() => {
     const element = dialog.current;
     element?.showModal();
-    return () => element?.close();
+    return () => {
+      clearTimeout(closing.current);
+      element?.close();
+    };
   }, []);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the mark moves, to keep it in view
@@ -47,7 +53,7 @@ export default function Palette({ commands, commit, onAutofix, onClose }: Palett
     const said = await command.run();
     if (!said) return onClose();
     setAnswer(said);
-    setTimeout(onClose, ANSWER);
+    closing.current = setTimeout(onClose, ANSWER);
   }
 
   function applyPlan() {

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderPage } from '../../../../tests/render-page';
 import Palette from './palette';
@@ -49,5 +49,17 @@ describe('Palette', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Auto-fix plan for 0123456');
     await key('Enter');
     expect(onAutofix).toHaveBeenCalled();
+  });
+
+  it('does not close a palette that was opened again while the answer was on screen', async () => {
+    vi.useFakeTimers();
+    type('copy');
+    await key('Enter');
+
+    cleanup();
+    vi.runAllTimers();
+
+    expect(onClose).not.toHaveBeenCalled();
+    vi.useRealTimers();
   });
 });

@@ -7,9 +7,14 @@ import { messagesFor } from '@/features/i18n/index.server';
 
 /** Renders something as it would appear inside a page of the given language. */
 export function renderPage(children: ReactNode, locale: Locale = 'en') {
-  return render(
+  return render(wrap(children, locale));
+}
+
+/** The same surroundings, to draw something again with `rerender`, as a change of language does. */
+export function wrap(children: ReactNode, locale: Locale = 'en') {
+  return (
     <MemoryRouter>
       <LocaleProvider value={{ locale, messages: messagesFor(locale) }}>{children}</LocaleProvider>
-    </MemoryRouter>,
+    </MemoryRouter>
   );
 }

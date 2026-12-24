@@ -1,8 +1,9 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderPage } from '../../../../tests/render-page';
+import { renderPage, wrap } from '../../../../tests/render-page';
 import { practiceFor } from '../index.server';
 import { STEPS } from '../model/route';
+import { Bet } from './bet';
 import { Practice } from './practice';
 
 const text = practiceFor('en');
@@ -59,9 +60,9 @@ describe('Practice', () => {
     expect(shown('.findings li')).toEqual([text.review.findings[0]]);
 
     press('Send with a broken test');
-    expect(screen.getByRole('status')).toHaveTextContent(text.review.stopped);
+    expect(document.querySelector('.review [role="status"]')).toHaveTextContent(text.review.stopped);
     press('Send it fixed');
-    expect(screen.getByRole('status')).toHaveTextContent(text.review.passed);
+    expect(document.querySelector('.review [role="status"]')).toHaveTextContent(text.review.passed);
   });
 
   it('merges', () => {
@@ -69,5 +70,30 @@ describe('Practice', () => {
     // Without a pointer it is not held: one press is enough.
     press('Hold to merge');
     expect(screen.getByText(text.merge.done)).toBeInTheDocument();
+  });
+});
+
+describe('a part of Practice when the language changes', () => {
+  it('keeps the chosen bet on the page, in the new language', () => {
+    const { rerender } = renderPage(<Bet text={text.bet} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Push in the middle' }));
+    const other = practiceFor('pt-br').bet;
+
+    rerender(wrap(<Bet text={other} />, 'pt-br'));
+
+    expect(shown('.bet-sentence')).toEqual([expect.stringContaining(other.items[2]?.decides ?? '?')]);
+  });
+
+  it('says that it merged in a place that was already there, and takes the focus there', () => {
+    render();
+    const button = screen.getByRole('button', { name: 'Hold to merge' });
+    const status = button.parentElement?.querySelector('[role="status"]');
+    expect(status).toBeEmptyDOMElement();
+
+    button.focus();
+    fireEvent.click(button);
+
+    expect(status).toHaveTextContent(text.merge.done);
+    expect(status).toHaveFocus();
   });
 });

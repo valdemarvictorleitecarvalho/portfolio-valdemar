@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { resolveTheme, themeScript } from './theme';
+import { chooseTheme, currentTheme, resolveTheme, subscribeToTheme, themeScript } from './theme';
 
 describe('resolveTheme', () => {
   it('prefers the saved choice over the system', () => {
@@ -44,5 +44,33 @@ describe('themeScript', () => {
       },
     });
     expect(run(true)).toBe('dark');
+  });
+});
+
+describe('a choice that cannot be saved', () => {
+  it('still holds for the visit when the system changes', () => {
+    let changed = () => {};
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: (_: string, listener: () => void) => {
+        changed = listener;
+      },
+      removeEventListener: () => {},
+    }));
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    });
+    const stop = subscribeToTheme(() => {});
+
+    chooseTheme('dark');
+    changed();
+
+    expect(currentTheme()).toBe('dark');
+    stop();
   });
 });

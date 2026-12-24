@@ -23,6 +23,21 @@ const edges = (slot: number, upright: boolean, stage = desktop) => {
 /** Corner of the text: 48px from the left, 416px wide, and up to 330px tall. */
 const text = { right: 48 + 416, top: 900 - 48 - 330 };
 
+describe('stagedPose on a phone lying down', () => {
+  const lying = stageGeometry(844, 390);
+
+  it.each([false, true])(
+    'keeps every screen on the right half, where no text is (phone screens: %s)',
+    (upright) => {
+      for (const slot of upright ? [0, 1, 2, 3] : [0, 1, 2]) {
+        const { left, right } = edges(slot, upright, lying);
+        expect(left).toBeGreaterThanOrEqual(lying.width / 2);
+        expect(right).toBeLessThanOrEqual(lying.width);
+      }
+    },
+  );
+});
+
 describe('stagedPose', () => {
   it('puts the main screen large, inside the stage and to the right of the text', () => {
     const { left, right, pose } = edges(0, false);

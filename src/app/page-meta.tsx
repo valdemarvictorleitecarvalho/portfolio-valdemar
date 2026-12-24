@@ -33,7 +33,7 @@ export function PageMeta({ title, description, person }: PageMetaProps) {
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={addressIn(locale)} />
-      <meta property="og:locale" content={locales[locale].lang.replace('-', '_')} />
+      <meta property="og:locale" content={locales[locale].openGraph} />
       <meta property="og:image" content={image} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />

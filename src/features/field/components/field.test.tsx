@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { renderPage } from '../../../../tests/render-page';
+import { renderPage, wrap } from '../../../../tests/render-page';
 import { evidence } from '../data/places';
 import { fieldFor } from '../index.server';
 import { Field } from './field';
@@ -47,5 +47,24 @@ describe('Field', () => {
 
     await waitFor(() => expect(place.getByRole('img', { name: /VTEX sign, lit/ })).toBeInTheDocument());
     expect(place.getByRole('button', { name: /office kitchen/ })).toBeInTheDocument();
+  });
+
+  it('translates the captions and keeps the chosen photo when the language changes', async () => {
+    const { rerender } = renderPage(<Field content={fieldFor('en')} />);
+    fireEvent.click(placeOf(/João Pessoa/).getByRole('button', { name: /office kitchen/ }));
+    await waitFor(() =>
+      expect(placeOf(/João Pessoa/).getByRole('img', { name: /office kitchen/ })).toBeInTheDocument(),
+    );
+    const chosen = placeOf(/João Pessoa/)
+      .getByRole('img', { name: /office kitchen/ })
+      .getAttribute('src');
+    const other = fieldFor('pt-br');
+
+    rerender(wrap(<Field content={other} />, 'pt-br'));
+
+    const large = document.querySelector('[data-stop="joao-pessoa"] .stop-large img');
+    const translated = other.stops.flatMap(({ photos }) => photos).find(({ src }) => src === chosen);
+    expect(large).toHaveAttribute('src', chosen);
+    expect(large).toHaveAttribute('alt', translated?.alt);
   });
 });

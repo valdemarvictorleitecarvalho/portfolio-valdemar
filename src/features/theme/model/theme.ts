@@ -20,6 +20,9 @@ document.documentElement.dataset.theme=s==='light'||s==='dark'?s:matchMedia('${D
 
 const listeners = new Set<() => void>();
 
+/** The choice of this visit, for a browser that does not let it be saved. */
+let chosen: Theme | null = null;
+
 const apply = (theme: Theme) => {
   document.documentElement.dataset.theme = theme;
   for (const listener of listeners) listener();
@@ -31,6 +34,7 @@ export const currentTheme = (): Theme =>
 
 /** Changes the theme and remembers it for the next visit. */
 export function chooseTheme(theme: Theme): void {
+  chosen = theme;
   savePreference(STORAGE_KEY, theme);
   apply(theme);
 }
@@ -39,7 +43,7 @@ export function chooseTheme(theme: Theme): void {
 export function subscribeToTheme(listener: () => void): () => void {
   const system = matchMedia(DARK_QUERY);
   const followSystem = () => {
-    if (!readPreference(STORAGE_KEY)) apply(resolveTheme(null, system.matches));
+    if (!chosen && !readPreference(STORAGE_KEY)) apply(resolveTheme(null, system.matches));
   };
   listeners.add(listener);
   system.addEventListener('change', followSystem);

@@ -186,6 +186,21 @@
   }
 }
 
+/* A phone lying down: the text takes the left half, and the screens of the project the right one. */
+@container (width < 1024px) and (aspect-ratio > 13 / 10) {
+  .stage-project {
+    max-width: calc(50cqw - var(--margin));
+  }
+}
+
+/* Upright, the introduction is below the portrait, so the face stops where the longest one begins. */
+@container (width < 640px) and (height >= 700px) {
+  .stage-scene {
+    --intro-room: 272px;
+    --face-size: min(116cqw, 62cqh, 85cqh - var(--intro-room));
+  }
+}
+
 /* On a phone the text of the closing scene is below it, so the face can use the whole height. */
 .finale .stage-scene {
   --face-size: min(116cqw, 86cqh);

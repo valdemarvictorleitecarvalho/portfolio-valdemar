@@ -3,9 +3,9 @@
  * To add one: describe it here, write its messages in `src/features/i18n/data`, then enable it below.
  */
 export const locales = {
-  en: { segment: '', lang: 'en', name: 'English' },
-  'pt-br': { segment: 'pt-br', lang: 'pt-BR', name: 'Português' },
-  es: { segment: 'es', lang: 'es', name: 'Español' },
+  en: { segment: '', lang: 'en', openGraph: 'en_US', name: 'English' },
+  'pt-br': { segment: 'pt-br', lang: 'pt-BR', openGraph: 'pt_BR', name: 'Português' },
+  es: { segment: 'es', lang: 'es', openGraph: 'es_ES', name: 'Español' },
 } as const;
 
 export type Locale = keyof typeof locales;

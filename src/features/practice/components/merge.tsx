@@ -1,4 +1,4 @@
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { useReducedMotion } from '@/shared/lib/motion';
 import { useHold } from '../hooks/use-hold';
 import type { PracticeText } from '../model/practice-text';
@@ -15,6 +15,11 @@ type MergeProps = {
 export function Merge({ text, merged, onMerge, children }: MergeProps) {
   const drawing = useRef<HTMLDivElement>(null);
   const hold = useHold(drawing, onMerge);
+  const status = useRef<HTMLParagraphElement>(null);
+  // The button leaves the page, so the focus goes to what took its place.
+  useEffect(() => {
+    if (merged) status.current?.focus({ preventScroll: true });
+  }, [merged]);
   // The page is prerendered for less movement, so the short label is also the one without JavaScript.
   const pressed = useReducedMotion();
   return (
@@ -28,15 +33,15 @@ export function Merge({ text, merged, onMerge, children }: MergeProps) {
       </div>
       <h3>{text.title}</h3>
       <div className="tree-end">
-        {merged ? (
-          <p role="status" className="font-strong">
-            {text.done}
-          </p>
-        ) : (
+        {!merged && (
           <button type="button" className="word" {...hold}>
             {pressed ? text.action : text.hold}
           </button>
         )}
+        {/* Always there, or a screen reader may not notice what is written in it. */}
+        <p ref={status} role="status" tabIndex={-1} className="font-strong">
+          {merged && text.done}
+        </p>
       </div>
       {children}
     </div>

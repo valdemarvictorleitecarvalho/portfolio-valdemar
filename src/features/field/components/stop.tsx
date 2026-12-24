@@ -32,7 +32,9 @@ const load = ({ srcSet }: Photo) => {
 
 /** A place on the line: what happened there, a large photo, and small ones that can take its place. */
 export function Stop({ stop, content: { text, evidence }, prints }: StopProps) {
-  const [photos, setPhotos] = useState<readonly Photo[]>(stop.photos);
+  /** Only the order is kept. The descriptions come with each language. */
+  const [order, setOrder] = useState<readonly PhotoName[]>(() => stop.photos.map(({ name }) => name));
+  const photos = order.flatMap((name) => stop.photos.filter((photo) => photo.name === name));
   /** How many times the visitor changed the photo. The pen only passes again after the first one. */
   const [turn, setTurn] = useState(0);
   const asked = useRef<PhotoName>(undefined);
@@ -43,7 +45,7 @@ export function Stop({ stop, content: { text, evidence }, prints }: StopProps) {
     asked.current = photo.name;
     await load(photo);
     if (asked.current !== photo.name) return;
-    setPhotos((list) => bringForward(list, photo));
+    setOrder((list) => bringForward(list, photo.name));
     setTurn((count) => count + 1);
   };
 

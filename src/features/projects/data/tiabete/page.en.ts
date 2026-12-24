@@ -63,7 +63,7 @@ export default {
       },
     },
     ruler: {
-      label: 'One stroke for each of the {projects} projects. The {chosen} semifinalists rise.',
+      label: 'One stroke for each of the {projects} projects. The {chosen} semi-finalists rise.',
       projects: 'projects',
       chosen: 'chosen',
     },

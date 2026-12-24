@@ -386,6 +386,26 @@
   stroke-width: 3px;
 }
 
+/* Grid columns grow to fit their content, and this drawing would push past a narrow screen. */
+.contract {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (width < 400px) {
+  .contract-sides {
+    gap: var(--spacing-1);
+  }
+
+  .contract-sides > svg {
+    width: var(--spacing-8);
+  }
+
+  /* A crossed out line does not wrap, so it has to fit. */
+  .contract-points strong {
+    font-size: var(--text-body);
+  }
+}
+
 .contract-points code {
   font-family: var(--font-code);
   font-size: 0.8em;

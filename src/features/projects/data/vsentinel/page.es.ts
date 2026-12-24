@@ -74,7 +74,7 @@ export default {
     score: 'La herramienta {tool} encontró {found} de {all} defectos. Falsas alarmas: {noise}.',
     sample: 'Código y resultados de ejemplo.',
     rivals: 'Herramientas medidas',
-    test: 'TEST',
+    test: 'PRUEBA',
     categories: {
       textual: 'Texto',
       language: 'Lenguaje',

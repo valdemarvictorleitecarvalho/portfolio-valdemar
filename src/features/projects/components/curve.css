@@ -48,8 +48,10 @@
 }
 
 .day-chart {
+  --day-height: 280px;
+
   position: relative;
-  height: 280px;
+  height: var(--day-height);
   margin-block: var(--spacing-2) var(--spacing-12);
   margin-right: var(--spacing-8);
 }
@@ -93,12 +95,14 @@
 .day-meal,
 .day-dose {
   position: absolute;
-  translate: -50% -50%;
+  top: 0;
+  /* `--at` is the height in the chart, from 0 to 1. Moved by `translate`, so joining costs no layout. */
+  translate: -50% calc(var(--at) * var(--day-height) - 50%);
   white-space: nowrap;
 }
 
 .day-meal {
-  top: 80%;
+  --at: 0.8;
   font-size: var(--text-small);
   font-weight: var(--font-weight-strong);
   text-align: center;
@@ -113,12 +117,12 @@
 }
 
 .day-dose {
-  top: 98%;
+  --at: 0.98;
   font: var(--font-weight-name) clamp(18px, 3vw, 32px) / 1 var(--font-name);
 }
 
 .day-chart[data-joined] :is(.day-meal, .day-dose) {
-  top: var(--joined);
+  --at: var(--joined);
 }
 
 .day-chart[data-joined] > svg {
@@ -541,7 +545,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .day-meal,
   .day-dose {
-    transition: top var(--duration-move) var(--ease-in-out);
+    transition: translate var(--duration-move) var(--ease-in-out);
   }
 
   .ruler-strokes i {

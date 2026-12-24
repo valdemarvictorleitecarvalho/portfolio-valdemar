@@ -1,8 +1,12 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { Experience } from '@/features/experience';
 import { experienceFor } from '@/features/experience/index.server';
+import { Field } from '@/features/field';
 import { fieldFor } from '@/features/field/index.server';
+import { Practice } from '@/features/practice';
 import { practiceFor } from '@/features/practice/index.server';
+import { SkillsMap } from '@/features/skills';
 import { skillsFor } from '@/features/skills/index.server';
 import { renderPage } from '../../../tests/render-page';
 import Home from './home';
@@ -25,6 +29,9 @@ const loaderData = {
 };
 
 describe('home', () => {
+  // Or the code of the parts would still be arriving when the test ends.
+  beforeAll(() => Promise.all([Practice, Experience, Field, SkillsMap].map((part) => part.preload())));
+
   it('leads with the name and "Software engineer"', () => {
     renderPage(<Home loaderData={loaderData} />);
 

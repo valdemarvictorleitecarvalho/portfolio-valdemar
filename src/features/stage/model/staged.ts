@@ -19,7 +19,7 @@ export type SheetShape = {
 type Place = { x: number; y: number; size: number; turn: number; roll?: number; z?: number };
 
 /** The large screen stays right of the text. The others go above the text, or over the far side of the large one. */
-const PLACES: Record<'desktop' | 'narrow', Record<'wide' | 'upright', Place[]>> = {
+const PLACES: Record<'desktop' | 'narrow' | 'lying', Record<'wide' | 'upright', Place[]>> = {
   desktop: {
     wide: [
       { x: 0.13, y: -0.05, size: 0.56, turn: -7 },
@@ -31,6 +31,19 @@ const PLACES: Record<'desktop' | 'narrow', Record<'wide' | 'upright', Place[]>> 
       { x: 0.215, y: 0.02, size: 0.6, turn: -16 },
       { x: 0.375, y: 0.05, size: 0.5, turn: -24 },
       { x: -0.2, y: -0.21, size: 0.4, turn: 22, roll: -2 },
+    ],
+  },
+  lying: {
+    wide: [
+      { x: 0.25, y: 0.02, size: 0.46, turn: -5 },
+      { x: 0.37, y: -0.27, size: 0.2, turn: -12, roll: 2, z: -60 },
+      { x: 0.37, y: 0.31, size: 0.2, turn: -10, roll: -2, z: 40 },
+    ],
+    upright: [
+      { x: 0.2, y: 0.05, size: 0.72, turn: 0 },
+      { x: 0.33, y: 0.07, size: 0.58, turn: -18, z: -60 },
+      { x: 0.42, y: 0.09, size: 0.48, turn: -24, z: -90 },
+      { x: 0.08, y: 0.1, size: 0.5, turn: 16, z: -90 },
     ],
   },
   narrow: {
@@ -58,8 +71,8 @@ export function stagedPose(
   distance: number,
   stage: StageGeometry,
 ): VisiblePose {
-  const { width, height, narrow } = stage;
-  const places = PLACES[narrow ? 'narrow' : 'desktop'][upright ? 'upright' : 'wide'];
+  const { width, height, narrow, lying } = stage;
+  const places = PLACES[lying ? 'lying' : narrow ? 'narrow' : 'desktop'][upright ? 'upright' : 'wide'];
   // A screen without a place of its own waits behind the last one.
   const place = places[slot] ?? places[places.length - 1];
   if (!place) throw new Error('The stage has no places');
@@ -68,7 +81,10 @@ export function stagedPose(
   // The previous project leaves early, because it goes over the corner of the text.
   const near = distance < 0 ? clamp(1.35 + distance * 1.7) : clamp(1.9 - distance * 1.3);
   // On a wide but short window the height is what runs out.
-  const wideWidth = Math.min(place.size * width, narrow ? width : place.size * height * 1.82);
+  const wideWidth = Math.min(
+    place.size * width,
+    narrow && !lying ? width : place.size * height * (lying ? 3 : 1.82),
+  );
   return {
     x: place.x * width + distance * width * (main ? 0.82 : 1.25),
     y: place.y * height,

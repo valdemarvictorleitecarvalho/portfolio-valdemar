@@ -28,7 +28,7 @@ export const en: PracticeText = {
       name: 'Architect',
       title: 'I choose the architecture for the problem',
       paragraphs: [
-        'I have worked with MVC, feature-first and hexagonal. Choose one to see how the pieces are organised in it.',
+        'I have worked with MVC, feature-first and hexagonal. Choose one to see how the pieces are organized in it.',
       ],
     },
     refactor: {
@@ -68,7 +68,7 @@ export const en: PracticeText = {
       title: 'In review, I run the branch',
       paragraphs: [
         'I check out the branch and test it on my machine, looking for coupling, broken architecture and leaked secrets.',
-        'Before that, Husky has already run lint and tests before the PR was opened, and CI runs everything again, with SonarCloud looking for code smells.',
+        'Before that, Husky runs lint and tests before the PR is opened, and CI runs everything again, with SonarCloud looking for code smells.',
         'Commits follow Conventional Commits and the PR goes with a description of what changed and why.',
       ],
     },
@@ -144,7 +144,7 @@ export const en: PracticeText = {
       features: {
         name: 'Feature-first',
         pieces: ['search', 'tables', 'groups', 'shared', 'login', 'app'],
-        where: 'Each feature in its own folder. It is how I organised Data Portal and TiaBete.',
+        where: 'Each feature in its own folder. It is how I organized Data Portal and TiaBete.',
       },
       hexagonal: {
         name: 'Hexagonal',
