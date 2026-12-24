@@ -56,15 +56,7 @@ export const en: DemoTexts = {
         hidden: 'On the other side, a short link hides where it leads.',
         reveal: 'The whole address appears, before the click.',
       },
-      labels: {
-        counter: 'counter',
-        code: 'code',
-        address: 'address',
-        files: 'files',
-        container: 'container',
-        running: 'running',
-        openCode: 'open source',
-      },
+      labels: {},
     },
     'data-portal': {
       steps: { search: 'Search', open: 'Open', request: 'Request', ask: 'Ask' },

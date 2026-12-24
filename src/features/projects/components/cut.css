@@ -1,0 +1,561 @@
+/*
+ * The page told with a razor. Every cut leans the same way, as the blade of the demonstration does.
+ * Without the pen every cut is finished, so these are the values that the page arrives with.
+ */
+.work-cut {
+  --lean: 24deg;
+}
+
+/* The column of the story never grows for a long address or a line of the memory: they wrap or are cut. */
+.work-cut .work-body > div {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cut-name {
+  --shift: 0px;
+
+  position: relative;
+  padding-block: var(--spacing-2);
+  /* The box of the address leaves on the left. */
+  overflow-x: clip;
+}
+
+.cut-name h2 {
+  width: fit-content;
+  font: var(--font-weight-name) clamp(32px, 9vw, 96px) / 1.05 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+  white-space: nowrap;
+  transform: translateX(var(--shift));
+}
+
+.cut-excess {
+  position: absolute;
+  right: calc(100% - var(--shift));
+  bottom: 0.45em;
+  display: flex;
+  font: var(--font-weight-regular) clamp(16px, 2.2vw, 30px) / 1.4 var(--font-code);
+  font-stretch: 75%;
+  color: var(--color-muted);
+  white-space: pre;
+}
+
+.cut-excess > span {
+  display: inline-block;
+  opacity: 0;
+}
+
+.cut-blade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--color-redline);
+  rotate: var(--lean);
+  opacity: 0;
+}
+
+/* The whole address, as large as the page allows. What the blade passes falls. */
+.razor {
+  margin-top: var(--spacing-12);
+}
+
+.razor-long {
+  font: var(--font-weight-regular) clamp(20px, 3.4vw, 46px) / 1.55 var(--font-code);
+  font-stretch: 75%;
+  word-break: break-all;
+}
+
+.razor-long > span {
+  position: relative;
+  display: inline-block;
+  white-space: pre;
+}
+
+.razor-long > span[data-next]::before {
+  content: "";
+  position: absolute;
+  inset-block: -0.2em;
+  left: 0;
+  width: 3px;
+  background: var(--color-redline);
+  rotate: var(--lean);
+}
+
+.razor-long > span[data-fallen] {
+  opacity: 0.09;
+  transform: translateY(var(--fall)) rotate(var(--turn));
+}
+
+.razor-strop {
+  display: grid;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-6);
+  font-weight: var(--font-weight-strong);
+}
+
+:is(.razor-strop input, .split-range) {
+  width: 100%;
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+}
+
+.razor-strop input {
+  height: var(--spacing-8);
+}
+
+.razor-strop input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--color-line);
+}
+
+.razor-strop input::-moz-range-track {
+  height: 2px;
+  background: var(--color-line);
+}
+
+.razor-strop input::-webkit-slider-thumb {
+  width: var(--spacing-1);
+  height: var(--spacing-12);
+  margin-top: -23px;
+  appearance: none;
+  background: var(--color-redline);
+  transform: skewX(calc(var(--lean) * -1));
+}
+
+.razor-strop input::-moz-range-thumb {
+  width: var(--spacing-1);
+  height: var(--spacing-12);
+  border: 0;
+  border-radius: 0;
+  background: var(--color-redline);
+  transform: skewX(calc(var(--lean) * -1));
+}
+
+.razor-left {
+  /* The short link is sized by this column, which is narrower than the window. */
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-8);
+}
+
+/* The short link comes when the last piece has fallen. */
+.razor[data-whole] .razor-left {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 var(--spacing-4);
+}
+
+/* The short link, and under the lens what it hides. */
+.razor-peek {
+  --x: 50%;
+  --y: 50%;
+  --r: 0px;
+
+  position: relative;
+  width: 100%;
+  min-height: 3.4em;
+  font-size: min(96px, 8.4cqw);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.razor-peek[data-looking] {
+  --r: min(120px, 22vw);
+}
+
+.razor-short {
+  padding-block: 0.6em;
+  font: var(--font-weight-name) 1em / 1.2 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+}
+
+.razor-short b {
+  color: var(--color-redline);
+}
+
+.razor-behind {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  padding-inline: var(--spacing-4);
+  background: var(--color-paper);
+  font: var(--font-weight-regular) clamp(16px, 2.6vw, 36px) / 1.5 var(--font-code);
+  font-stretch: 75%;
+  word-break: break-all;
+  clip-path: circle(var(--r) at var(--x) var(--y));
+}
+
+.razor-peek[data-open] .razor-behind {
+  outline: 1px solid var(--color-control);
+  clip-path: none;
+}
+
+.razor-lens {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: calc(var(--r) * 2);
+  aspect-ratio: 1;
+  border: 2px solid var(--color-redline);
+  border-radius: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.razor-peek[data-looking] .razor-lens {
+  visibility: visible;
+}
+
+/* The working shortener. */
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-12);
+  align-items: start;
+  margin-top: var(--spacing-8);
+}
+
+/* The counter is sized by its column, so it never reaches the memory beside it. */
+.bench-hand {
+  container-type: inline-size;
+}
+
+.bench-field {
+  display: block;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.bench-field input {
+  width: 100%;
+  border-bottom: 2px solid var(--color-control);
+  background: none;
+  color: var(--color-ink);
+  font: var(--font-weight-regular) var(--text-body) / 2.6 var(--font-code);
+  font-stretch: 75%;
+}
+
+.bench-field input:focus {
+  border-color: var(--color-ink);
+}
+
+.bench-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3) var(--spacing-8);
+  margin-top: var(--spacing-6);
+}
+
+.bench-counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-2) var(--spacing-6);
+  margin-top: var(--spacing-8);
+}
+
+.bench-digits {
+  display: flex;
+  flex: none;
+  height: 1em;
+  overflow: hidden;
+  font: var(--font-weight-name) clamp(56px, 18cqw, 96px) / 1 var(--font-name);
+}
+
+.bench-digits > span {
+  display: block;
+  translate: 0 calc(var(--digit) * -1em);
+}
+
+.bench-digits > span > span {
+  display: block;
+  height: 1em;
+}
+
+.bench-counter small {
+  max-width: 14ch;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.bench-trace {
+  display: grid;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-8);
+}
+
+.bench-trace li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bench-trace code {
+  font: var(--font-weight-regular) var(--text-code) / var(--text-code--line-height) var(--font-code);
+  font-stretch: 75%;
+  word-break: break-all;
+}
+
+.bench-meaning,
+.bench-hint,
+.bench-note {
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.bench-trace li:last-child code {
+  color: var(--color-redline);
+}
+
+.bench-hint {
+  margin-block: var(--spacing-1) var(--spacing-4);
+}
+
+.bench-memory button {
+  display: block;
+  width: 100%;
+  padding: var(--spacing-2) 0 var(--spacing-2) var(--spacing-4);
+  border-left: 3px solid transparent;
+  text-align: left;
+  font: var(--font-weight-regular) var(--text-code) / var(--text-code--line-height) var(--font-code);
+  font-stretch: 75%;
+  cursor: pointer;
+}
+
+.bench-memory button span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bench-memory button span + span {
+  color: var(--color-muted);
+}
+
+.bench-memory button:hover {
+  border-color: var(--color-control);
+}
+
+.bench-memory button[data-on] {
+  border-color: var(--color-redline);
+}
+
+/* The blade goes through the letters of the first line and leaves. A line that stayed would read as struck out. */
+.blade-title {
+  --cut: 1;
+
+  position: relative;
+}
+
+.blade-top {
+  display: block;
+  clip-path: polygon(
+    -5% -20px,
+    105% -20px,
+    105% 0.42lh,
+    -5% 0.7lh,
+    -5% 1lh,
+    105% 1lh,
+    105% calc(100% + 20px),
+    -5% calc(100% + 20px)
+  );
+}
+
+.blade-title::after {
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(-5% 0.7lh, 105% 0.42lh, 105% 1lh, -5% 1lh);
+  translate: calc(var(--cut) * 8px) calc(var(--cut) * 3px);
+}
+
+.blade-title > i {
+  --end: calc(var(--cut) * 110% - 5%);
+  --drop: calc(0.7lh - var(--cut) * 0.28lh);
+
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--color-redline);
+  clip-path: polygon(
+    -5% 0.7lh,
+    var(--end) var(--drop),
+    var(--end) calc(var(--drop) + 2px),
+    -5% calc(0.7lh + 2px)
+  );
+  opacity: calc((1 - var(--cut)) * 5);
+}
+
+/* Two clouds, one cut between them. On a phone one is under the other. */
+.clouds {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-16);
+  margin-top: var(--spacing-12);
+}
+
+.cloud {
+  position: relative;
+  max-width: 40ch;
+}
+
+.cloud + .cloud::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--spacing-16) * -1 + var(--spacing-2));
+  left: var(--spacing-4);
+  width: 3px;
+  height: var(--spacing-12);
+  background: var(--color-redline);
+  rotate: var(--lean);
+}
+
+.clouds strong {
+  display: block;
+  font: var(--font-weight-name) clamp(24px, 4.2vw, 56px) / 1.3 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+  white-space: nowrap;
+}
+
+/* Two screens of the app in one frame, with the blade between them. */
+.split-frame {
+  --at: 50%;
+
+  position: relative;
+  overflow: hidden;
+  outline: 1px solid var(--color-control);
+}
+
+.split-frame img {
+  width: 100%;
+  height: auto;
+}
+
+.split-frame img + img {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(calc(var(--at) + 9%) 0, 110% 0, 110% 100%, calc(var(--at) - 9%) 100%);
+}
+
+.split-blade {
+  position: absolute;
+  inset-block: 0;
+  left: var(--at);
+  width: var(--spacing-1);
+  margin-left: -2px;
+  background: var(--color-redline);
+  /* The angle of the cut of the pictures, which is 18% of the width over the height of a 16 by 10 screen. */
+  transform: skewX(-16.1deg);
+}
+
+.split-range {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+}
+
+.split-frame:has(:focus-visible) {
+  outline: 2px solid var(--color-redline);
+  outline-offset: 4px;
+}
+
+.split figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-6);
+  margin-top: var(--spacing-3);
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+@media (width >= 640px) {
+  .clouds {
+    position: relative;
+    grid-template-columns: 1fr 1fr;
+    /* Room for the blade, which leans across the space between them. */
+    gap: var(--spacing-24);
+  }
+
+  .clouds::before {
+    content: "";
+    position: absolute;
+    inset-block: calc(var(--spacing-4) * -1);
+    left: 50%;
+    width: 3px;
+    background: var(--color-redline);
+    rotate: var(--lean);
+  }
+
+  .cloud:first-child {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .cloud + .cloud::before {
+    display: none;
+  }
+}
+
+@media (width >= 1024px) {
+  .bench {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .bench-note {
+    grid-column: 1 / -1;
+  }
+
+  .razor-strop {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--spacing-6);
+  }
+
+  .work-cut .cut-name h2 {
+    font-size: min(96px, 7.6vw);
+  }
+}
+
+/* Without scripts nothing can be cut: the address is whole, the link is under it, and the steps are written. */
+@media (scripting: none) {
+  .razor-strop,
+  .razor-reveal,
+  .razor-behind,
+  .bench form,
+  .bench-hint,
+  .split-range {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .razor-left {
+    transition:
+      opacity var(--duration-menu) ease,
+      translate var(--duration-page) var(--ease-out);
+  }
+
+  .bench-digits > span {
+    transition: translate var(--duration-page) var(--ease-in-out);
+  }
+
+  .bench-trace li,
+  .bench-memory li {
+    animation: cut-in var(--duration-page) var(--ease-out) both;
+  }
+}
+
+@keyframes cut-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--spacing-2) * -1) 0;
+  }
+}

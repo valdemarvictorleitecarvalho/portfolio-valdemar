@@ -18,7 +18,7 @@ const hexagon = ({ x, y, halfHeight: r }: Box) =>
     .join(' ');
 
 type DrawingProps = {
-  flow: ProjectPage['flow'];
+  flow: NonNullable<ProjectPage['flow']>;
   scenario: Scenario;
   /** How many steps have happened. */
   done: number;
@@ -113,7 +113,7 @@ function Drawing({ flow, scenario, done, format }: DrawingProps) {
 }
 
 /** Lets the visitor follow what happens inside the system, one step at a time, including when something fails. */
-export function Flow({ flow }: { flow: ProjectPage['flow'] }) {
+export function Flow({ flow }: { flow: NonNullable<ProjectPage['flow']> }) {
   const { work: text } = useLocale().messages;
   const [chosen, setChosen] = useState(flow.scenarios[0]?.id);
   const [done, setDone] = useState(0);

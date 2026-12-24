@@ -285,20 +285,10 @@
   font: var(--font-weight-name) var(--text-name) / 1 var(--font-name);
 }
 
-/* The page of a reviewed pull request: larger names, and the decisions without the small drawings. */
+/* The page of a reviewed pull request: larger names. */
 .work-review .part-name {
   font: var(--font-weight-name) clamp(32px, 9vw, 96px) / 1.05 var(--font-name);
   letter-spacing: var(--text-name--letter-spacing);
-}
-
-.work-review .decision {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.work-review .decision-text > p + p {
-  padding-left: var(--spacing-4);
-  border-left: 3px solid var(--color-redline);
 }
 
 .work-rivals {
@@ -332,10 +322,6 @@
 
   .review-sheet {
     margin: var(--spacing-6) 0 0;
-  }
-
-  .work-review .decision {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 
   .work-review .part-name {

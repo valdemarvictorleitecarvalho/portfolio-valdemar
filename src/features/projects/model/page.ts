@@ -50,43 +50,97 @@ const reviewText = z.strictObject({
   categories: z.record(z.string(), words),
 });
 
+/** A page told with a razor: what is left over is cut, and the system is a shortener that works on the page. */
+const cutFacts = z.strictObject({
+  /** The address that the reader cuts, an example. */
+  long: z.url(),
+  /** What a short link starts with. */
+  domain: words,
+  /** The counter before the first link, and the addresses cut before the page opens. The last one is the short link above. */
+  counter: z.number().int().min(0),
+  saved: z.array(z.url()).min(1),
+  /** What the field starts with. */
+  input: z.url(),
+  /** A code that nothing was saved with. */
+  unknown: z.string().length(6),
+  /** The two clouds, in the order of their texts. */
+  clouds: z.tuple([words, words]),
+});
+
+const cutText = z.strictObject({
+  /** The long address before each name. */
+  excess: z.strictObject({ problem: words, how: words, decisions: words, result: words, screens: words }),
+  blade: words,
+  long: words,
+  reveal: words,
+  hide: words,
+  address: words,
+  shorten: words,
+  both: words,
+  missing: words,
+  counter: words,
+  memory: words,
+  open: words,
+  note: words,
+  refused: words,
+  asked: words,
+  existed: words,
+  counted: words,
+  named: words,
+  stored: words,
+  together: words,
+  separate: words,
+  requested: words,
+  found: words,
+  lost: words,
+  /** What each cloud receives when something changes. */
+  clouds: z.tuple([words, words]),
+  wipe: words,
+  sides: z.tuple([words, words]),
+});
+
 const factsSchema = z.strictObject({
   review: reviewFacts.optional(),
+  cut: cutFacts.optional(),
   /** Screens that only the page shows, after the ones of the home. */
   gallery: z.array(screenFacts).default([]),
   /** Technologies, in the order they matter. */
   stack: z.array(words).min(1),
   /** Someone else's work inside the project, with a public address. */
   credit: z.url().optional(),
-  flow: z.strictObject({
-    nodes: z.array(
-      z.strictObject({
-        id: words,
-        at: z.tuple([z.number().int().min(0).max(2), z.number().int().min(0)]),
-        core: z.boolean().optional(),
-      }),
-    ),
-    scenarios: z
-      .array(
+  /** The drawing of the system. A page with a `cut` shows its shortener instead. */
+  flow: z
+    .strictObject({
+      nodes: z.array(
         z.strictObject({
           id: words,
-          steps: z.array(z.strictObject({ from: words, to: words, lost: z.boolean().optional() })).min(1),
+          at: z.tuple([z.number().int().min(0).max(2), z.number().int().min(0)]),
+          core: z.boolean().optional(),
         }),
-      )
-      .min(1),
-  }),
+      ),
+      scenarios: z
+        .array(
+          z.strictObject({
+            id: words,
+            steps: z.array(z.strictObject({ from: words, to: words, lost: z.boolean().optional() })).min(1),
+          }),
+        )
+        .min(1),
+    })
+    .optional(),
 });
 
 const textSchema = z.strictObject({
   review: reviewText.optional(),
+  cut: cutText.optional(),
   role: words,
   period: words,
   problem: words,
   how: words,
   /** Name of each part of the system. */
-  nodes: z.record(z.string(), words),
+  nodes: z.record(z.string(), words).default({}),
   /** Name of each scenario, and what happens at each of its steps. */
-  scenarios: z.record(z.string(), z.strictObject({ name: words, steps: z.array(words) })),
+  scenarios: z.record(z.string(), z.strictObject({ name: words, steps: z.array(words) })).default({}),
   decisions: z.array(z.strictObject({ title: words, text: words, cost: words })).min(1),
   result: words,
   /** Goes with the address in `credit`. */
@@ -119,16 +173,20 @@ export type Review = {
   scenarios: { id: string; name: string; steps: { text: string; moment: Moment }[] }[];
 };
 
+/** The razor page, ready to be shown in one language. */
+export type Cut = z.output<typeof cutFacts> & { words: z.output<typeof cutText> };
+
 /** The page of a project in one language. */
 export type ProjectPage = {
   review?: Review;
+  cut?: Cut;
   project: Project;
   role: string;
   period: string;
   problem: string;
   how: string;
   stack: string[];
-  flow: {
+  flow?: {
     nodes: { id: string; name: string; at: [number, number]; core?: boolean }[];
     scenarios: Scenario[];
   };
@@ -162,13 +220,15 @@ export function buildPage(
   const next = pages[(index + 1) % pages.length];
 
   const where = `${slug} (page.${locale}.ts)`;
-  const { flow, credit, stack, gallery, review } = check(factsSchema, source.page, `${slug} (page.ts)`);
+  const { flow, credit, stack, gallery, review, cut } = check(factsSchema, source.page, `${slug} (page.ts)`);
+  if (!flow && !cut) throw new Error(`Project ${slug} (page.ts) needs a flow or a cut`);
   const {
     nodes,
     scenarios,
     credit: creditText,
     screens,
     review: reviewWords,
+    cut: cutWords,
     ...text
   } = check(textSchema, source.pageText?.[locale], where);
 
@@ -183,7 +243,7 @@ export function buildPage(
         defect: defect && find(categories, defect, where),
       })),
       words: said,
-      scenarios: flow.scenarios.map(({ id }) => {
+      scenarios: (flow?.scenarios ?? []).map(({ id }) => {
         const { name, steps } = find(scenarios, id, where);
         const moments = find(review.moments, id, where);
         if (moments.length !== steps.length)
@@ -193,13 +253,20 @@ export function buildPage(
     };
   };
 
-  const known = new Set(flow.nodes.map(({ id }) => id));
+  const razor = (): Cut | undefined => {
+    if (!cut) return undefined;
+    if (!cutWords) throw new Error(`Project ${where} has no text for its cut`);
+    return { ...cut, words: cutWords };
+  };
+
+  const known = new Set(flow?.nodes.map(({ id }) => id));
   return {
     ...text,
     review: staged(),
+    cut: razor(),
     project,
     stack,
-    flow: {
+    flow: flow && {
       nodes: flow.nodes.map((node) => ({ ...node, name: find(nodes, node.id, where) })),
       scenarios: flow.scenarios.map(({ id, steps }) => {
         const words = find(scenarios, id, where);

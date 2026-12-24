@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 const demos = [
   { slug: 'vsentinel', title: 'VSentinel', presses: 9, drawings: 0 },
-  { slug: 'ockhamlink', title: 'OckhamLink', presses: 7, drawings: 5 },
+  { slug: 'ockhamlink', title: 'OckhamLink', presses: 7, drawings: 0 },
   { slug: 'data-portal', title: 'Data Portal', presses: 6, drawings: 5 },
   { slug: 'tiabete', title: 'TiaBete', presses: 7, drawings: 5 },
 ];
@@ -189,7 +189,7 @@ test('pressing the app during the demonstration takes it over', async ({ page })
   await expect(page.getByRole('button', { name: 'Back to watching' })).toBeVisible();
 });
 
-// VSentinel tells these parts on its stage, without small drawings.
+// VSentinel and OckhamLink tell these parts in a form of their own, without small drawings.
 for (const { slug, title, drawings: count } of demos.filter(({ drawings }) => drawings > 0)) {
   test(`the small drawings of ${title} move one at a time and end as they are drawn (CA9)`, async ({
     page,

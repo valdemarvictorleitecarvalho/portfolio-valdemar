@@ -6,35 +6,43 @@ export default {
   problem:
     'A long address does not fit on a poster, and a short link hides where it leads. OckhamLink solves both sides: it cuts the address and, before anyone clicks, shows what was in it. The name comes from Ockham’s razor, which takes away from an explanation everything it does not need.',
   how: 'The site is a React app, published as files on AWS. The API is written in NestJS and runs in a container on Google Cloud. Redis keeps the links, and the counter that names them.',
-  nodes: { site: 'Site', api: 'API', redis: 'Redis', github: 'GitHub', qr: 'QR code' },
-  scenarios: {
-    shorten: {
-      name: 'Shortening an address',
-      steps: [
-        'The site sends the address. The API only takes a complete one, with http or https.',
-        'The API asks whether someone already shortened this address.',
-        'Nobody did. Redis adds one to the counter and gives back the number.',
-        'The number becomes a code of six characters, and the link is saved in both directions.',
-        'The code goes back to the site, which builds the short link.',
-        'The browser asks an external service for the QR code of the link.',
-      ],
+  cut: {
+    excess: {
+      problem: 'https://example.com/articles/2026/the-',
+      how: 'https://example.com/docs/?ref=',
+      decisions: 'https://example.com/wiki/maybe/the-',
+      result: 'https://example.com/releases/?the=',
+      screens: 'https://example.com/assets/img/',
     },
-    unknown: {
-      name: 'A code that does not exist',
-      steps: [
-        'Someone opens a short link, and the site sends only its code.',
-        'The API looks for the address of that code.',
-        'Nothing is saved with it.',
-        'The site says that the link does not exist, without trying again.',
-      ],
-    },
-    deploy: {
-      name: 'Publishing a change',
-      steps: [
-        'If the change is in the API, GitHub proves who it is with a short-lived token and publishes a new container.',
-        'If it is in the site, the new files go to S3. Each part ships on its own.',
-      ],
-    },
+    blade: 'Run the razor',
+    long: 'The long address',
+    reveal: 'See where it leads',
+    hide: 'Hide it again',
+    address: 'A long address',
+    shorten: 'Cut',
+    both: 'Two at the same time',
+    missing: 'Open a code that does not exist',
+    counter: 'The counter is at {count}.',
+    memory: 'What Redis keeps',
+    open: 'Press a line to open the link.',
+    note: 'The same logic as the API and the same library, Sqids, with the memory of this page in the place of Redis.',
+    refused: 'The API only takes a complete address, with http or https.',
+    asked: 'Has anyone shortened this address?',
+    existed: 'It was already there. The counter does not move.',
+    counted: 'No one. Redis adds one and gives the number back.',
+    named: 'The number becomes a code of six characters.',
+    stored: 'The link is saved in both directions.',
+    together: 'Two requests arrive together. Redis answers one at a time.',
+    separate: 'Each one came out with its own number and its own code.',
+    requested: 'Someone opens the short link, and the site sends only the code.',
+    found: 'That is where the link leads.',
+    lost: 'Nothing is saved with this code. The site says that the link does not exist.',
+    clouds: [
+      'If the change is in the site, the new files go to S3.',
+      'If it is in the API, GitHub proves who it is with a token that lasts little, and publishes a new container.',
+    ],
+    wipe: 'How much of each screen shows',
+    sides: ['Shortening, on one side.', 'Checking before opening, on the other.'],
   },
   decisions: [
     {

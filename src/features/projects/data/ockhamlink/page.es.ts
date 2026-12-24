@@ -7,35 +7,43 @@ export default {
   problem:
     'Una dirección larga no cabe en un cartel, y un enlace corto esconde adónde lleva. OckhamLink resuelve los dos lados: corta la dirección y, antes de que alguien haga clic, muestra lo que había en ella. El nombre viene de la navaja de Ockham, que le quita a una explicación todo lo que sobra.',
   how: 'El sitio es una app en React, publicada como archivos en AWS. La API está hecha en NestJS y corre en un contenedor en Google Cloud. Redis guarda los enlaces y el contador que les da nombre.',
-  nodes: { site: 'Sitio', api: 'API', redis: 'Redis', github: 'GitHub', qr: 'Código QR' },
-  scenarios: {
-    shorten: {
-      name: 'Acortar una dirección',
-      steps: [
-        'El sitio manda la dirección. La API solo acepta una completa, con http o https.',
-        'La API pregunta si alguien ya acortó esa dirección.',
-        'Nadie. Redis suma uno al contador y devuelve el número.',
-        'El número se vuelve un código de seis caracteres, y el enlace se guarda en los dos sentidos.',
-        'El código vuelve al sitio, que arma el enlace corto.',
-        'El navegador pide el código QR del enlace a un servicio externo.',
-      ],
+  cut: {
+    excess: {
+      problem: 'https://ejemplo.com/articulos/2026/el-',
+      how: 'https://ejemplo.com/docs/?ref=',
+      decisions: 'https://ejemplo.com/wiki/quizas/las-',
+      result: 'https://ejemplo.com/releases/?el=',
+      screens: 'https://ejemplo.com/assets/img/',
     },
-    unknown: {
-      name: 'Un código que no existe',
-      steps: [
-        'Alguien abre un enlace corto, y el sitio manda solo el código.',
-        'La API busca la dirección de ese código.',
-        'No hay nada guardado con él.',
-        'El sitio avisa que el enlace no existe, sin volver a intentar.',
-      ],
-    },
-    deploy: {
-      name: 'Publicar un cambio',
-      steps: [
-        'Si el cambio es en la API, GitHub prueba quién es con un token que dura poco y publica un contenedor nuevo.',
-        'Si es en el sitio, los archivos nuevos van a S3. Cada parte sale por su cuenta.',
-      ],
-    },
+    blade: 'Pasa la navaja',
+    long: 'La dirección larga',
+    reveal: 'Ver adónde lleva',
+    hide: 'Ocultar otra vez',
+    address: 'Una dirección larga',
+    shorten: 'Cortar',
+    both: 'Dos al mismo tiempo',
+    missing: 'Abrir un código que no existe',
+    counter: 'El contador está en {count}.',
+    memory: 'Lo que guarda Redis',
+    open: 'Toca una línea para abrir el enlace.',
+    note: 'La misma lógica de la API y la misma biblioteca, Sqids, con la memoria de esta página en lugar de Redis.',
+    refused: 'La API solo acepta una dirección completa, con http o https.',
+    asked: '¿Alguien ya acortó esta dirección?',
+    existed: 'Ya existía. El contador no avanza.',
+    counted: 'Nadie. Redis suma uno y devuelve el número.',
+    named: 'El número se vuelve un código de seis caracteres.',
+    stored: 'El enlace queda guardado en los dos sentidos.',
+    together: 'Llegan dos pedidos juntos. Redis atiende uno a la vez.',
+    separate: 'Cada uno salió con su número y con su código.',
+    requested: 'Alguien abre el enlace corto, y el sitio envía solo el código.',
+    found: 'Ahí es adonde lleva el enlace.',
+    lost: 'No hay nada guardado con ese código. El sitio avisa que el enlace no existe.',
+    clouds: [
+      'Si el cambio es en el sitio, los archivos nuevos van a S3.',
+      'Si es en la API, GitHub demuestra quién es con un token que dura poco, y publica un contenedor nuevo.',
+    ],
+    wipe: 'Cuánto de cada pantalla se ve',
+    sides: ['Acortar, de un lado.', 'Comprobar antes de abrir, del otro.'],
   },
   decisions: [
     {

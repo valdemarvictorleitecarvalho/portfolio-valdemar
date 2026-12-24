@@ -56,15 +56,7 @@ export const ptBr: DemoTexts = {
         hidden: 'Do outro lado, um link curto esconde para onde leva.',
         reveal: 'O endereço aparece inteiro, antes do clique.',
       },
-      labels: {
-        counter: 'contador',
-        code: 'código',
-        address: 'endereço',
-        files: 'arquivos',
-        container: 'contêiner',
-        running: 'ligado',
-        openCode: 'código aberto',
-      },
+      labels: {},
     },
     'data-portal': {
       steps: { search: 'Procurar', open: 'Abrir', request: 'Pedir', ask: 'Perguntar' },

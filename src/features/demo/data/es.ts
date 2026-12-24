@@ -56,15 +56,7 @@ export const es: DemoTexts = {
         hidden: 'Del otro lado, un enlace corto esconde adónde lleva.',
         reveal: 'La dirección aparece entera, antes del clic.',
       },
-      labels: {
-        counter: 'contador',
-        code: 'código',
-        address: 'dirección',
-        files: 'archivos',
-        container: 'contenedor',
-        running: 'activo',
-        openCode: 'código abierto',
-      },
+      labels: {},
     },
     'data-portal': {
       steps: { search: 'Buscar', open: 'Abrir', request: 'Pedir', ask: 'Preguntar' },

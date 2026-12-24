@@ -6,35 +6,43 @@ export default {
   problem:
     'Um endereço longo não cabe em um cartaz, e um link curto esconde para onde leva. O OckhamLink resolve os dois lados: corta o endereço e, antes de alguém clicar, mostra o que havia nele. O nome vem da navalha de Ockham, que tira de uma explicação tudo o que sobra.',
   how: 'O site é um app em React, publicado como arquivos na AWS. A API é em NestJS e roda em um contêiner no Google Cloud. O Redis guarda os links e o contador que dá nome a eles.',
-  nodes: { site: 'Site', api: 'API', redis: 'Redis', github: 'GitHub', qr: 'QR code' },
-  scenarios: {
-    shorten: {
-      name: 'Encurtar um endereço',
-      steps: [
-        'O site manda o endereço. A API só aceita um completo, com http ou https.',
-        'A API pergunta se alguém já encurtou esse endereço.',
-        'Ninguém. O Redis soma um ao contador e devolve o número.',
-        'O número vira um código de seis caracteres, e o link é gravado nos dois sentidos.',
-        'O código volta para o site, que monta o link curto.',
-        'O navegador pede o QR code do link a um serviço externo.',
-      ],
+  cut: {
+    excess: {
+      problem: 'https://exemplo.com/artigos/2026/o-',
+      how: 'https://exemplo.com/docs/?ref=',
+      decisions: 'https://exemplo.com/wiki/talvez/as-',
+      result: 'https://exemplo.com/releases/?o=',
+      screens: 'https://exemplo.com/assets/img/',
     },
-    unknown: {
-      name: 'Um código que não existe',
-      steps: [
-        'Alguém abre um link curto, e o site manda só o código.',
-        'A API procura o endereço desse código.',
-        'Não há nada guardado com ele.',
-        'O site avisa que o link não existe, sem tentar de novo.',
-      ],
-    },
-    deploy: {
-      name: 'Publicar uma mudança',
-      steps: [
-        'Se a mudança é na API, o GitHub prova quem é com um token que dura pouco, e publica um contêiner novo.',
-        'Se é no site, os arquivos novos vão para o S3. Cada parte sai sozinha.',
-      ],
-    },
+    blade: 'Passe a navalha',
+    long: 'O endereço longo',
+    reveal: 'Ver para onde leva',
+    hide: 'Esconder de novo',
+    address: 'Um endereço longo',
+    shorten: 'Cortar',
+    both: 'Dois ao mesmo tempo',
+    missing: 'Abrir um código que não existe',
+    counter: 'O contador está em {count}.',
+    memory: 'O que o Redis guarda',
+    open: 'Toque em uma linha para abrir o link.',
+    note: 'A mesma lógica da API e a mesma biblioteca, Sqids, com a memória desta página no lugar do Redis.',
+    refused: 'A API só aceita um endereço completo, com http ou https.',
+    asked: 'Alguém já encurtou esse endereço?',
+    existed: 'Já existia. O contador não anda.',
+    counted: 'Ninguém. O Redis soma um e devolve o número.',
+    named: 'O número vira um código de seis caracteres.',
+    stored: 'O link fica gravado nos dois sentidos.',
+    together: 'Dois pedidos chegam juntos. O Redis atende um de cada vez.',
+    separate: 'Cada um saiu com o seu número, e com o seu código.',
+    requested: 'Alguém abre o link curto, e o site manda só o código.',
+    found: 'É para lá que o link leva.',
+    lost: 'Não há nada guardado com esse código. O site avisa que o link não existe.',
+    clouds: [
+      'Se a mudança é no site, os arquivos novos vão para o S3.',
+      'Se é na API, o GitHub prova quem é com um token que dura pouco, e publica um contêiner novo.',
+    ],
+    wipe: 'Quanto de cada tela aparece',
+    sides: ['Encurtar, de um lado.', 'Conferir antes de abrir, do outro.'],
   },
   decisions: [
     {

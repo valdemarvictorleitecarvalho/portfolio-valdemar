@@ -74,6 +74,108 @@ test.describe('the pull request of VSentinel', () => {
   });
 });
 
+test.describe('the razor of OckhamLink', () => {
+  test('cuts the long address by the keyboard, and shows where the link leads (CA3)', async ({ page }) => {
+    await page.goto('/work/ockhamlink/');
+    await visit(page, '.razor');
+    const blade = page.getByRole('slider', { name: 'Run the razor' });
+    await blade.press('End');
+    await expect(page.locator('.razor-short')).toHaveText('ockham.link/heUBvQ');
+    await expect(page.locator('.razor-short')).toBeVisible();
+    await blade.press('Home');
+    await expect(page.locator('.razor-short')).toBeHidden();
+
+    await blade.press('End');
+    await page.getByRole('button', { name: 'See where it leads' }).press('Enter');
+    await expect(page.locator('.razor-peek')).toHaveAttribute('data-open', 'true');
+  });
+
+  test('shortens an address once, and answers what it cannot take (CA1, CA2)', async ({ page }) => {
+    await page.goto('/work/ockhamlink/');
+    await visit(page, '.bench');
+    const cut = page.getByRole('button', { name: 'Cut', exact: true });
+    await cut.press('Enter');
+    await expect(page.locator('.bench-trace li')).toHaveCount(4);
+    await expect(page.locator('.bench-counter')).toContainText('1044');
+    await expect(page.locator('.bench-memory li')).toHaveCount(4);
+
+    await cut.click();
+    await expect(page.locator('.bench-trace')).toContainText('The counter does not move.');
+    await page.getByRole('button', { name: 'Open a code that does not exist' }).click();
+    await expect(page.locator('.bench-trace')).toContainText('the link does not exist');
+    await page.getByRole('textbox', { name: 'A long address' }).fill('nothing');
+    await cut.click();
+    await expect(page.locator('.bench-trace')).toContainText('complete address');
+  });
+
+  test('moves the blade between the screens from any height of the picture', async ({ page }) => {
+    await page.goto('/work/ockhamlink/');
+    await visit(page, '.split-frame');
+    const frame = page.locator('.split-frame');
+    await frame.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    const box = await frame.boundingBox();
+    if (!box) throw new Error('There are no screens');
+    const at = () => page.locator('.split-range').evaluate((input: HTMLInputElement) => input.valueAsNumber);
+
+    for (const height of [0.1, 0.5, 0.9]) {
+      const y = box.y + box.height * height;
+      await page.mouse.move(box.x + box.width / 2, y);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.9, y, { steps: 5 });
+      expect(await at(), `dragging at ${height} of the height`).toBeGreaterThan(80);
+      await page.mouse.move(box.x + box.width * 0.1, y, { steps: 5 });
+      expect(await at(), `dragging at ${height} of the height`).toBeLessThan(20);
+      await page.mouse.up();
+    }
+  });
+
+  test('keeps the counter inside its column', async ({ page }) => {
+    for (const width of [1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/work/ockhamlink/');
+      const [digits, column] = await Promise.all(
+        ['.bench-digits', '.bench-hand'].map((part) => page.locator(part).boundingBox()),
+      );
+      expect((digits?.x ?? 0) + (digits?.width ?? 0)).toBeLessThanOrEqual(
+        (column?.x ?? 0) + (column?.width ?? 0),
+      );
+    }
+  });
+
+  test('has every cut made with reduced motion (CA4)', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/work/ockhamlink/');
+    await visit(page, '.razor');
+    await expect(page.locator('.razor-short')).toBeVisible();
+    await expect(page.locator('.razor-long > span').last()).toHaveAttribute('data-fallen', '');
+    await expect(page.locator('.cut-excess > span').first()).toHaveCSS('opacity', '0');
+  });
+
+  test('can be read without JavaScript (CA4)', async ({ browser }) => {
+    const page = await browser.newPage({ javaScriptEnabled: false });
+    await page.goto('/work/ockhamlink/');
+    await expect(page.getByRole('heading', { name: 'Decisions', exact: true })).toBeVisible();
+    await expect(page.locator('.razor-long')).toBeVisible();
+    await expect(page.locator('.razor-short')).toBeVisible();
+    await expect(page.locator('.bench-trace li')).toHaveCount(4);
+    await expect(page.locator('.bench form')).toBeHidden();
+    await page.close();
+  });
+
+  test('a small phone does not scroll sideways (CA5)', async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
+    await page.goto('/es/work/ockhamlink/');
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 300) {
+        scrollTo(0, y);
+        await new Promise((resolve) => setTimeout(resolve, 40));
+      }
+    });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.close();
+  });
+});
+
 test('the list of contents follows the reading', async ({ page }) => {
   await page.goto('/work/tiabete/');
   const contents = page.getByRole('navigation', { name: 'On this page' });

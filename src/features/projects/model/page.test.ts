@@ -46,10 +46,10 @@ const build = (changes: { page?: object; words?: object; slug?: string } = {}) =
 describe('buildPage', () => {
   it('joins the facts and the words, with no other project to go to', () => {
     const built = build();
-    expect(built?.flow.scenarios).toEqual([
+    expect(built?.flow?.scenarios).toEqual([
       { id: 'visit', name: 'A visit', steps: [{ from: 'app', to: 'server', text: 'The app asks.' }] },
     ]);
-    expect(built?.flow.nodes[1]).toEqual({ id: 'server', name: 'Server', at: [2, 0] });
+    expect(built?.flow?.nodes[1]).toEqual({ id: 'server', name: 'Server', at: [2, 0] });
     expect(built?.next).toBeUndefined();
   });
 
@@ -68,6 +68,22 @@ describe('buildPage', () => {
     );
     const lost = { ...page.flow, scenarios: [{ id: 'visit', steps: [{ from: 'app', to: 'moon' }] }] };
     expect(() => build({ page: { flow: lost } })).toThrow(/no node moon/);
+  });
+});
+
+describe('a page with a cut', () => {
+  it('needs its words, and takes the place of the drawing of the system', () => {
+    const cut = {
+      long: 'https://a.dev/long',
+      domain: 'a.dev',
+      counter: 0,
+      saved: ['https://a.dev'],
+      input: 'https://a.dev/new',
+      unknown: 'zzzzzz',
+      clouds: ['One', 'Two'],
+    };
+    expect(() => build({ page: { cut } })).toThrow(/no text for its cut/);
+    expect(() => build({ page: { flow: undefined } })).toThrow(/needs a flow or a cut/);
   });
 });
 

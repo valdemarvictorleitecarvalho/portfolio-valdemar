@@ -6,20 +6,37 @@ import { Drafted } from '@/shared/ui/drafted';
 import { Icon } from '@/shared/ui/icon';
 import { OutlineName } from '@/shared/ui/outline-name';
 import { SectionNav } from '@/shared/ui/section-nav';
-import type { ProjectPage } from '../model/page';
+import type { Cut, ProjectPage } from '../model/page';
 import type { ProjectScreen } from '../model/project';
+import { rules } from '../model/rules';
+import { Bench } from './bench';
+import { BladeTitle } from './blade-title';
+import { CutName } from './cut-name';
 import { Flow } from './flow';
 import { LetteredFigure } from './lettered-figure';
+import { Razor } from './razor';
 import { ReviewStage } from './review-stage';
+import { SplitScreens } from './split-screens';
 import './project-page.css';
 
-type PartProps = { id: string; heading: string; outlined?: boolean; children: ReactNode };
+type PartProps = {
+  id: keyof Cut['words']['excess'];
+  heading: string;
+  outlined?: boolean;
+  /** The address that the blade cuts away before the name. */
+  excess?: string;
+  children: ReactNode;
+};
 
-/** A part of the page. An outlined one has its name large, filled by the pen. */
-function Part({ id, heading, outlined, children }: PartProps) {
+/** A part of the page. Its name can be large, filled by the pen or left by the blade. */
+function Part({ id, heading, outlined, excess, children }: PartProps) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
-      {outlined ? (
+      {excess ? (
+        <CutName id={`${id}-title`} excess={excess}>
+          {heading}
+        </CutName>
+      ) : outlined ? (
         <OutlineName id={`${id}-title`} className="part-name">
           {heading}
         </OutlineName>
@@ -58,11 +75,16 @@ type ProjectPageViewProps = {
 export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
   const { locale, messages } = useLocale();
   const { work: text, projects } = messages;
-  const { project, gallery, next, review } = page;
+  const { project, gallery, next, review, cut, flow } = page;
   const outlined = review !== undefined;
+  const excess = cut?.words.excess;
+  // The link that the reader cuts is the last one of the shortener, so both show the same code.
+  const code = cut && rules.start(cut.counter, cut.saved).links[0]?.[0];
   const [cover, ...others] = project.screens;
   const upright = Boolean(cover && cover.height > cover.width);
   const home = homeAddress(locale);
+  const screens = [...(upright ? [] : others), ...gallery];
+  const [right, left] = screens;
   const sections = useMemo(
     () => [
       { id: 'problem', name: text.problem },
@@ -76,7 +98,7 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
 
   return (
     <article
-      className={`mx-auto max-w-page px-4 pt-24 pb-32 tablet:px-8 desktop:px-12 desktop:pt-32 ${outlined ? 'work-review' : ''}`}
+      className={`mx-auto max-w-page px-4 pt-24 pb-32 tablet:px-8 desktop:px-12 desktop:pt-32 ${outlined ? 'work-review' : ''} ${cut ? 'work-cut' : ''}`}
     >
       <header>
         <Link className="link" to={`${home}#${project.slug}`} viewTransition>
@@ -133,9 +155,11 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
       <div className="work-body">
         <SectionNav label={text.contents} sections={sections} />
         <div className="grid min-w-0 gap-(--between)">
-          <Part id="problem" heading={text.problem} outlined={outlined}>
+          <Part id="problem" heading={text.problem} outlined={outlined} excess={excess?.problem}>
             <p className="max-w-prose text-lead">{page.problem}</p>
-            {review ? (
+            {cut && code ? (
+              <Razor cut={cut} code={code} />
+            ) : review ? (
               <ul className="work-rivals" aria-label={review.words.rivals}>
                 {review.rivals.map((name) => (
                   <OutlineName key={name} as="li">
@@ -147,9 +171,15 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
               scene && <div className="mt-12">{scene('problem')}</div>
             )}
           </Part>
-          <Part id="how" heading={text.how} outlined={outlined}>
+          <Part id="how" heading={text.how} outlined={outlined} excess={excess?.how}>
             <p className="mb-8 max-w-prose">{page.how}</p>
-            {review ? <ReviewStage review={review} /> : <Flow flow={page.flow} />}
+            {cut ? (
+              <Bench cut={cut} />
+            ) : review ? (
+              <ReviewStage review={review} />
+            ) : (
+              flow && <Flow flow={flow} />
+            )}
             {page.credit && (
               <p className="mt-8 max-w-prose text-muted">
                 {page.credit.text}{' '}
@@ -159,12 +189,16 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
               </p>
             )}
           </Part>
-          <Part id="decisions" heading={text.decisions} outlined={outlined}>
+          <Part id="decisions" heading={text.decisions} outlined={outlined} excess={excess?.decisions}>
             <ul className="grid gap-12">
               {page.decisions.map(({ title, text: why, cost }, i) => (
                 <li key={title} className="decision">
-                  <h3 className="font-heading font-strong text-heading">{title}</h3>
-                  {scene && !review && <div className="decision-scene">{scene(i)}</div>}
+                  {cut ? (
+                    <BladeTitle>{title}</BladeTitle>
+                  ) : (
+                    <h3 className="font-heading font-strong text-heading">{title}</h3>
+                  )}
+                  {scene && !review && !cut && <div className="decision-scene">{scene(i)}</div>}
                   <div className="decision-text max-w-prose">
                     <p>{why}</p>
                     <p className="mt-3 text-muted">
@@ -174,22 +208,36 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
                 </li>
               ))}
             </ul>
+            {cut && (
+              <div className="clouds">
+                {cut.clouds.map((name, i) => (
+                  <div key={name} className="cloud">
+                    <strong>{name}</strong>
+                    <p>{cut.words.clouds[i]}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </Part>
-          <Part id="result" heading={text.result} outlined={outlined}>
+          <Part id="result" heading={text.result} outlined={outlined} excess={excess?.result}>
             {review && <LetteredFigure figure={review.figure} word={review.words.test} />}
             <p className="max-w-prose text-lead">{page.result}</p>
-            {scene && !review && <div className="mt-12">{scene('result')}</div>}
+            {scene && !review && !cut && <div className="mt-12">{scene('result')}</div>}
           </Part>
-          <Part id="screens" heading={text.screens} outlined={outlined}>
-            <div className="work-screens" data-upright={upright || undefined}>
-              {[...(upright ? [] : others), ...gallery].map((screen) => (
-                <Figure
-                  key={screen.name}
-                  screen={screen}
-                  sizes={upright ? '(width >= 1024px) 260px, 80vw' : '(width >= 1024px) 820px, 100vw'}
-                />
-              ))}
-            </div>
+          <Part id="screens" heading={text.screens} outlined={outlined} excess={excess?.screens}>
+            {cut && left && right ? (
+              <SplitScreens left={left} right={right} words={cut.words} />
+            ) : (
+              <div className="work-screens" data-upright={upright || undefined}>
+                {screens.map((screen) => (
+                  <Figure
+                    key={screen.name}
+                    screen={screen}
+                    sizes={upright ? '(width >= 1024px) 260px, 80vw' : '(width >= 1024px) 820px, 100vw'}
+                  />
+                ))}
+              </div>
+            )}
           </Part>
         </div>
       </div>

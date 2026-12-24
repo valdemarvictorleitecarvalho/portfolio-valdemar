@@ -1,18 +1,12 @@
 import type { ComponentType } from 'react';
 import type { DemoText } from '../model/demo-text';
 import * as dataPortal from '../scenes/data-portal/sections';
-import * as ockhamlink from '../scenes/ockhamlink/sections';
 import * as tiabete from '../scenes/tiabete/sections';
 
 // Each scene asks only for the labels of its project, and the build checks that the words have all of them.
 type Drawing = ComponentType<{ labels: never; again: string }>;
 
 const drawings: Record<string, { problem: Drawing; decisions: readonly Drawing[]; result: Drawing }> = {
-  ockhamlink: {
-    problem: ockhamlink.Problem,
-    decisions: [ockhamlink.Counter, ockhamlink.BothWays, ockhamlink.TwoClouds],
-    result: ockhamlink.Result,
-  },
   'data-portal': {
     problem: dataPortal.Problem,
     decisions: [dataPortal.Group, dataPortal.Whole, dataPortal.TwentyMinutes],
