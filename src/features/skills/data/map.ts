@@ -17,7 +17,7 @@ export const stations = {
   redis: { name: 'Redis', x: 560, label: 'above' },
   prisma: { name: 'Prisma', x: 636, label: 'below' },
   postgresql: { name: 'PostgreSQL', x: 718, label: 'below' },
-  docker: { name: 'Docker', x: 790, label: 'above' },
+  docker: { name: 'Docker', x: 778, label: 'above' },
   actions: { name: 'GitHub Actions', x: 882, label: 'above' },
   pulumi: { name: 'Pulumi', x: 948, label: 'below' },
   terraform: { name: 'Terraform', x: 952, label: 'below' },

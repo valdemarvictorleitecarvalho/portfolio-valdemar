@@ -2,6 +2,7 @@ import type { SkillsText } from '../model/skills-text';
 
 export const en: SkillsText = {
   heading: 'Skills map',
+  ems: 5.62,
   lead: 'Each line is something I built and each stop is a tool it uses. Choose a line to follow it.',
   choose: 'Line',
   lines: {

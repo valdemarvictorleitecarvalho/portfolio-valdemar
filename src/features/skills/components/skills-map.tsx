@@ -2,13 +2,20 @@ import { type CSSProperties, useState } from 'react';
 import { Link } from 'react-router';
 import { fill } from '@/features/i18n';
 import { Drafted } from '@/shared/ui/drafted';
-import { Section } from '@/shared/ui/section';
 import { type LineId, lines, type StationId, stations } from '../data/map';
 import { laneAt, linesAt, MAP, marks, routeOf } from '../model/routes';
 import type { SkillsText } from '../model/skills-text';
 
 /** The whole network. The chosen line is drawn over it in red, from its first stop to its last. */
-function Network({ chosen, onPoint }: { chosen: LineId; onPoint: (station: StationId | null) => void }) {
+function Network({
+  chosen,
+  pointed,
+  onPoint,
+}: {
+  chosen: LineId;
+  pointed: StationId | null;
+  onPoint: (station: StationId | null) => void;
+}) {
   const line = lines.find(({ id }) => id === chosen);
   const stops: readonly StationId[] = line?.stops.map(([station]) => station) ?? [];
   const viewBox = `0 0 ${MAP.width} ${MAP.height}`;
@@ -24,24 +31,42 @@ function Network({ chosen, onPoint }: { chosen: LineId; onPoint: (station: Stati
         {line && <path d={routeOf(line.stops)} />}
       </svg>
       <svg viewBox={viewBox} className="network network-stations" aria-hidden="true">
-        {marks.map(({ id, name, x, top, bottom, labelY }) => (
-          <g
+        {marks.map(({ id, x, top, bottom }) => (
+          <rect
             key={id}
+            x={x - 7}
+            y={top - 7}
+            width={14}
+            height={bottom - top + 14}
+            rx={7}
             data-on={stops.includes(id) || undefined}
             onPointerEnter={() => onPoint(id)}
             onPointerLeave={() => onPoint(null)}
-          >
-            <rect x={x - 7} y={top - 7} width={14} height={bottom - top + 14} rx={7} />
-            <text
-              x={x < 40 ? 0 : x > 1050 ? MAP.width : x}
-              y={labelY}
-              textAnchor={x < 40 ? 'start' : x > 1050 ? 'end' : 'middle'}
-            >
-              {name}
-            </text>
-          </g>
+          />
         ))}
       </svg>
+      {/* The names are not part of the drawing, so their letters keep their size when it gets narrower. */}
+      <div className="map-names" aria-hidden="true">
+        {marks.map(({ id, name, x, labelY }) => (
+          <span
+            key={id}
+            className="map-name"
+            data-anchor={x < 40 ? 'start' : x > 1050 ? 'end' : undefined}
+            data-on={stops.includes(id) || undefined}
+            data-pointed={id === pointed || undefined}
+            style={
+              {
+                left: `${((x < 40 ? 0 : x > 1050 ? MAP.width : x) / MAP.width) * 100}%`,
+                top: `${(labelY / MAP.height) * 100}%`,
+              } as CSSProperties
+            }
+            onPointerEnter={() => onPoint(id)}
+            onPointerLeave={() => onPoint(null)}
+          >
+            {name}
+          </span>
+        ))}
+      </div>
     </>
   );
 }
@@ -55,15 +80,24 @@ export function SkillsMap({ text }: { text: SkillsText }) {
   const namesOf = (list: { id: LineId }[]) => list.map(({ id }) => text.lines[id].name).join(', ');
 
   return (
-    <Section id="skills" heading={text.heading} lead={text.lead}>
+    <section
+      id="skills"
+      aria-labelledby="skills-title"
+      className="skills"
+      style={{ '--ems': text.ems } as CSSProperties}
+    >
+      <h2 id="skills-title" className="skills-title">
+        {text.heading}
+      </h2>
+      <p className="max-w-prose text-lead">{text.lead}</p>
       <Drafted className="map">
-        <Network chosen={chosen} onPoint={setPointed} />
+        <Network chosen={chosen} pointed={pointed} onPoint={setPointed} />
         <fieldset className="map-lines">
           <legend className="sr-only">{text.choose}</legend>
           {lines.map(({ id, stops }) => (
             <label
               key={id}
-              className="map-line"
+              className="choice map-line"
               style={{ '--lane': laneAt(stops[0][1]) / MAP.height } as CSSProperties}
             >
               <input
@@ -87,7 +121,7 @@ export function SkillsMap({ text }: { text: SkillsText }) {
           <>
             <strong className="font-strong">{text.lines[chosen].name}</strong>: {text.lines[chosen].about}{' '}
             {line?.project && (
-              <Link className="underline underline-offset-4" to={`#${line.project}`}>
+              <Link className="whitespace-nowrap underline underline-offset-4" to={`#${line.project}`}>
                 {text.project}
               </Link>
             )}
@@ -100,7 +134,7 @@ export function SkillsMap({ text }: { text: SkillsText }) {
             <li key={station}>
               {stations[station].name}
               {others(station).length > 0 && (
-                <span className="block text-muted text-small">
+                <span className="block text-body text-muted">
                   {fill(text.also, { lines: namesOf(others(station)) })}
                 </span>
               )}
@@ -109,6 +143,6 @@ export function SkillsMap({ text }: { text: SkillsText }) {
         </ol>
       ))}
       <p className="mt-8 max-w-prose text-muted">{text.more}</p>
-    </Section>
+    </section>
   );
 }

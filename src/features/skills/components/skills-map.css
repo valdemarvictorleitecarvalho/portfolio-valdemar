@@ -1,63 +1,74 @@
+.skills {
+  --margin: var(--spacing-4);
+
+  max-width: 1536px;
+  margin-inline: auto;
+  padding: var(--between) var(--margin);
+  scroll-margin-top: var(--spacing-12);
+}
+
+/* One word to a line on a phone, where the whole name in one line would be small. */
+.skills-title {
+  margin-bottom: var(--spacing-12);
+  font: var(--font-weight-name) min(calc((100vw - 2 * var(--margin)) / 6.4), 72px) / 0.86 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+}
+
+.map {
+  margin-top: var(--spacing-12);
+}
+
 .map-lines {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-2);
+  column-gap: var(--spacing-6);
+  row-gap: var(--spacing-2);
 }
 
 .map-line {
-  padding: var(--spacing-2) var(--spacing-3);
-  border: 1px solid var(--color-control);
-  border-radius: var(--radius-control);
-  background: var(--color-paper);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
+  font-size: var(--text-lead);
 }
 
-.map-line:has(:checked) {
-  border-color: var(--color-redline);
-  color: var(--color-redline);
-}
-
-.map-line:has(:focus-visible) {
-  outline: 2px solid var(--color-redline);
-  outline-offset: 2px;
-}
-
+.map-names,
 .network {
   display: none;
 }
 
 .map-about {
   min-height: 2lh;
-  margin-top: var(--spacing-6);
+  margin-top: var(--spacing-8);
   max-width: var(--container-prose);
+  font-size: var(--text-lead);
+  line-height: var(--text-lead--line-height);
 }
 
 /* One line at a time, from top to bottom. */
 .map-stops:not([hidden]) {
-  position: relative;
   display: grid;
-  gap: var(--spacing-4);
-  margin-top: var(--spacing-6);
+  margin-top: var(--spacing-8);
   padding-left: var(--spacing-8);
-}
-
-.map-stops::before {
-  content: "";
-  position: absolute;
-  inset: var(--spacing-3) auto var(--spacing-3) 6px;
-  width: 3px;
-  background: var(--color-redline);
 }
 
 .map-stops > li {
   position: relative;
+  padding-bottom: var(--spacing-6);
+  font-size: var(--text-lead);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-lead--line-height);
+}
+
+.map-stops > li > span {
+  font-weight: var(--font-weight-regular);
+}
+
+.map-stops > li:last-child {
+  padding-bottom: 0;
 }
 
 .map-stops > li::before {
   content: "";
   position: absolute;
-  top: var(--spacing-1);
+  top: var(--spacing-2);
   left: calc(var(--spacing-8) * -1);
   width: 15px;
   height: 15px;
@@ -66,8 +77,51 @@
   background: var(--color-paper);
 }
 
+/* From one stop to the next, so the line ends at the last one. */
+.map-stops > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--spacing-2) + 15px);
+  bottom: calc(var(--spacing-2) * -1);
+  left: calc(6px - var(--spacing-8));
+  width: 3px;
+  background: var(--color-redline);
+}
+
+@media (width >= 640px) {
+  .skills {
+    --margin: var(--spacing-8);
+  }
+
+  .skills-title {
+    margin-bottom: var(--spacing-16);
+    font-size: min(calc((100vw - 2 * var(--margin)) / var(--ems)), 128px);
+    white-space: nowrap;
+  }
+}
+
 @media (width >= 1024px) {
+  .skills {
+    --margin: var(--spacing-12);
+  }
+
+  /* Closer than in the other parts, so that the map and what it says fit one window. */
+  .skills-title {
+    margin-bottom: var(--spacing-6);
+  }
+
   .map {
+    margin-top: var(--spacing-6);
+  }
+
+  .map-about {
+    max-width: var(--container-page);
+    margin-top: var(--spacing-6);
+  }
+
+  .map {
+    --label: var(--text-small);
+
     aspect-ratio: 1104 / 412;
   }
 
@@ -94,30 +148,42 @@
     pointer-events: none;
   }
 
-  .network-stations > g {
-    pointer-events: all;
-  }
-
   .network-stations rect {
+    pointer-events: all;
     fill: var(--color-paper);
     stroke: var(--color-ink);
     stroke-width: 2.5;
   }
 
-  .network-stations [data-on] rect {
+  .network-stations rect[data-on] {
     stroke: var(--color-redline);
   }
 
-  .network-stations text {
-    fill: var(--color-muted);
-    stroke: none;
-    font: var(--font-weight-medium) var(--text-small) var(--font-body);
-    dominant-baseline: middle;
+  .map-names {
+    display: block;
   }
 
-  .network-stations [data-on] text,
-  .network-stations g:hover text {
-    fill: var(--color-ink);
+  .map-name {
+    position: absolute;
+    color: var(--color-muted);
+    font-size: var(--label);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+  }
+
+  .map-name[data-anchor="start"] {
+    transform: translateY(-50%);
+  }
+
+  .map-name[data-anchor="end"] {
+    transform: translate(-100%, -50%);
+  }
+
+  .map-name[data-on],
+  .map-name[data-pointed] {
+    color: var(--color-ink);
     font-weight: var(--font-weight-strong);
   }
 
@@ -126,9 +192,11 @@
     position: absolute;
     top: calc(var(--lane) * 100%);
     left: 3%;
-    padding: var(--spacing-1) var(--spacing-2);
+    padding: 0 var(--spacing-2);
     border: 0;
-    font-size: var(--text-small);
+    background: var(--color-paper);
+    font-size: var(--label);
+    line-height: 1.2;
     transform: translateY(-50%);
   }
 
@@ -137,6 +205,10 @@
     content: "";
     position: absolute;
     inset: calc(var(--spacing-2) * -1) calc(var(--spacing-4) * -1);
+  }
+
+  .map-line:has(:checked) {
+    color: var(--color-redline);
   }
 
   .map-line:hover {
@@ -156,6 +228,12 @@
 
   .map-about {
     min-height: 1lh;
+  }
+}
+
+@media (width >= 1280px) {
+  .map {
+    --label: var(--text-body);
   }
 }
 

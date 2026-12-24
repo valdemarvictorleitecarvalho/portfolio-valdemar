@@ -3,6 +3,7 @@ import type { SkillsText } from '../model/skills-text';
 /** Machine-drafted, waiting for a fluent speaker. */
 export const es: SkillsText = {
   heading: 'Mapa de habilidades',
+  ems: 11.4,
   lead: 'Cada línea es algo que construí y cada parada es una herramienta que usa. Elige una línea para seguirla.',
   choose: 'Línea',
   lines: {

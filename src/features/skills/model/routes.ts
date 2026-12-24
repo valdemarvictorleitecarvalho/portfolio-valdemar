@@ -38,7 +38,7 @@ export const marks: readonly Mark[] = (Object.keys(stations) as StationId[]).map
   const { name, x, label } = stations[id];
   const lanes = linesAt(id).map(({ lane }) => lane);
   const [top, bottom] = [laneAt(Math.min(...lanes)), laneAt(Math.max(...lanes))];
-  return { id, name, x, top, bottom, labelY: label === 'above' ? top - 20 : bottom + 22 };
+  return { id, name, x, top, bottom, labelY: label === 'above' ? top - 24 : bottom + 24 };
 });
 
 /** Lines that stop at a station, with the lane of each one. */

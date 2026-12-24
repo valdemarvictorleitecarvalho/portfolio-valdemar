@@ -2,6 +2,7 @@ import type { SkillsText } from '../model/skills-text';
 
 export const ptBr: SkillsText = {
   heading: 'Mapa de habilidades',
+  ems: 11.4,
   lead: 'Cada linha é algo que construí e cada parada é uma ferramenta que ela usa. Escolha uma linha para seguir.',
   choose: 'Linha',
   lines: {
