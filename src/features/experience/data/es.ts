@@ -44,7 +44,7 @@ export const es: ExperienceText = {
       track: 'degree',
       place: 'Universidad Federal de Campina Grande',
       title: 'Licenciatura en Ciencias de la Computación, con énfasis en ingeniería de software',
-      period: 'julio de 2023 a octubre de 2027, previsto',
+      period: 'julio de 2023 a diciembre de 2027, previsto',
       points: [],
     },
   ],

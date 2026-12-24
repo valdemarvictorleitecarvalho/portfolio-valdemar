@@ -11,7 +11,7 @@ export const tracks = [
       { start: '2024-11', end: '2025-04' },
     ],
   },
-  { id: 'degree', spans: [{ start: '2023-07', end: '2027-10' }] },
+  { id: 'degree', spans: [{ start: '2023-07', end: '2027-12' }] },
   { id: 'tiabete', spans: [{ start: '2026-01', end: '2026-02' }] },
   { id: 'ockhamlink', spans: [{ start: '2026-04', end: '2026-05' }] },
 ] as const satisfies readonly Track[];

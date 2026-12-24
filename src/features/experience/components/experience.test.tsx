@@ -32,7 +32,7 @@ describe('Experience', () => {
     renderPage(<Experience content={experienceFor('en', now)} />);
 
     expect(screen.getByRole('heading', { name: 'VTEX Lab' })).toBeInTheDocument();
-    expect(screen.getByText('July 2023 to October 2027, expected')).toBeInTheDocument();
+    expect(screen.getByText('July 2023 to December 2027, expected')).toBeInTheDocument();
   });
 });
 

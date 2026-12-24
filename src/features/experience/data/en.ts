@@ -42,7 +42,7 @@ export const en: ExperienceText = {
       track: 'degree',
       place: 'Federal University of Campina Grande',
       title: 'B.S. in Computer Science, with a concentration in software engineering',
-      period: 'July 2023 to October 2027, expected',
+      period: 'July 2023 to December 2027, expected',
       points: [],
     },
   ],

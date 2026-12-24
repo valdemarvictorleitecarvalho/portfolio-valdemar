@@ -42,7 +42,7 @@ export const ptBr: ExperienceText = {
       track: 'degree',
       place: 'Universidade Federal de Campina Grande',
       title: 'Bacharelado em Ciência da Computação, com ênfase em engenharia de software',
-      period: 'julho de 2023 a outubro de 2027, previsto',
+      period: 'julho de 2023 a dezembro de 2027, previsto',
       points: [],
     },
   ],
