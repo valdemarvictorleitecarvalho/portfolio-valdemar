@@ -45,7 +45,7 @@ const TASKS = [
 export function Problem({ labels, again }: SceneProps) {
   const drawn = (now: number) => ramp(now, 1.7, 1.7, easeSoft);
   return (
-    <Vignette size={[360, 150]} duration={3.7} again={again}>
+    <Vignette size={[360, 120]} duration={3.7} again={again}>
       {TASKS.map(({ name, x, from, to, away }, i) => (
         <Part
           key={name}

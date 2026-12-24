@@ -14,7 +14,7 @@ export function Section({ id, heading, lead, children }: SectionProps) {
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="mx-auto max-w-page scroll-mt-12 px-4 py-24 tablet:px-8 desktop:px-12 desktop:py-32"
+      className="mx-auto max-w-page scroll-mt-12 px-4 pt-(--between) pb-(--between) tablet:px-8 desktop:px-12"
     >
       <h2 id={`${id}-title`} className="font-heading font-strong text-section">
         {heading}

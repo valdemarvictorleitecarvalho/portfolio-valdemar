@@ -14,7 +14,7 @@ const THINGS = Array.from({ length: 18 }, (_, i) => ({
 /** Tables and tools were everywhere. They come together, in one place with an entrance. */
 export function Problem({ again }: SceneProps) {
   return (
-    <Vignette size={[360, 138]} duration={3.2} again={again}>
+    <Vignette size={[360, 122]} duration={3.2} again={again}>
       <Part pose={(now) => ({ opacity: ramp(now, 1.5, 0.4) })}>
         <rect className="v-ink v-fill-paper" x="112" y="22" width="136" height="88" />
       </Part>

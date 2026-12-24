@@ -8,7 +8,7 @@
   position: relative;
   max-width: 1536px;
   margin-inline: auto;
-  padding: var(--spacing-24) var(--margin);
+  padding: var(--between) var(--margin) 0;
   /* Names and numbers near the coast can be wider than the room beside it. */
   overflow-x: clip;
 }
@@ -194,6 +194,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .field {
     padding-top: 0;
+    /* The name starts in the middle of the pinned scene, and the empty half above it is not space between parts. */
+    margin-top: calc(var(--between) - 36svh);
   }
 
   .field-track {

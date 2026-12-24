@@ -191,7 +191,7 @@ export function TwoClouds({ labels, again }: SceneProps) {
 /** The app is turned off, and the code stays open. */
 export function Result({ labels, again }: SceneProps) {
   return (
-    <Vignette size={[360, 84]} duration={2.4} again={again}>
+    <Vignette size={[360, 68]} duration={2.4} again={again}>
       <rect className="v-ink v-fill-paper" x="2" y="14" width="92" height="48" rx="24" />
       <Part className="v-passing" pose={(now) => ({ opacity: 1 - ramp(now, 0.8, 0.3) })}>
         <rect className="v-fill-red" x="2" y="14" width="92" height="48" rx="24" />

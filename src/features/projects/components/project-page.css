@@ -122,7 +122,7 @@
 
 .work-next {
   display: block;
-  margin-top: var(--spacing-32);
+  margin-top: var(--between);
   padding-top: var(--spacing-8);
   border-top: 1px solid var(--color-line);
 }

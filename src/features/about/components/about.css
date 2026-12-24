@@ -233,7 +233,7 @@
 }
 
 .about-numbers {
-  margin-top: var(--spacing-32);
+  margin-top: var(--between);
 }
 
 .about-numbers > p:first-child {
@@ -257,7 +257,7 @@
 
 .about-agents {
   max-width: var(--container-prose);
-  margin-top: var(--spacing-24);
+  margin-top: var(--between);
 }
 
 .about-link {

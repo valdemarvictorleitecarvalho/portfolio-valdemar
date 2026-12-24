@@ -132,7 +132,7 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
 
       <div className="work-body">
         <SectionNav label={text.contents} sections={sections} />
-        <div className="grid min-w-0 gap-24">
+        <div className="grid min-w-0 gap-(--between)">
           <Part id="problem" heading={text.problem} outlined={outlined}>
             <p className="max-w-prose text-lead">{page.problem}</p>
             {review ? (

@@ -126,3 +126,17 @@
   --grid: #1c2734;
   --redline: #ff6b6b;
 }
+
+/*
+ * The space between one part of a page and the next, from what is seen to what is seen. Each part puts it above
+ * itself and nothing below, so no two of them add up.
+ */
+:root {
+  --between: var(--spacing-16);
+}
+
+@media (width >= 1024px) {
+  :root {
+    --between: var(--spacing-32);
+  }
+}
