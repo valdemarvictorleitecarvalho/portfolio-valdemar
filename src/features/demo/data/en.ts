@@ -35,13 +35,7 @@ export const en: DemoTexts = {
         person: 'A person checks: what did it really find?',
         metrics: 'The marks of every test become the metrics.',
       },
-      labels: {
-        rule: 'rule',
-        silence: 'no answer',
-        copies: 'backups',
-        spare: 'no spare',
-        cost: '< $60/month',
-      },
+      labels: {},
     },
     ockhamlink: {
       steps: { paste: 'Paste', cut: 'Cut', link: 'Link', check: 'Check' },

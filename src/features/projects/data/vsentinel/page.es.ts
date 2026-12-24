@@ -64,4 +64,26 @@ export default {
   screens: {
     reviews: 'La lista de revisiones por evaluar, con filtros por repositorio, revisor y lenguaje.',
   },
+  review: {
+    sheet: 'Un pull request',
+    repository: 'repositorio 1 de 12',
+    tool: 'Herramienta',
+    commented: 'La herramienta {tool} comentó',
+    passed: 'pasó',
+    noise: 'falsa alarma',
+    score: 'La herramienta {tool} encontró {found} de {all} defectos. Falsas alarmas: {noise}.',
+    sample: 'Código y resultados de ejemplo.',
+    rivals: 'Herramientas medidas',
+    test: 'TEST',
+    categories: {
+      textual: 'Texto',
+      language: 'Lenguaje',
+      check: 'Validación',
+      format: 'Formato',
+      organization: 'Organización',
+      library: 'Bibliotecas',
+      logic: 'Lógica',
+      resource: 'Recursos',
+    },
+  },
 } satisfies PageText;

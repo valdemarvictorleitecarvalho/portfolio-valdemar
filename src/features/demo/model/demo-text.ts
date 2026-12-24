@@ -5,7 +5,6 @@ import type { Label as OckhamlinkLabel } from '../scenes/ockhamlink/sections';
 import type * as tiabete from '../scenes/tiabete/score';
 import type { Label as TiabeteLabel } from '../scenes/tiabete/sections';
 import type * as vsentinel from '../scenes/vsentinel/score';
-import type { Label as VsentinelLabel } from '../scenes/vsentinel/sections';
 import type { DemoWords } from './scene';
 
 /** Words of the controls, the same for every project. */
@@ -30,7 +29,7 @@ export type ControlsText = {
 export type DemoTexts = {
   controls: ControlsText;
   projects: {
-    vsentinel: vsentinel.Words & { labels: Record<VsentinelLabel, string> };
+    vsentinel: vsentinel.Words & { labels: Record<never, string> };
     ockhamlink: ockhamlink.Words & { labels: Record<OckhamlinkLabel, string> };
     'data-portal': dataPortal.Words & { labels: Record<DataPortalLabel, string> };
     tiabete: tiabete.Words & { labels: Record<TiabeteLabel, string> };

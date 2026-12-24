@@ -64,4 +64,26 @@ export default {
   screens: {
     reviews: 'The list of reviews to evaluate, with filters by repository, reviewer and language.',
   },
+  review: {
+    sheet: 'A pull request',
+    repository: 'repository 1 of 12',
+    tool: 'Tool',
+    commented: 'Tool {tool} commented',
+    passed: 'passed',
+    noise: 'false alarm',
+    score: 'Tool {tool} found {found} of {all} defects. False alarms: {noise}.',
+    sample: 'Sample code and results.',
+    rivals: 'Tools measured',
+    test: 'TEST',
+    categories: {
+      textual: 'Text',
+      language: 'Language',
+      check: 'Check',
+      format: 'Formatting',
+      organization: 'Organisation',
+      library: 'Libraries',
+      logic: 'Logic',
+      resource: 'Resources',
+    },
+  },
 } satisfies PageText;

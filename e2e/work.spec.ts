@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
+import { visit } from './live';
 
 const ready = (page: Page) =>
   expect(page.locator('section.stage')).toHaveAttribute('data-ready', '', { timeout: 15_000 });
@@ -35,15 +36,42 @@ test('the large screen on stage opens the page too', async ({ page }) => {
 });
 
 test('the system can be followed step by step with the keyboard (CA10)', async ({ page }) => {
-  await page.goto('/work/vsentinel/');
-  await page.getByRole('radio', { name: 'When a message is lost' }).press('Space');
+  await page.goto('/work/data-portal/');
+  await page.getByRole('radio', { name: 'Asking for access' }).press('Space');
   const next = page.locator('.flow').getByRole('button');
   await next.press('Enter');
-  await next.press('Enter');
 
-  await expect(page.locator('.flow-steps [aria-current]')).toHaveText(/never arrives/);
-  await expect(page.locator('.flow-wide .flow-token')).toHaveAttribute('data-lost', 'true');
+  await expect(page.locator('.flow-steps [aria-current]')).toHaveCount(1);
   await expect(next).toBeFocused();
+});
+
+test.describe('the pull request of VSentinel', () => {
+  const sheet = '.review-sheet';
+
+  test('follows the steps by the keyboard and by the scroll', async ({ page }) => {
+    await page.goto('/work/vsentinel/');
+    await visit(page, '.review-track');
+    await page.getByRole('button', { name: /A person marks which/ }).press('Enter');
+    await expect(page.locator(sheet)).toHaveAttribute('data-judged', 'true');
+    await expect(page.locator('.review-score')).toContainText('found 5 of 8 defects');
+
+    await page.locator('.review-track').evaluate((track) => {
+      scrollTo(0, track.getBoundingClientRect().top + scrollY - 200);
+    });
+    await expect(page.locator(sheet)).toHaveAttribute('data-drawing', 'true');
+  });
+
+  test('changes its marks with the tool, and can lose a message', async ({ page }) => {
+    await page.goto('/work/vsentinel/');
+    await visit(page, '.review-track');
+    await page.getByRole('button', { name: /A person marks which/ }).click();
+    await page.getByRole('radio', { name: 'Tool C' }).press('Space');
+    await expect(page.locator('.review-score')).toContainText('found 6 of 8 defects. False alarms: 3');
+
+    await page.getByRole('radio', { name: 'When a message is lost' }).press('Space');
+    await page.getByRole('button', { name: /never arrives/ }).click();
+    await expect(page.locator(sheet)).toHaveAttribute('data-message', 'lost');
+  });
 });
 
 test('the list of contents follows the reading', async ({ page }) => {

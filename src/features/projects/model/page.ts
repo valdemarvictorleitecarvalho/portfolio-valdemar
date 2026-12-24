@@ -12,7 +12,46 @@ import {
 
 const words = z.string().min(1);
 
+/** What the sheet on the stage shows at one step. */
+const moment = z.strictObject({
+  /** Only its drawing is there: the pull request does not exist yet. */
+  drawing: z.boolean().optional(),
+  queued: z.boolean().optional(),
+  message: z.enum(['sent', 'lost']).optional(),
+  sweep: z.boolean().optional(),
+  judged: z.boolean().optional(),
+});
+
+const lines = z.array(z.number().int().min(0));
+
+/** A pull request reviewed on a stage, instead of the drawing of the system. The code and results are invented. */
+const reviewFacts = z.strictObject({
+  code: z.array(z.strictObject({ line: z.string(), defect: words.optional() })).min(1),
+  tools: z.array(z.strictObject({ name: words, found: lines, noise: lines })).min(1),
+  /** The real tools that are measured. */
+  rivals: z.array(words).min(1),
+  /** The number of the result, written large with the word for test. */
+  figure: words,
+  /** For each scenario, one moment per step. */
+  moments: z.record(z.string(), z.array(moment)),
+});
+
+const reviewText = z.strictObject({
+  sheet: words,
+  repository: words,
+  tool: words,
+  commented: words,
+  passed: words,
+  noise: words,
+  score: words,
+  sample: words,
+  rivals: words,
+  test: words,
+  categories: z.record(z.string(), words),
+});
+
 const factsSchema = z.strictObject({
+  review: reviewFacts.optional(),
   /** Screens that only the page shows, after the ones of the home. */
   gallery: z.array(screenFacts).default([]),
   /** Technologies, in the order they matter. */
@@ -39,6 +78,7 @@ const factsSchema = z.strictObject({
 });
 
 const textSchema = z.strictObject({
+  review: reviewText.optional(),
   role: words,
   period: words,
   problem: words,
@@ -67,8 +107,21 @@ export type Scenario = {
   steps: { from: string; to: string; lost?: boolean; text: string }[];
 };
 
+type Moment = z.output<typeof moment>;
+
+/** The stage of a reviewed pull request, ready to be shown in one language. */
+export type Review = {
+  code: { line: string; defect?: string }[];
+  tools: { name: string; found: number[]; noise: number[] }[];
+  rivals: string[];
+  figure: string;
+  words: Omit<z.output<typeof reviewText>, 'categories'>;
+  scenarios: { id: string; name: string; steps: { text: string; moment: Moment }[] }[];
+};
+
 /** The page of a project in one language. */
 export type ProjectPage = {
+  review?: Review;
   project: Project;
   role: string;
   period: string;
@@ -109,18 +162,41 @@ export function buildPage(
   const next = pages[(index + 1) % pages.length];
 
   const where = `${slug} (page.${locale}.ts)`;
-  const { flow, credit, stack, gallery } = check(factsSchema, source.page, `${slug} (page.ts)`);
+  const { flow, credit, stack, gallery, review } = check(factsSchema, source.page, `${slug} (page.ts)`);
   const {
     nodes,
     scenarios,
     credit: creditText,
     screens,
+    review: reviewWords,
     ...text
   } = check(textSchema, source.pageText?.[locale], where);
+
+  const staged = (): Review | undefined => {
+    if (!review) return undefined;
+    if (!reviewWords) throw new Error(`Project ${where} has no text for its review`);
+    const { categories, ...said } = reviewWords;
+    return {
+      ...review,
+      code: review.code.map(({ line, defect }) => ({
+        line,
+        defect: defect && find(categories, defect, where),
+      })),
+      words: said,
+      scenarios: flow.scenarios.map(({ id }) => {
+        const { name, steps } = find(scenarios, id, where);
+        const moments = find(review.moments, id, where);
+        if (moments.length !== steps.length)
+          throw new Error(`Project ${where} needs ${steps.length} moments in ${id}`);
+        return { id, name, steps: steps.map((words, i) => ({ text: words, moment: moments[i] ?? {} })) };
+      }),
+    };
+  };
 
   const known = new Set(flow.nodes.map(({ id }) => id));
   return {
     ...text,
+    review: staged(),
     project,
     stack,
     flow: {

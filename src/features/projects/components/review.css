@@ -1,0 +1,406 @@
+/* The stage of a reviewed pull request, and the large number of its result. */
+
+/* One screen that stays. The scroll changes what is on it, so no text waits below another. */
+.review-track {
+  --top: var(--spacing-16);
+
+  margin-top: var(--spacing-8);
+}
+
+.review-stage {
+  display: grid;
+  gap: var(--spacing-6);
+  /* The sheets of the queue go behind the pull request, and not behind the page. */
+  isolation: isolate;
+}
+
+.review-telling {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.review-scenarios,
+.review-verdict fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-6);
+}
+
+.review-stations {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+
+.review-stations::before {
+  content: "";
+  position: absolute;
+  inset: 50% var(--spacing-3) auto;
+  height: 2px;
+  background: var(--color-line);
+}
+
+.review-stations button {
+  position: relative;
+  width: var(--spacing-6);
+  height: var(--spacing-6);
+  border: 2px solid var(--color-control);
+  border-radius: 50%;
+  background: var(--color-paper);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-strong);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.review-stations button[data-done] {
+  border-color: var(--color-ink);
+}
+
+.review-stations button[aria-current] {
+  border-color: var(--color-redline);
+  background: var(--color-redline);
+  color: var(--color-paper);
+}
+
+.review-step {
+  min-height: 4lh;
+  font-family: var(--font-heading);
+  font-size: var(--text-lead);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--text-lead--line-height);
+}
+
+.review-desk {
+  display: contents;
+}
+
+.review-sheet {
+  order: -1;
+  margin: var(--spacing-6) var(--spacing-6) 0 0;
+}
+
+.review-sheet {
+  position: relative;
+  container-type: inline-size;
+  padding: var(--spacing-3);
+  background: var(--color-sheet);
+  outline: 1px solid var(--color-control);
+}
+
+/* The other pull requests of the queue, behind. */
+.review-sheet::before,
+.review-sheet::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--color-paper);
+  outline: 1px solid var(--color-control);
+  opacity: 0;
+}
+
+.review-sheet[data-queued]::before {
+  opacity: 1;
+  transform: translate(12px, -12px);
+}
+
+.review-sheet[data-queued]::after {
+  opacity: 1;
+  transform: translate(24px, -24px);
+}
+
+.review-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-3);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+.review-head strong {
+  color: var(--color-ink);
+}
+
+.review-code {
+  font-family: var(--font-code);
+  font-size: min(var(--text-code), 2.7cqw);
+  line-height: min(1.95em, 3svh);
+}
+
+.review-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8em;
+  align-items: center;
+}
+
+.review-row code {
+  position: relative;
+  width: fit-content;
+  font: inherit;
+  white-space: pre;
+}
+
+/* Before the pull request exists, the sheet is only its drawing. */
+.review-row code::before {
+  content: "";
+  position: absolute;
+  inset: 35% 0 35% var(--indent);
+  background: var(--color-line);
+  opacity: 0;
+}
+
+.review-sheet[data-drawing] code {
+  color: transparent;
+}
+
+.review-sheet[data-drawing] code::before {
+  opacity: 1;
+}
+
+.review-row svg {
+  position: absolute;
+  top: -2px;
+  left: calc(var(--indent) - var(--spacing-3));
+  width: calc(100% - var(--indent) + var(--spacing-6));
+  height: calc(100% + var(--spacing-1));
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-redline);
+  stroke-width: 2;
+  stroke-linecap: round;
+  clip-path: inset(-20% 105% -20% -5%);
+}
+
+.review-row path {
+  vector-effect: non-scaling-stroke;
+}
+
+.review-tag {
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  line-height: 1;
+  text-align: right;
+  color: var(--color-muted);
+  visibility: hidden;
+}
+
+.review-tag[data-mark="found"] {
+  color: var(--color-redline);
+  font-weight: var(--font-weight-strong);
+}
+
+.review-sheet[data-judged] svg {
+  clip-path: inset(-20% -5%);
+}
+
+.review-sheet[data-judged] .review-tag {
+  visibility: visible;
+}
+
+.review-message {
+  position: absolute;
+  top: calc(var(--spacing-4) * -1);
+  right: calc(var(--spacing-2) * -1);
+  padding: var(--spacing-1) var(--spacing-3);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-strong);
+  opacity: 0;
+  transform: translateX(var(--spacing-2));
+}
+
+.review-sheet[data-message] .review-message {
+  opacity: 1;
+  transform: none;
+}
+
+/* It never arrives: it stops on the way, struck through. */
+.review-sheet[data-message="lost"] .review-message {
+  background: var(--color-paper);
+  color: var(--color-redline);
+  outline: 2px solid var(--color-redline);
+  text-decoration: line-through;
+  transform: translateX(var(--spacing-2));
+}
+
+/* The job that looks for what was lost goes over the sheet once. */
+.review-sweep {
+  position: absolute;
+  inset: calc(var(--spacing-4) * -1) 0;
+  border-left: 3px solid var(--color-redline);
+}
+
+.review-verdict {
+  display: grid;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-4);
+  visibility: hidden;
+}
+
+.review-verdict[data-on] {
+  visibility: visible;
+}
+
+.review-score {
+  font-family: var(--font-heading);
+  font-size: var(--text-lead);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--text-lead--line-height);
+}
+
+.review-score b {
+  color: var(--color-redline);
+  font-weight: inherit;
+}
+
+.review-written {
+  display: grid;
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-8);
+}
+
+.lettered {
+  position: relative;
+  aspect-ratio: 100 / 34;
+  margin-bottom: var(--spacing-12);
+}
+
+.lettered > .lettered-covered,
+.lettered > .lettered-missed {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  mask-size: 100% 100%;
+}
+
+.lettered > .lettered-missed {
+  background: var(--color-redline);
+}
+
+.lettered-plain {
+  font: var(--font-weight-name) var(--text-name) / 1 var(--font-name);
+}
+
+/* The page of a reviewed pull request: larger names, and the decisions without the small drawings. */
+.work-review .part-name {
+  font: var(--font-weight-name) clamp(32px, 9vw, 96px) / 1.05 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+}
+
+.work-review .decision {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.work-review .decision-text > p + p {
+  padding-left: var(--spacing-4);
+  border-left: 3px solid var(--color-redline);
+}
+
+.work-rivals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-8);
+  margin-top: var(--spacing-12);
+}
+
+.work-rivals > li {
+  font: var(--font-weight-name) var(--text-section) / var(--text-section--line-height) var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+}
+
+@media (width >= 1024px) {
+  .review-track {
+    --top: max(var(--spacing-24), calc(50svh - 280px));
+  }
+
+  .review-stage {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--spacing-8);
+    align-items: center;
+  }
+
+  .review-desk {
+    display: block;
+    min-width: 0;
+    margin-right: var(--spacing-6);
+  }
+
+  .review-sheet {
+    margin: var(--spacing-6) 0 0;
+  }
+
+  .work-review .decision {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .work-review .part-name {
+    font-size: min(96px, 7.6vw);
+  }
+}
+
+/* The stage stays where the window can hold all of it. It takes no more room than it uses. */
+@media (scripting: enabled) and (height >= 720px),
+  (scripting: enabled) and (width >= 1024px) and (height >= 600px) {
+  .review-track {
+    height: calc(var(--steps) * 45svh + 560px);
+  }
+
+  .review-stage {
+    position: sticky;
+    top: var(--top);
+  }
+}
+
+/* Without scripts nothing moves: the sheet is finished, and every step is written below it. */
+@media (scripting: none) {
+  .review-telling,
+  .review-verdict {
+    display: none;
+  }
+
+  .review-sheet svg {
+    clip-path: inset(-20% -5%);
+  }
+
+  .review-sheet .review-tag {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .review-sheet::before,
+  .review-sheet::after,
+  .review-message {
+    transition:
+      transform var(--duration-page) var(--ease-in-out),
+      opacity var(--duration-menu) ease;
+  }
+
+  .review-row code {
+    transition: color var(--duration-menu) calc(var(--i) * 20ms);
+  }
+
+  .review-row svg {
+    transition: clip-path var(--duration-page) calc(var(--i) * 25ms) var(--ease-in-out);
+  }
+
+  /* A move of the whole sheet, so the line is drawn with a transform. */
+  .review-sweep {
+    animation: review-sweep var(--duration-draw) var(--ease-in-out) both;
+  }
+}
+
+@keyframes review-sweep {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(100cqw);
+  }
+}

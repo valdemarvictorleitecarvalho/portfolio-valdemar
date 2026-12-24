@@ -3,17 +3,11 @@ import type { DemoText } from '../model/demo-text';
 import * as dataPortal from '../scenes/data-portal/sections';
 import * as ockhamlink from '../scenes/ockhamlink/sections';
 import * as tiabete from '../scenes/tiabete/sections';
-import * as vsentinel from '../scenes/vsentinel/sections';
 
 // Each scene asks only for the labels of its project, and the build checks that the words have all of them.
 type Drawing = ComponentType<{ labels: never; again: string }>;
 
 const drawings: Record<string, { problem: Drawing; decisions: readonly Drawing[]; result: Drawing }> = {
-  vsentinel: {
-    problem: vsentinel.Problem,
-    decisions: [vsentinel.Port, vsentinel.Clock, vsentinel.Silence, vsentinel.Cheap],
-    result: vsentinel.Result,
-  },
   ockhamlink: {
     problem: ockhamlink.Problem,
     decisions: [ockhamlink.Counter, ockhamlink.BothWays, ockhamlink.TwoClouds],

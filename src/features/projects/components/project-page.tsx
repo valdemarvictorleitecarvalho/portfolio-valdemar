@@ -4,19 +4,30 @@ import { homeAddress } from '@/config/locales';
 import { fill, useLocale } from '@/features/i18n';
 import { Drafted } from '@/shared/ui/drafted';
 import { Icon } from '@/shared/ui/icon';
+import { OutlineName } from '@/shared/ui/outline-name';
 import { SectionNav } from '@/shared/ui/section-nav';
 import type { ProjectPage } from '../model/page';
 import type { ProjectScreen } from '../model/project';
 import { Flow } from './flow';
+import { LetteredFigure } from './lettered-figure';
+import { ReviewStage } from './review-stage';
 import './project-page.css';
 
-/** A part of the page. */
-function Part({ id, heading, children }: { id: string; heading: string; children: ReactNode }) {
+type PartProps = { id: string; heading: string; outlined?: boolean; children: ReactNode };
+
+/** A part of the page. An outlined one has its name large, filled by the pen. */
+function Part({ id, heading, outlined, children }: PartProps) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
-      <h2 id={`${id}-title`} className="font-heading font-strong text-section">
-        {heading}
-      </h2>
+      {outlined ? (
+        <OutlineName id={`${id}-title`} className="part-name">
+          {heading}
+        </OutlineName>
+      ) : (
+        <h2 id={`${id}-title`} className="font-heading font-strong text-section">
+          {heading}
+        </h2>
+      )}
       <div className="mt-6">{children}</div>
     </section>
   );
@@ -47,7 +58,8 @@ type ProjectPageViewProps = {
 export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
   const { locale, messages } = useLocale();
   const { work: text, projects } = messages;
-  const { project, gallery, next } = page;
+  const { project, gallery, next, review } = page;
+  const outlined = review !== undefined;
   const [cover, ...others] = project.screens;
   const upright = Boolean(cover && cover.height > cover.width);
   const home = homeAddress(locale);
@@ -63,7 +75,9 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
   );
 
   return (
-    <article className="mx-auto max-w-page px-4 pt-24 pb-32 tablet:px-8 desktop:px-12 desktop:pt-32">
+    <article
+      className={`mx-auto max-w-page px-4 pt-24 pb-32 tablet:px-8 desktop:px-12 desktop:pt-32 ${outlined ? 'work-review' : ''}`}
+    >
       <header>
         <Link className="link" to={`${home}#${project.slug}`} viewTransition>
           <Icon name="arrowLeft" /> {text.back}
@@ -119,13 +133,23 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
       <div className="work-body">
         <SectionNav label={text.contents} sections={sections} />
         <div className="grid min-w-0 gap-24">
-          <Part id="problem" heading={text.problem}>
+          <Part id="problem" heading={text.problem} outlined={outlined}>
             <p className="max-w-prose text-lead">{page.problem}</p>
-            {scene && <div className="mt-12">{scene('problem')}</div>}
+            {review ? (
+              <ul className="work-rivals" aria-label={review.words.rivals}>
+                {review.rivals.map((name) => (
+                  <OutlineName key={name} as="li">
+                    {name}
+                  </OutlineName>
+                ))}
+              </ul>
+            ) : (
+              scene && <div className="mt-12">{scene('problem')}</div>
+            )}
           </Part>
-          <Part id="how" heading={text.how}>
+          <Part id="how" heading={text.how} outlined={outlined}>
             <p className="mb-8 max-w-prose">{page.how}</p>
-            <Flow flow={page.flow} />
+            {review ? <ReviewStage review={review} /> : <Flow flow={page.flow} />}
             {page.credit && (
               <p className="mt-8 max-w-prose text-muted">
                 {page.credit.text}{' '}
@@ -135,12 +159,12 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
               </p>
             )}
           </Part>
-          <Part id="decisions" heading={text.decisions}>
+          <Part id="decisions" heading={text.decisions} outlined={outlined}>
             <ul className="grid gap-12">
               {page.decisions.map(({ title, text: why, cost }, i) => (
                 <li key={title} className="decision">
                   <h3 className="font-heading font-strong text-heading">{title}</h3>
-                  {scene && <div className="decision-scene">{scene(i)}</div>}
+                  {scene && !review && <div className="decision-scene">{scene(i)}</div>}
                   <div className="decision-text max-w-prose">
                     <p>{why}</p>
                     <p className="mt-3 text-muted">
@@ -151,11 +175,12 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
               ))}
             </ul>
           </Part>
-          <Part id="result" heading={text.result}>
+          <Part id="result" heading={text.result} outlined={outlined}>
+            {review && <LetteredFigure figure={review.figure} word={review.words.test} />}
             <p className="max-w-prose text-lead">{page.result}</p>
-            {scene && <div className="mt-12">{scene('result')}</div>}
+            {scene && !review && <div className="mt-12">{scene('result')}</div>}
           </Part>
-          <Part id="screens" heading={text.screens}>
+          <Part id="screens" heading={text.screens} outlined={outlined}>
             <div className="work-screens" data-upright={upright || undefined}>
               {[...(upright ? [] : others), ...gallery].map((screen) => (
                 <Figure

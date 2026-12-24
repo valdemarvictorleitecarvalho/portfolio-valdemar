@@ -1,0 +1,33 @@
+.outline-name {
+  position: relative;
+  width: fit-content;
+  color: var(--color-paper);
+  -webkit-text-stroke: max(1.5px, 0.02em) var(--color-ink);
+  paint-order: stroke fill;
+  white-space: nowrap;
+}
+
+/* The fill, up to where the pen is. It goes a little past the box, where the last letter ends. */
+.outline-name::after {
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  color: var(--color-ink);
+  -webkit-text-stroke: 0;
+  clip-path: inset(-10% calc((1 - var(--filled, 1)) * 100% - var(--filled, 1) * 0.12em) -20% 0);
+}
+
+.outline-name::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  left: calc(var(--filled, 1) * 100%);
+  width: 3px;
+  background: var(--color-redline);
+  opacity: 0;
+}
+
+.outline-name[data-drawing]::before {
+  opacity: 1;
+}

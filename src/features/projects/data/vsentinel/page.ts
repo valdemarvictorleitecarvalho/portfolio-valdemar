@@ -36,4 +36,46 @@ export default {
       },
     ],
   },
+  // Invented code with one known defect of each category, and invented results.
+  review: {
+    code: [
+      { line: '// returns the tax of the cart', defect: 'textual' },
+      { line: 'export function total(user, items) {' },
+      { line: '  var sum = 0;', defect: 'language' },
+      { line: '  for (let i = 0; i <= items.length; i++) {', defect: 'logic' },
+      { line: '    sum += items[i].price;' },
+      { line: '  }' },
+      { line: '  const city = user.address.city;', defect: 'check' },
+      { line: '        const rate = rates[city];', defect: 'format' },
+      { line: '  const log = fs.openSync("log", "a");', defect: 'resource' },
+      { line: '  const year = new Date().getYear();', defect: 'library' },
+      { line: '  audit(log, year, city);' },
+      { line: '  return sum + sum * rate;', defect: 'organization' },
+      { line: '}' },
+    ],
+    tools: [
+      { name: 'A', found: [0, 3, 6, 8, 11], noise: [4] },
+      { name: 'B', found: [2, 3, 9], noise: [] },
+      { name: 'C', found: [0, 2, 3, 6, 7, 9], noise: [1, 4, 10] },
+    ],
+    rivals: ['CodeRabbit', 'Copilot', 'Qodo', 'Gemini', 'Greptile', 'Cursor Bugbot'],
+    figure: '98%',
+    moments: {
+      run: [
+        { drawing: true },
+        { drawing: true, queued: true },
+        { queued: true },
+        { queued: true, message: 'sent' },
+        { queued: true, message: 'sent' },
+        { queued: true, message: 'sent', judged: true },
+      ],
+      lost: [
+        {},
+        { message: 'lost' },
+        { message: 'lost', sweep: true },
+        { message: 'sent' },
+        { message: 'sent', judged: true },
+      ],
+    },
+  },
 } satisfies PageFacts;
