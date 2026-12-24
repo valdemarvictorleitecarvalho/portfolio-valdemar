@@ -12,6 +12,8 @@ const STROKES = {
   tick: ['M4 56C16 66 25 80 32 94 46 58 68 26 97 4'],
   caret: ['M6 96C22 64 36 34 50 6 63 36 78 66 95 94'],
   line: ['M1 58C24 18 47 84 99 34'],
+  // A quick stroke through words, a little uphill, as a hand crosses something out.
+  strike: ['M0 64C24 50 58 60 100 34'],
 } as const;
 
 /** A mark of the red pen. It takes the size of the box that its place gives to it, and it says nothing by itself. */

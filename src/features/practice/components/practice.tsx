@@ -2,32 +2,83 @@ import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { homeAddress } from '@/config/locales';
 import { useLocale } from '@/features/i18n';
-import { drawnAcross, usePen } from '@/shared/lib/pen';
+import { drawnAcross, drawnDown, usePen } from '@/shared/lib/pen';
 import { Mark } from '@/shared/ui/mark';
 import type { PracticeText } from '../model/practice-text';
-import type { Step } from '../model/test-run';
-import { Conversation } from './conversation';
+import { STEPS, type StepId, stepAnchor, TEAM, withTeam } from '../model/route';
+import { Architecture } from './architecture';
+import { Bet } from './bet';
+import { Branch } from './branch';
+import { Contract } from './contract';
+import { Decisions } from './decisions';
 import { Merge } from './merge';
-import { Port } from './port';
-import { TestBench } from './test-bench';
+import { Refactor } from './refactor';
+import { Review } from './review';
+import { RouteMap } from './route-map';
+import { Ship } from './ship';
+import { TaskGraph } from './task-graph';
+import { Tracks } from './tracks';
 
-/** What I do and why, next to the same thing working. */
-function Reason({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
+/** Where the middle of the commit of a step is, from its top, in pixels. Each layout puts it somewhere else. */
+const commitOf = (step: Element) => {
+  const { top, height } = getComputedStyle(step, '::before');
+  return Number.parseFloat(top) + Number.parseFloat(height) / 2 || 0;
+};
+
+/** What the step says, next to the object that the visitor can handle. */
+function Step({ id, text, children }: { id: StepId; text: PracticeText; children: ReactNode }) {
+  const { title, paragraphs } = text.steps[id];
   return (
-    <div className="reason">
-      <h3>{title}</h3>
-      <p>{text}</p>
+    <div id={stepAnchor(id)} className="step">
+      <div className="step-say">
+        <h3>{title}</h3>
+        {paragraphs.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </div>
       {children}
     </div>
   );
 }
 
-/** How I work, told as one change: its test, its rule, its review and its merge. The red pen corrects all of it. */
+/** The line beside the steps, which the pen draws as they are read, filling each commit that it passes. */
+function Flow({ children }: { children: ReactNode }) {
+  const flow = useRef<HTMLDivElement>(null);
+  usePen(flow, drawnDown, (element) => {
+    const steps = [...element.querySelectorAll<HTMLElement>('.step')];
+    const team = element.querySelector<HTMLElement>('.team');
+    return {
+      paint: (amount) => {
+        const { top, height } = element.getBoundingClientRect();
+        const ahead = steps.map(
+          (step) => step.getBoundingClientRect().top - top + commitOf(step) > amount * height,
+        );
+        const fork = team ? amount * height - (team.getBoundingClientRect().top - top) : 0;
+        element.style.setProperty('--ink-drawn', `${amount}`);
+        team?.style.setProperty('--fork-drawn', `${Math.max(0, fork)}px`);
+        steps.forEach((step, i) => {
+          step.toggleAttribute('data-ahead', ahead[i] === true);
+        });
+      },
+      finish: () => {
+        element.style.removeProperty('--ink-drawn');
+        team?.style.removeProperty('--fork-drawn');
+        for (const step of steps) step.removeAttribute('data-ahead');
+      },
+    };
+  });
+  return (
+    <div ref={flow} className="flow">
+      <span className="spine" aria-hidden="true" />
+      {children}
+    </div>
+  );
+}
+
+/** How I work, told as one branch: nine commits from an idea to the merge, some of them with a team. */
 export function Practice({ text }: { text: PracticeText }) {
   const { locale } = useLocale();
   const title = useRef<HTMLHeadingElement>(null);
-  const [step, setStep] = useState<Step>('written');
-  const [fixed, setFixed] = useState(false);
   const [merged, setMerged] = useState(false);
   usePen(title, drawnAcross, (element) => {
     const line = element.querySelector<SVGElement>('svg');
@@ -36,6 +87,25 @@ export function Practice({ text }: { text: PracticeText }) {
       finish: () => line?.removeAttribute('style'),
     };
   });
+
+  const objects: Record<StepId, ReactNode> = {
+    test: <Bet text={text.bet} />,
+    write: <Decisions text={text.decisions} />,
+    architect: <Architecture text={text.architecture} />,
+    refactor: <Refactor text={text.refactor} />,
+    agree: <Contract text={text.contract} />,
+    split: <TaskGraph text={text.tasks} />,
+    build: <Tracks text={text.tracks} />,
+    review: <Review text={text.review} />,
+    ship: <Ship text={text.ship} />,
+  };
+  const draw = (steps: readonly StepId[]) =>
+    steps.map((id) => (
+      <Step key={id} id={id} text={text}>
+        {objects[id]}
+      </Step>
+    ));
+  const first = STEPS.indexOf(TEAM[0]);
 
   return (
     <section
@@ -49,37 +119,20 @@ export function Practice({ text }: { text: PracticeText }) {
         <Mark kind="line" />
       </h2>
       <p className="max-w-prose text-lead">{text.lead}</p>
-      <div className="act act-test">
-        <Reason title={text.test.title} text={text.test.text} />
-        <TestBench text={text.test} step={step} onStep={setStep} />
-      </div>
-      <div className="act act-port">
-        <Reason title={text.port.title} text={text.port.text} />
-        <Port text={text.port} />
-      </div>
-      <div className="act act-fix">
-        <Reason title={text.autofix.title} text={text.autofix.text}>
-          <p className="text-muted">{text.autofix.status}</p>
-        </Reason>
-        <Conversation text={text.autofix} fixed={fixed} onFixed={setFixed} />
-      </div>
-      <div className="act act-merge">
-        <Merge
-          text={text.merge}
-          merged={merged}
-          onMerge={() => setMerged(true)}
-          commits={[
-            { message: 'test: ask the reviewer to read the pull request', done: step === 'passed' },
-            { message: 'feat: review a pull request with any tool', done: true },
-            { message: 'docs: explain what startReview does', done: fixed },
-          ]}
-        />
-        <Reason title={text.merge.title} text={text.merge.text}>
-          <Link className="link" to={`${homeAddress(locale)}about-this-site/`}>
-            {text.merge.proof}
-          </Link>
-        </Reason>
-      </div>
+      <RouteMap text={text} />
+      <Flow>
+        {draw(STEPS.slice(0, first))}
+        <div className="team">
+          <Branch />
+          {draw(STEPS.filter(withTeam))}
+        </div>
+        {draw(STEPS.slice(STEPS.indexOf(TEAM[1]) + 1))}
+      </Flow>
+      <Merge text={text.merge} merged={merged} onMerge={() => setMerged(true)}>
+        <Link className="link" to={`${homeAddress(locale)}about-this-site/`}>
+          {text.merge.proof}
+        </Link>
+      </Merge>
     </section>
   );
 }

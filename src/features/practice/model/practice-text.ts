@@ -1,8 +1,12 @@
-import type { Reply } from './autofix';
-import type { Step } from './test-run';
+import type { ArchitectureId } from './architecture';
+import type { StepId } from './route';
+import type { TrackId } from './tracks';
 
-/** Title and explanation of one commit of the branch. */
-type Station = { title: string; text: string };
+/** A choice of the bet: what I expect, how I test it and what decides. */
+type Bet = { name: string; hypothesis: string; test: string; decides: string };
+
+/** Six words, one for each piece of a drawing. */
+type Pieces = [string, string, string, string, string, string];
 
 /** Everything that "How I work" says in one language. Code and commit messages stay in English. */
 export type PracticeText = {
@@ -10,35 +14,83 @@ export type PracticeText = {
   /** Width of the heading in the font of the name, divided by its size. */
   ems: number;
   lead: string;
-  test: Station & {
-    /** Label of the button at each step of the cycle. */
-    actions: Record<Step, string>;
-    /** What just happened, next to the result of the test. */
-    notes: Record<Step, string>;
-  };
-  port: Station & {
-    /** Name of the group of tools. */
+  /** Name of the map of steps. */
+  route: string;
+  /** What the second line of the branch means. */
+  team: string;
+  /** `name` is the word on the map. */
+  steps: Record<StepId, { name: string; title: string; paragraphs: readonly string[] }>;
+  bet: {
     choose: string;
-    /** Reviewer that only exists in the test. */
-    fake: string;
-    rule: string;
-    /** With `{tool}`. */
-    plugged: string;
+    /** The three parts of the sentence, each one followed by what was chosen. */
+    hypothesis: string;
+    test: string;
+    decides: string;
+    items: readonly Bet[];
+    note: string;
   };
-  autofix: Station & {
-    status: string;
-    you: string;
-    comment: string;
-    send: string;
-    trick: string;
-    seen: string;
-    /** The review comment that starts the conversation. */
-    review: string;
-    replies: Record<Reply, string>;
-    plan: { does: string; left: string; reason: string };
-    restart: string;
+  decisions: {
+    /** Read by a screen reader before what was refused. */
+    refused: string;
+    items: readonly { chosen: string; rejected: string; why: string }[];
   };
-  merge: Station & {
+  architecture: {
+    choose: string;
+    styles: Record<ArchitectureId, { name: string; pieces: Pieces; where: string }>;
+  };
+  refactor: {
+    pieces: Pieces;
+    slider: string;
+    before: string;
+    after: string;
+    note: string;
+  };
+  contract: {
+    front: string;
+    back: string;
+    /** `code` words are written between backticks. */
+    points: readonly { said: string; answer: string; accepted: boolean }[];
+    note: string;
+  };
+  tasks: {
+    picture: string;
+    hint: string;
+    /** With `{task}` and `{others}`. */
+    waits: string;
+    /** With `{task}`. */
+    free: string;
+    github: string;
+    platform: string;
+    milestones: string;
+    rhythm: string;
+  };
+  tracks: {
+    choose: string;
+    /** With `{count}`. */
+    names: Record<TrackId, string>;
+    chain: string;
+    proof: string;
+  };
+  review: {
+    /** What is wrong in each marked part of the diff, in order. */
+    findings: [string, string, string];
+    start: string;
+    next: string;
+    again: string;
+    gates: [string, string, string, string, string];
+    broken: string;
+    fixed: string;
+    idle: string;
+    stopped: string;
+    passed: string;
+  };
+  ship: {
+    stages: readonly { name: string; does: string }[];
+    show: string;
+    numbers: string;
+  };
+  merge: {
+    title: string;
     /** Label of the button when it has to be held. */
     hold: string;
     /** Label when one press is enough. */

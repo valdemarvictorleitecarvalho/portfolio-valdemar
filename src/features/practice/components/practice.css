@@ -23,25 +23,99 @@
   height: 0.16em;
 }
 
-.act {
-  display: grid;
-  gap: var(--spacing-8);
-  margin-top: var(--spacing-24);
+/* The map: the main line, the branch that leaves it with one commit for each step, and the line of the team. */
+.route {
+  margin-top: var(--spacing-12);
 }
 
-.act > * {
+.route > ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-6);
+}
+
+.route a {
+  display: inline-block;
+  padding-block: var(--spacing-2);
+  border-bottom: 3px solid var(--color-redline);
+  font-weight: var(--font-weight-strong);
+}
+
+@media (hover: hover) {
+  .route a:hover {
+    color: var(--color-redline);
+  }
+}
+
+.route-ends,
+.route-fork {
+  display: none;
+}
+
+/* The steps of the team have the two lines of the fork, and these words say what they mean. */
+.route li[data-team] a,
+.route-team {
+  border-bottom: 7px double var(--color-redline);
+}
+
+.route-team {
+  width: fit-content;
+  margin-top: var(--spacing-4);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-strong);
+}
+
+/* The line beside the steps. It is finished until the pen takes it, which also serves who has no JavaScript. */
+.flow {
+  --gutter: var(--spacing-8);
+  --dot: 19px;
+
+  position: relative;
+  margin-top: var(--spacing-16);
+  padding-left: var(--gutter);
+}
+
+.spine,
+.spine::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 8px;
+  width: 3px;
+  background: var(--color-line);
+}
+
+.spine::after {
+  content: "";
+  left: 0;
+  background: var(--color-redline);
+  transform: scaleY(var(--ink-drawn, 1));
+  transform-origin: top;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-8);
+  align-items: start;
+  padding-block: var(--spacing-12);
+  scroll-margin-top: var(--spacing-24);
+}
+
+.step > * {
   min-width: 0;
 }
 
-.reason {
+.step-say {
   display: grid;
   gap: var(--spacing-4);
   align-content: start;
-  justify-items: start;
   max-width: var(--container-prose);
 }
 
-.reason > h3 {
+.step-say > h3,
+.tree > h3 {
   font-family: var(--font-heading);
   font-size: var(--text-heading);
   font-weight: var(--font-weight-strong);
@@ -49,456 +123,566 @@
   letter-spacing: var(--text-heading--letter-spacing);
 }
 
-/* A file on the page itself. The longest line has 44 letters, and it is always whole. */
-.code {
-  --leading: 1.75;
-
-  font: var(--font-weight-medium) var(--code) / var(--leading) var(--font-code);
-  letter-spacing: -0.02em;
+/* The commit of each step, on the line. */
+.step::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--spacing-12) + 6px);
+  left: calc(var(--gutter) * -1);
+  z-index: 1;
+  width: var(--dot);
+  height: var(--dot);
+  border: 3px solid var(--color-redline);
+  border-radius: 50%;
+  background: var(--color-redline);
 }
 
-.code > code {
-  font: inherit;
+.step[data-ahead]::before {
+  background: var(--color-paper);
 }
 
-.code b {
-  font-weight: 800;
-}
-
-.code-line {
-  position: relative;
-  display: block;
-  min-height: 1lh;
-}
-
-.code-ink {
-  display: block;
-}
-
-.code-marked {
+/* Where the work is done with a team, the branch forks. */
+.team {
   position: relative;
 }
 
-.code-marked > .mark {
-  /* Past the brackets, as a hand does. */
-  inset: -0.32em -0.55em -0.38em -0.5em;
+/* Its curves start on the middle of the line of the steps, which is 9.5px from the edge. */
+.branch {
+  --fork: 19px;
+
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(8px - var(--gutter));
+  display: flex;
+  flex-direction: column;
+  width: var(--fork);
+  color: var(--color-line);
 }
 
-.code-marked > .mark[data-kind="tick"] {
-  inset: -0.75em -0.8em auto auto;
-  width: 1.9em;
-  height: 1.7em;
-}
-
-.code-marked > .mark[data-kind="caret"] {
-  inset: 0.2em auto auto 1.2em;
-  width: 1em;
-  height: 0.9em;
-}
-
-/* Lines that were just written. The pen goes across them, one after the other. */
-.code-line[data-added] {
-  overflow-x: clip;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .code-line[data-added] > .code-ink {
-    animation: write var(--duration-move) linear both;
-  }
-
-  .code-line[data-added]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-left: 3px solid var(--color-redline);
-    animation: write-tip var(--duration-move) linear both;
-  }
-
-  .talk .code-line:nth-child(2) > *,
-  .talk .code-line:nth-child(2)::after {
-    animation-delay: calc(var(--duration-move) * 0.7);
-  }
-
-  .talk .code-line:nth-child(3) > *,
-  .talk .code-line:nth-child(3)::after {
-    animation-delay: calc(var(--duration-move) * 1.4);
-  }
-
-  .talk .code-line:nth-child(4) > *,
-  .talk .code-line:nth-child(4)::after {
-    animation-delay: calc(var(--duration-move) * 2.1);
-  }
-}
-
-@keyframes write {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-
-  to {
-    clip-path: inset(0);
-  }
-}
-
-@keyframes write-tip {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-
-  99% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-    transform: translateX(100%);
-  }
-}
-
-/* The test and the function. What the pen says is below them on a phone, and beside its line on a wide screen. */
-.bench,
-.talk {
-  /* 44 letters, each one 0.58 of the size, and some room for browsers that round the width of small letters. */
-  --code: calc((100vw - 2 * var(--margin)) / 27.5);
-
-  position: relative;
-  display: grid;
-  gap: var(--spacing-4);
-  justify-items: start;
-}
-
-.bench-note {
-  min-height: calc(3lh + var(--spacing-1));
+.branch-ink {
   color: var(--color-redline);
-  font-weight: var(--font-weight-strong);
+  clip-path: inset(0 -4px calc(100% - var(--fork-drawn, 100%)) -4px);
 }
 
-.bench-note > .font-code {
-  font-weight: var(--font-weight-regular);
-}
-
-/* The hexagon, its port, and the tools that fit in it. */
-.port {
-  --hexagon: min(100%, 300px);
-
-  display: grid;
-  gap: var(--spacing-6);
-  justify-items: center;
-  font-size: var(--text-body);
-}
-
-.port-rule {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--hexagon);
-  /* Room for the tool that hangs from the port. */
-  margin-bottom: var(--spacing-16);
-}
-
-.port-rule > svg,
-.port-rule > p {
-  grid-area: 1 / 1;
-}
-
-.port-rule > svg {
+.branch > svg {
+  flex: none;
   width: 100%;
+  height: var(--spacing-12);
   overflow: visible;
   fill: none;
-  stroke: var(--color-ink);
+  stroke: currentColor;
   stroke-width: 3px;
 }
 
-.port-rule path {
+.branch > svg:where(:last-child) {
+  transform: scaleY(-1);
+}
+
+.branch path {
   vector-effect: non-scaling-stroke;
 }
 
-.port-core {
-  fill: var(--color-paper);
-  stroke: var(--color-redline);
+.branch > i {
+  flex: 1;
+  align-self: end;
+  border-left: 3px solid currentColor;
 }
 
-.port-across {
-  display: none;
-}
-
-.port-rule > p {
-  display: grid;
-  text-align: center;
-  line-height: 1.3;
-}
-
-.port-rule strong {
-  font-family: var(--font-code);
-  font-weight: 800;
-}
-
-.port-socket {
-  position: absolute;
-  top: calc(100% + var(--spacing-2));
-  left: calc(50% - 100px);
-  width: 200px;
-  height: var(--spacing-12);
-  text-align: center;
-}
-
-.port-rack {
+.choices {
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-2) var(--spacing-6);
 }
 
-/* The place a tool leaves stays there, underlined. */
-.port-slot {
-  border-bottom: 2px solid var(--color-control);
+/* Without JavaScript every choice is there, one after the other. With it, only the chosen one. */
+@media (scripting: enabled) {
+  .practice [data-off] {
+    display: none;
+  }
+
+  .practice .static-only {
+    display: none;
+  }
 }
 
-.port-plug {
-  position: relative;
-  z-index: 2;
-  display: block;
-  padding-block: var(--spacing-3);
+@media (scripting: none) {
+  .practice fieldset.choices:not(.tracks-choices),
+  .practice .needs-script {
+    display: none;
+  }
+
+  .practice .tracks-choice {
+    border: 0;
+  }
+}
+
+.bet,
+.shape,
+.redraw,
+.contract,
+.graph,
+.tracks,
+.review,
+.ship {
+  display: grid;
+  gap: var(--spacing-4);
+  justify-items: start;
+  align-content: start;
+}
+
+.bet > div,
+.shape > div,
+.redraw > .slider,
+.graph > svg {
+  width: 100%;
+}
+
+.bet-sentence {
+  margin-block: var(--spacing-4);
   font-family: var(--font-heading);
+  font-size: var(--text-heading);
   font-weight: var(--font-weight-strong);
-  line-height: 1.25;
+  line-height: 1.45;
+  letter-spacing: var(--text-heading--letter-spacing);
+}
+
+.bet-sentence > em {
+  font-style: normal;
+  text-decoration: underline 3px var(--color-redline);
+  text-underline-offset: 0.22em;
+}
+
+.decisions,
+.contract-points {
+  display: grid;
+  gap: var(--spacing-6);
+}
+
+.decisions > li {
+  display: grid;
+  gap: var(--spacing-1) var(--spacing-8);
+  align-items: baseline;
+}
+
+.decisions strong,
+.contract-points strong {
+  font-family: var(--font-heading);
+  font-size: var(--text-lead);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--text-lead--line-height);
+}
+
+.decision-refused {
+  color: var(--color-muted);
+}
+
+.struck {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
   white-space: nowrap;
-  cursor: grab;
-  user-select: none;
-  transition: transform var(--duration-move) var(--ease-in-out);
 }
 
-.port-plug[data-held] {
-  cursor: grabbing;
-  transition: none;
+/* Past the first and the last letter. The scroll draws it, so it has no animation of its own. */
+.struck > .mark {
+  inset: 0 calc(var(--spacing-2) * -1);
+  clip-path: inset(-50% calc((1 - var(--drawn, 1)) * 100%) -50% -5%);
 }
 
-.port-plug:has(:focus-visible) {
-  outline: 2px solid var(--color-redline);
-  outline-offset: 4px;
+/* Pieces placed by fractions of the room, which leaves space around it for half a piece. */
+.diagram {
+  width: 100%;
+  padding: var(--spacing-6) var(--spacing-12);
 }
 
-.port-slot[data-plugged] > .port-plug {
+.diagram-room {
+  position: relative;
+  container-type: size;
+  aspect-ratio: 1;
+}
+
+.diagram svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2px;
+}
+
+.diagram path {
+  vector-effect: non-scaling-stroke;
+}
+
+.diagram-hexagon {
+  stroke: var(--color-redline);
+}
+
+.diagram li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: var(--spacing-1) var(--spacing-2);
+  /* Corners that are not alike, as a hand draws them. */
+  border: 2px solid var(--color-ink);
+  border-radius: 3px 9px 4px 8px;
+  background: var(--color-paper);
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-strong);
+  white-space: nowrap;
+  transform: translate(calc(var(--x) * 100cqw - 50%), calc(var(--y) * 100cqh - 50%));
+}
+
+.diagram li[data-marked] {
+  border-color: var(--color-redline);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shape .diagram li {
+    transition: transform var(--duration-move) var(--ease-in-out);
+  }
+}
+
+.redraw-ends {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-weight: var(--font-weight-strong);
+}
+
+.contract-sides {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  font-family: var(--font-heading);
+  font-size: var(--text-lead);
+}
+
+/* A line from each side to the contract. */
+.contract-sides > strong {
+  display: contents;
+}
+
+.contract-sides > strong::after,
+.contract-sides > strong:last-child::before {
+  content: "";
+  flex: 1;
+  border-top: 3px solid var(--color-redline);
+}
+
+.contract-sides > strong:last-child::after {
+  content: none;
+}
+
+.contract-sides > svg {
+  flex: none;
+  width: var(--spacing-24);
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3px;
+}
+
+.contract-points code {
+  font-family: var(--font-code);
+  font-size: 0.8em;
+}
+
+.graph > svg {
+  fill: none;
+  overflow: visible;
+}
+
+.graph path {
+  stroke: var(--color-line);
+}
+
+.graph path[data-hot] {
+  stroke: var(--color-redline);
+  stroke-width: 2px;
+}
+
+.graph circle {
+  fill: var(--color-paper);
+  stroke: var(--color-ink);
+  stroke-width: 2px;
+  cursor: pointer;
+}
+
+.graph circle[data-done] {
+  fill: var(--color-ink);
+}
+
+.graph circle[data-hot] {
+  fill: var(--color-redline);
+  stroke: var(--color-redline);
+}
+
+.graph circle:focus-visible {
+  stroke: var(--color-redline);
+  stroke-width: 5px;
+  outline: none;
+}
+
+.graph > .graph-wide,
+.graph-milestones {
+  display: none;
+}
+
+.graph > .graph-tall {
+  max-width: 360px;
+}
+
+.graph-tracks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 360px;
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-strong);
+}
+
+/* A week for each mark, and the pen around every second one, which also has the retrospective. */
+.rhythm {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: var(--spacing-12);
+  margin-top: var(--spacing-4);
+  background: linear-gradient(var(--color-ink) 0 0) center / 100% 2px no-repeat;
+}
+
+.rhythm > i {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-6);
+  height: var(--spacing-8);
+}
+
+.rhythm > i::before {
+  content: "";
+  width: 3px;
+  height: var(--spacing-4);
+  background: var(--color-ink);
+}
+
+.rhythm > i:nth-child(even) {
+  border: 3px solid var(--color-redline);
+  border-radius: 50%;
+  rotate: -8deg;
+}
+
+.tracks-choice {
+  border-color: var(--color-control);
+  cursor: pointer;
+}
+
+.tracks-choice[aria-pressed="true"] {
+  border-color: var(--color-redline);
   color: var(--color-redline);
 }
 
-@media (hover: hover) {
-  .port-plug:hover {
-    color: var(--color-redline);
-  }
+.tracks-squares {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--spacing-2);
+  width: 100%;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .port-plug {
-    transition: none;
-  }
+.tracks-squares > b {
+  aspect-ratio: 1;
+  border: 2px solid var(--color-ink);
 }
 
-.port-said {
-  justify-self: start;
-  min-height: 2lh;
+.tracks-squares > b[data-track="hand"] {
+  background: var(--color-ink);
 }
 
-/* The file, with the review comment where the documentation is missing. */
-.talk {
-  font-size: var(--text-body);
+.tracks-squares > b[data-track="mentor"] {
+  background: repeating-linear-gradient(45deg, var(--color-ink) 0 2px, transparent 2px 6px);
 }
 
-.talk strong {
-  display: block;
+.tracks-squares > b[data-hot] {
+  border-color: var(--color-redline);
+  background: var(--color-redline);
+}
+
+.tracks-chain {
+  font-family: var(--font-heading);
+  font-size: var(--text-lead);
   font-weight: var(--font-weight-strong);
 }
 
-/* The place of the documentation is there from the start, so that nothing moves when it is written. */
-.talk-file {
-  display: grid;
-  align-content: end;
-  min-height: calc(var(--code) * 1.75 * 4);
-  margin-bottom: calc(var(--spacing-4) * -1);
+.review > .diff {
+  /* The longest line has 36 letters, and it is always whole. */
+  font:
+    var(--font-weight-medium) min(calc((100vw - 2 * var(--margin) - var(--spacing-8)) / 23), 18px) / 2.2
+    var(--font-code);
+  letter-spacing: -0.02em;
 }
 
-.talk-review {
-  max-width: var(--container-prose);
-  margin-bottom: var(--spacing-3);
+.diff-marked {
+  position: relative;
 }
 
-.talk > form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--spacing-4) var(--spacing-6);
+.diff-marked .mark {
+  inset: -0.3em -0.6em;
+}
+
+.findings {
+  min-height: 2lh;
+  color: var(--color-redline);
+  font-weight: var(--font-weight-strong);
+}
+
+/* Five gates on a line, and the commit that goes until one of them. */
+.gates {
+  position: relative;
+  container-type: inline-size;
   width: 100%;
   margin-top: var(--spacing-8);
 }
 
-.comment-box {
-  flex: 1 1 100%;
-  min-width: 0;
-  padding: var(--spacing-2) 0;
-  border: 0;
-  border-bottom: 2px solid var(--color-control);
-  border-radius: 0;
-  background: none;
-  font-family: var(--font-code);
-  /* A phone enlarges the whole page when the letters of a field are smaller than this. */
-  font-size: max(16px, var(--code));
-}
-
-.talk-answer {
-  min-height: 304px;
-  margin-top: var(--spacing-4);
-}
-
-.said {
-  margin-top: var(--spacing-2);
-  font-family: var(--font-code);
-  font-size: max(var(--text-small), var(--code) * 0.8);
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.said > span {
-  position: relative;
-}
-
-.said .mark {
-  inset: -0.35em -0.7em -0.35em -0.6em;
-}
-
-.said .mark[data-kind="tick"] {
-  inset: auto -2.4em 0.1em auto;
-  width: 1.8em;
-  height: 1.5em;
-}
-
-/* The same words again, only with the line through them, which the pen draws from the first letter to the last. */
-.said-strike {
+.gates::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  color: transparent;
-  text-decoration: line-through 3px var(--color-redline);
+  top: var(--spacing-4);
+  right: 0;
+  left: 0;
+  border-top: 3px solid var(--color-ink);
 }
 
-.said[data-verdict="strike"] > span {
+.gates > ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  text-align: center;
+  font-size: min(3.2cqw, 16px);
+  font-weight: var(--font-weight-strong);
+}
+
+.gates li::before {
+  content: "";
   display: block;
+  width: 3px;
+  height: var(--spacing-12);
+  margin: calc(var(--spacing-2) * -1) auto var(--spacing-2);
+  background: var(--color-ink);
+}
+
+.gates-commit {
+  position: absolute;
+  top: calc(var(--spacing-4) - 9px);
+  left: 0;
+  z-index: 1;
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+  border-radius: 50%;
+  background: var(--color-redline);
+  transform: translateX(calc(var(--at) * 20cqw + 10cqw - 50%));
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .said-strike {
-    animation: write var(--duration-draw) var(--ease-in-out) both;
+  .gates-commit {
+    transition: transform var(--duration-draw) var(--ease-in-out);
+  }
+
+  .ship-stages > li {
+    transition: opacity var(--duration-move);
   }
 }
 
-.talk-reply {
-  display: grid;
-  gap: var(--spacing-2);
-  max-width: var(--container-prose);
-  margin-top: var(--spacing-4);
+.ship-stages {
+  width: 100%;
 }
 
-/* The branch. On a phone it goes down, beside the messages of its commits. */
+.ship-stages > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  padding-block: var(--spacing-4);
+  border-top: 3px solid var(--color-ink);
+}
+
+.ship-stages > li:last-child {
+  border-color: var(--color-redline);
+}
+
+.ship-stages[data-shipped] > li:not(:last-child) {
+  opacity: 0.35;
+}
+
+.ship-stages strong {
+  font-family: var(--font-heading);
+  font-size: var(--text-lead);
+}
+
+.ship-numbers {
+  margin-top: var(--spacing-4);
+  font-family: var(--font-heading);
+  font-size: var(--text-heading);
+  font-weight: var(--font-weight-strong);
+  line-height: 1.3;
+}
+
+/* The end of the branch, which goes back to the main line while it is held. */
 .tree {
-  --line-width: 3px;
   --held: 0;
 
-  position: relative;
-  padding: var(--spacing-12) 0 0 var(--spacing-16);
-  color: var(--color-redline);
+  display: grid;
+  gap: var(--spacing-4);
+  justify-items: start;
 }
 
 .tree[data-merged] {
   --held: 1;
-
-  color: var(--color-ink);
 }
 
-.tree svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--line-width);
-  overflow: visible;
-}
-
-.tree path {
-  vector-effect: non-scaling-stroke;
-}
-
-.tree-wide {
-  display: none;
-}
-
-.tree-tall {
-  position: absolute;
-  inset: 0 auto 0 var(--spacing-2);
-  display: flex;
-  flex-direction: column;
-  width: 32px;
-  border-left: var(--line-width) solid var(--color-ink);
-}
-
-.tree-tall > svg {
-  flex: none;
+.tree-lines {
   width: 100%;
-  height: 48px;
+  border-bottom: 3px solid var(--color-ink);
 }
 
-.tree-tall > i {
-  flex: 1;
-  align-self: end;
-  border-left: var(--line-width) solid currentColor;
+.tree-lines > svg {
+  display: block;
+  width: min(300px, 100%);
+  margin-bottom: -3px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-redline);
+  stroke-width: 3px;
 }
 
-.tree-tall > .tree-back {
-  height: 72px;
-  margin-bottom: var(--spacing-6);
-  clip-path: inset(0 -3px calc((1 - var(--held)) * 100%) -3px);
+.tree-back {
+  clip-path: inset(-4px calc((1 - var(--held)) * 100%) -4px 0);
 }
 
-.tree > ol {
-  display: grid;
-  gap: var(--spacing-6);
-  color: var(--color-ink);
-  font-family: var(--font-code);
-  font-size: var(--text-code);
-  line-height: var(--text-code--line-height);
+.tree-lines circle.tree-commit {
+  fill: var(--color-redline);
+  fill-opacity: var(--held);
 }
 
-.tree li {
-  position: relative;
+.tree[data-merged] .tree-lines > svg {
+  stroke: var(--color-ink);
 }
 
-/* An empty circle until the commit is ready. */
-.tree li::before {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: calc(var(--spacing-8) * -1);
-  width: 18px;
-  height: 18px;
-  border: 3px solid var(--color-redline);
-  border-radius: 50%;
-  background: var(--color-paper);
+.tree[data-merged] .tree-lines circle.tree-commit {
+  fill: var(--color-ink);
 }
 
-.tree[data-merged] li::before {
-  border-color: var(--color-ink);
-}
-
-.tree li[data-done]::before {
-  background: var(--color-redline);
-}
-
-.tree[data-merged] li[data-done]::before {
-  background: var(--color-ink);
+.tree > h3 {
+  margin-top: var(--spacing-4);
 }
 
 .tree-end {
   display: grid;
   align-items: center;
   justify-items: start;
-  min-height: 96px;
-  margin-top: var(--spacing-4);
-  color: var(--color-ink);
+  min-height: var(--spacing-16);
 }
 
 .tree-end > button {
@@ -517,203 +701,214 @@
     margin-bottom: var(--spacing-16);
   }
 
-  .bench,
-  .talk {
-    --code: min(calc((100vw - 2 * var(--margin)) / 25.7), 24px);
+  .flow {
+    --gutter: var(--spacing-16);
   }
 
-  .port {
-    --hexagon: 42vw;
-
-    grid-template-columns: var(--hexagon) auto;
-    gap: var(--spacing-6) 200px;
-    align-items: center;
-    justify-content: start;
+  .branch {
+    --fork: 27px;
   }
 
-  .port-rule {
-    margin: 0;
+  .decisions > li {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .port-across {
-    display: inline;
-  }
-
-  .port-down {
-    display: none;
-  }
-
-  .port-socket {
-    top: calc(50% - var(--spacing-6));
-    left: calc(100% + var(--spacing-4));
-    width: 0;
-    text-align: start;
-  }
-
-  .port-rack {
-    flex-direction: column;
-    align-items: start;
-  }
-
-  /* The longest name breaks, so that it fits between the port and the list. */
-  .port-plug {
-    max-width: 9.5em;
-    white-space: normal;
-  }
-
-  .code-marked > .mark[data-kind="tick"] {
-    right: -1.5em;
-  }
-
-  .port-said {
+  .decision-why {
     grid-column: 1 / -1;
   }
 
-  .talk {
-    font-size: var(--text-lead);
-    line-height: var(--text-lead--line-height);
+  .diagram-room {
+    aspect-ratio: 2;
   }
 
-  .comment-box {
-    flex: 1 1 320px;
+  .tracks-squares {
+    grid-template-columns: repeat(19, minmax(0, 1fr));
   }
 }
 
 @media (width >= 1024px) {
   .practice {
     --margin: var(--spacing-12);
-    --side: 28vw;
   }
 
-  .act {
-    gap: var(--spacing-12);
-    margin-top: var(--spacing-32);
+  .route {
+    position: relative;
+    margin-top: var(--spacing-16);
+    /* The main line, above the branch. */
+    border-top: 3px solid var(--color-ink);
   }
 
-  .reason {
-    max-width: 400px;
-  }
-
-  .act-test {
-    grid-template-columns: minmax(0, 1fr) min(var(--side), 400px);
-  }
-
-  /* Below what the pen says about the test, which is beside the line that decided it. */
-  .act-test > .reason {
-    order: 1;
-    padding-top: calc(var(--code) * 1.75 * 3 + var(--spacing-32));
-  }
-
-  .bench,
-  .act-test {
-    --code: min(calc((100vw - 2 * var(--margin) - var(--side) - var(--spacing-12)) / 25.7), 30px);
-  }
-
-  .bench {
-    gap: var(--spacing-8);
-    align-content: start;
-  }
-
-  .bench-note {
+  .route-ends {
+    display: flex;
+    justify-content: space-between;
     position: absolute;
-    top: calc(var(--code) * 1.75 * var(--row));
-    left: calc(100% + var(--spacing-12));
-    width: min(var(--side), 400px);
-    min-height: 0;
-    font-size: var(--text-lead);
-    line-height: var(--text-lead--line-height);
+    right: 0;
+    bottom: calc(100% + var(--spacing-2));
+    left: 0;
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-strong);
   }
 
-  .bench-note[data-beside] {
-    left: calc(var(--code) * 0.58 * 26);
-    width: calc(var(--code) * 0.58 * 18);
+  .route > ol {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 0;
+    margin-inline: var(--spacing-12);
+    padding-top: var(--spacing-4);
+    text-align: center;
+    font-size: var(--text-small);
   }
 
-  .act-port {
-    grid-template-columns: minmax(0, 1fr) min(var(--side), 380px);
-    align-items: center;
+  /*
+   * The branch leaves the main line and comes back to it. Its height is the one of the line through the commits:
+   * the space above the words (16px) and the room that each word has below (48px).
+   */
+  .route::before,
+  .route::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    width: var(--spacing-8);
+    height: calc(var(--spacing-16) + 3px);
+    border: solid var(--color-redline);
   }
 
-  .act-port > .reason {
-    order: 1;
+  .route::before {
+    left: var(--spacing-4);
+    border-width: 0 0 3px 3px;
+    border-radius: 0 0 0 var(--spacing-8);
   }
 
-  .port {
-    --hexagon: min(33vw, 480px);
-
-    font-size: clamp(16px, 1.4vw, 20px);
-    gap: var(--spacing-4) clamp(180px, 15vw, 216px);
+  .route::after {
+    right: var(--spacing-4);
+    border-width: 0 3px 3px 0;
+    border-radius: 0 0 var(--spacing-8) 0;
   }
 
-  .act-fix {
-    grid-template-columns: min(var(--side), 400px) minmax(0, 1fr);
-    gap: var(--spacing-24);
+  .route li {
+    position: relative;
   }
 
-  .talk {
-    --code: min(calc((100vw - 2 * var(--margin) - var(--side) - var(--spacing-24)) / 25.7), 26px);
+  /* The piece of the branch that goes through each commit, and the commit on it. */
+  .route li::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--spacing-12) - 3px);
+    right: 0;
+    left: 0;
+    border-top: 3px solid var(--color-redline);
   }
 
-  .talk-answer {
-    min-height: 224px;
+  .route li::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--spacing-12) - 11px);
+    left: calc(50% - 9px);
+    width: 19px;
+    height: 19px;
+    border: 3px solid var(--color-redline);
+    border-radius: 50%;
+    background: var(--color-paper);
   }
 
-  .tree {
-    height: 260px;
-    padding: 0;
+  .route a,
+  .route li[data-team] a {
+    display: block;
+    padding-block: 0 var(--spacing-12);
+    border: 0;
   }
 
-  .tree-tall {
+  /* The line of the team leaves the branch before its first commit, and returns after its last one. */
+  .route-fork {
+    position: absolute;
+    top: calc(var(--spacing-12) - 3px);
+    left: calc(var(--spacing-6) * -1);
+    display: block;
+    width: var(--spacing-12);
+    height: 35px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-redline);
+    stroke-width: 3px;
+  }
+
+  .route-join {
+    right: calc(var(--spacing-6) * -1);
+    left: auto;
+    transform: scaleX(-1);
+  }
+
+  .route li[data-team] a::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--spacing-12) + 29px);
+    right: 0;
+    left: 0;
+    border-top: 3px solid var(--color-redline);
+  }
+
+  .route li[data-team]:has(.route-join) a::before {
+    right: var(--spacing-6);
+  }
+
+  .route li[data-team]:has(.route-fork:not(.route-join)) a::before {
+    left: var(--spacing-6);
+  }
+
+  .route-team {
+    width: auto;
+    border: 0;
+    margin: var(--spacing-8) var(--spacing-12) 0;
+    /* The middle of the fourth to the eighth commit. */
+    padding-left: 22%;
+    text-align: center;
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .step {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-16);
+  }
+
+  .step::before {
+    top: calc(var(--spacing-16) + 8px);
+  }
+
+  .graph > .graph-wide {
+    display: block;
+  }
+
+  .graph > .graph-tall {
     display: none;
   }
 
-  .tree-wide {
-    --line-width: 4px;
-
-    position: absolute;
-    top: 0;
-    left: 0;
+  .graph-milestones {
     display: block;
+    position: relative;
     width: 100%;
-    height: 140px;
+    height: 1lh;
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-strong);
   }
 
-  .tree-main {
-    stroke: var(--color-ink);
-  }
-
-  .tree-wide.tree-back {
-    clip-path: inset(0 calc((1 - (0.7 + var(--held) * 0.12)) * 100%) 0 0);
-  }
-
-  .tree > ol {
+  .graph-milestones > span {
     position: absolute;
-    top: 110px;
-    left: 18%;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--spacing-8);
-    width: 50%;
   }
 
-  .tree li {
-    padding-top: var(--spacing-8);
+  /* The drawing goes across, so one track is above it and the other below. */
+  .graph-tracks {
+    display: contents;
   }
 
-  .tree li::before {
-    top: 0;
-    left: 0;
+  .graph-tracks > span:first-child {
+    order: -1;
   }
 
-  .tree-end {
-    position: absolute;
-    top: 140px;
-    left: 72%;
-    min-height: 0;
-    margin: 0;
-  }
-
-  .act-merge {
-    gap: var(--spacing-4);
+  .graph-tracks > span:last-child,
+  .graph > :not(.graph-tracks, .graph-wide, .graph-tall, .graph-milestones) {
+    order: 1;
   }
 }
 

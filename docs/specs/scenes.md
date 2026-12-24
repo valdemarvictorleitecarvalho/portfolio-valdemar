@@ -2,6 +2,8 @@
 
 Status: approved by Valdemar on 2026-12-23, after two rounds of grilling, four sketches and a prototype that moves. Extends `portfolio.md` and `field.md`; when they disagree about these parts, this one wins.
 
+Since 2026-12-24, R4 and CA5 of "How I work" are replaced by `how-i-work.md`.
+
 ## Context
 
 The first scene has a strong identity. After it, "How I work", "Experience", "In the field" and the page about the site went back to a mould: a title, a sentence under it, boxes with a border, a list of a resume, three equal columns. That is what a page made by an AI looks like. The information is right and stays.

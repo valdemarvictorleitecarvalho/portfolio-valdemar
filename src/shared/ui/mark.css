@@ -29,7 +29,7 @@
 
 /* The pen draws it once, as it appears. A drawing that is tied to the scroll moves its own `clip-path`. */
 @media (prefers-reduced-motion: no-preference) {
-  .mark:not([data-kind="line"]) > svg {
+  .mark:not([data-kind="line"], [data-kind="strike"]) > svg {
     animation: mark var(--duration-move) var(--ease-in-out) both;
   }
 

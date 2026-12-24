@@ -1,78 +1,73 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import { renderPage } from '../../../../tests/render-page';
 import { practiceFor } from '../index.server';
+import { STEPS } from '../model/route';
 import { Practice } from './practice';
 
 const text = practiceFor('en');
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
-/** What the pen wrote, and the words under each mark. */
-const marks = (part = '.bench') =>
-  [...document.querySelectorAll<HTMLElement>(`${part} .mark`)].map((mark) => [
-    mark.dataset.kind,
-    mark.parentElement?.textContent,
-  ]);
-const wait = () => act(() => vi.advanceTimersByTime(2000));
+const shown = (selector: string) =>
+  [...document.querySelectorAll(`${selector}:not([data-off])`)].map((element) => element.textContent);
+
+const render = () => renderPage(<Practice text={text} />);
 
 describe('Practice', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    renderPage(<Practice text={text} />);
-  });
-  afterEach(() => vi.useRealTimers());
+  it('lists the nine steps before them, each leading to its own', () => {
+    render();
+    const links = [...document.querySelectorAll('.route a')].map((link) => link.getAttribute('href'));
 
-  it('takes the visitor from a failing test to a passing one', () => {
-    press('Run the test');
-    expect(screen.getByText("expected [] to deeply equal ['PR 42']")).toBeInTheDocument();
-    expect(marks()).toEqual([['circle', "['PR 42']"]]);
-
-    press('Write the code');
-    press('Run it again');
-    expect(screen.getByText('1 test passed.')).toBeInTheDocument();
-    expect(marks()).toEqual([['tick', '']]);
+    expect(links).toEqual(STEPS.map((step) => `/#how-${step}`));
+    for (const step of STEPS)
+      expect(document.getElementById(`how-${step}`)).toHaveTextContent(text.steps[step].title);
+    expect(document.querySelectorAll('.team .step')).toHaveLength(5);
   });
 
-  it('plugs another reviewer into the same port', () => {
-    fireEvent.click(screen.getByRole('radio', { name: 'Gemini' }));
+  it('keeps every choice in the page and shows the chosen one', () => {
+    render();
+    expect(document.querySelectorAll('.bet-sentence')).toHaveLength(3);
 
-    expect(screen.getByText('Gemini is plugged in. The rule did not change.')).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: text.port.fake })).not.toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'Push in the middle' }));
+    expect(shown('.bet-sentence')).toEqual([expect.stringContaining('What decides it: GitHub refusing')]);
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Hexagonal' }));
+    expect(screen.getByText('AI model')).toBeInTheDocument();
   });
 
-  it('plans, waits for the visitor, and only then writes the documentation', () => {
-    const thread = within(screen.getByRole('log'));
-    press('Comment');
-    wait();
-    expect(marks('.talk')).toEqual([['tick', '/autofix plan']]);
-    expect(thread.getByText('1 of 2 suggestions has a plan.')).toBeInTheDocument();
-    expect(screen.queryByText(/It does not wait for the review/)).toBeNull();
+  it('untangles the drawing with the slider', () => {
+    render();
+    const slider = screen.getByRole('slider', { name: 'Refactor' });
+    expect(slider).toHaveAttribute('aria-valuetext', 'In the rush');
 
-    expect(screen.getByRole('textbox')).toHaveValue('/autofix fix p-7c2e8a41');
-    press('Comment');
-    wait();
-    expect(screen.getByText(/It does not wait for the review/)).toBeInTheDocument();
+    fireEvent.change(slider, { target: { value: '100' } });
+    expect(slider).toHaveAttribute('aria-valuetext', 'After the drawing');
   });
 
-  it('is not fooled by a text in the pull request', () => {
-    press('Try to trick it');
-    wait();
-    expect(
-      screen.getByText(/^Refused\. The plan changes \.github\/workflows\/deploy\.yml/),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/It does not wait for the review/)).toBeNull();
+  it('says what a task waits for, by click and by arrows', () => {
+    render();
+    const task = screen.getAllByRole('button', { name: 'A01' })[0] as Element;
+
+    fireEvent.click(task);
+    expect(screen.getByText('A01 waits for nothing.')).toBeInTheDocument();
+    fireEvent.keyDown(task, { key: 'ArrowRight' });
+    expect(screen.getByText('A02 starts after A01, B01.')).toBeInTheDocument();
   });
 
-  it('leaves a comment that is not a command without an answer', () => {
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Looks good' } });
-    press('Comment');
-    wait();
-    expect(screen.getByText('Looks good')).toBeInTheDocument();
-    expect(screen.queryByText(text.autofix.seen)).toBeNull();
+  it('shows one finding of the review at a time, and stops a broken commit', () => {
+    render();
+    press('Review');
+    expect(shown('.findings li')).toEqual([text.review.findings[0]]);
+
+    press('Send with a broken test');
+    expect(screen.getByRole('status')).toHaveTextContent(text.review.stopped);
+    press('Send it fixed');
+    expect(screen.getByRole('status')).toHaveTextContent(text.review.passed);
   });
 
   it('merges', () => {
+    render();
     // Without a pointer it is not held: one press is enough.
     press('Hold to merge');
-    expect(screen.getByText('Merged into main.')).toBeInTheDocument();
+    expect(screen.getByText(text.merge.done)).toBeInTheDocument();
   });
 });

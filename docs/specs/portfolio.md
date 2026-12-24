@@ -2,6 +2,8 @@
 
 Status: agreed 2026-12-22, revised the same day after the interactive prototype was approved. Values live in `docs/design/research.md`. Next: `docs/plans/portfolio.md`.
 
+Since 2026-12-24, the "How I work" part and CA18 are replaced by `how-i-work.md`.
+
 ## Context
 
 Valdemar Carvalho needs a portfolio that recruiters and engineering leaders outside Brazil can judge quickly. The resume already targets remote roles (UTC-3), but it cannot show how he designs, builds and leads.

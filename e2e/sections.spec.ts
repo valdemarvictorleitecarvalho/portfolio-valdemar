@@ -115,97 +115,55 @@ for (const width of [320, 1024, 1440]) {
   });
 }
 
-/** How far the plugged tool is from the port, in pixels. */
-const fromPort = (page: Page) =>
-  page.evaluate(() => {
-    const port = document.querySelector('.port-socket')?.getBoundingClientRect();
-    const tool = document.querySelector('[data-plugged] > .port-plug')?.getBoundingClientRect();
-    if (!port || !tool) return Number.POSITIVE_INFINITY;
-    return Math.hypot(port.left - tool.left, port.top + port.height / 2 - tool.top - tool.height / 2);
+for (const width of [390, 1440]) {
+  test(`the steps are listed first, and each word leads to its step, ${width} wide (CA1)`, async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+    await page.goto('/');
+    await visit(page, '.route a');
+    const words = page.locator('.route a');
+    await expect(words).toHaveCount(9);
+    await words.filter({ hasText: 'Split' }).click();
+    await expect(page.locator('#how-split h3')).toBeInViewport();
+    await page.close();
   });
+}
 
-test('a tool lands in the port, pressed or dragged', async ({ page }) => {
+test('every object of how I work answers the keyboard (CA2)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await visit(page, '.port');
-  await page.locator('.port-plug', { hasText: 'Greptile' }).click();
-  await expect.poll(() => fromPort(page)).toBeLessThan(2);
+  await visit(page, '#how-test input');
 
-  const tool = page.locator('.port-plug', { hasText: 'Gemini' });
-  /** Carries the tool to a place measured from the middle of the port. */
-  const carry = async (across: number) => {
-    // It waits for the tool to stop, which matters when it is still going back. It can also scroll the page.
-    await tool.hover();
-    const port = await page.locator('.port-socket').evaluate((socket) => {
-      const { left, top, height } = socket.getBoundingClientRect();
-      return { x: left, y: top + height / 2 };
-    });
-    await page.mouse.down();
-    await page.mouse.move(port.x + across, port.y, { steps: 5 });
-    await page.mouse.up();
-  };
+  await page.getByRole('radio', { name: 'Time to answer' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Attack through the PR text' })).toBeChecked();
 
-  // Left far from the port, it goes back, and what was plugged stays.
-  await carry(-300);
-  await expect(page.getByRole('radio', { name: 'Greptile' })).toBeChecked();
-  await carry(30);
-  await expect(page.getByRole('radio', { name: 'Gemini' })).toBeChecked();
-  await expect.poll(() => fromPort(page)).toBeLessThan(2);
+  await page.getByRole('slider', { name: 'Refactor' }).press('End');
+  await expect(page.getByRole('slider', { name: 'Refactor' })).toHaveValue('100');
+
+  const tasks = page.locator('.graph-wide circle');
+  await tasks.first().focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByText('A02 starts after A01, B01.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Send with a broken test' }).press('Enter');
+  await expect(page.locator('.review').getByRole('status')).toContainText('It stopped at pre-push');
 });
 
-for (const width of [320, 768, 1024, 1440]) {
-  test(`the tool in the port touches no other, ${width} pixels wide`, async ({ browser }) => {
-    const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
-    for (const address of ['/', '/pt-br/', '/es/']) {
-      await page.goto(address);
-      await visit(page, '.port');
-      const touching = await page.locator('.port').evaluate((board) => {
-        const [plugged, ...others] = [...board.querySelectorAll('.port-plug')].map((tool) =>
-          tool.getBoundingClientRect(),
-        );
-        return others.some(
-          (box) =>
-            plugged &&
-            plugged.left < box.right &&
-            box.left < plugged.right &&
-            plugged.top < box.bottom &&
-            box.top < plugged.bottom,
-        );
-      });
-      expect([address, touching]).toEqual([address, false]);
-    }
-    await page.close();
+test('two lines run beside the steps of the team (CA3)', async ({ page }) => {
+  await page.goto('/');
+  await visit(page, '.team');
+  // The second line leaves from the first one and comes back to it: both ends are on the middle of the spine.
+  const [spine, fork] = await page.evaluate(() => {
+    const left = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().left ?? 0;
+    return [left('.spine') + 1.5, left('.branch') + 1.5];
   });
-}
+  expect(Math.abs(fork - spine)).toBeLessThan(1.5);
+  await expect(page.locator('.team .step')).toHaveCount(5);
+});
 
-for (const width of [320, 1440]) {
-  test(`the pen corrects the line that decided the test, ${width} pixels wide (CA5)`, async ({ browser }) => {
-    const page = await browser.newPage({ viewport: { width, height: 800 } });
-    await page.goto('/');
-    await visit(page, '.bench button');
-    /** Whether the mark is over the line, and inside the page. */
-    const over = (kind: string) =>
-      page.locator(`.bench .mark[data-kind="${kind}"]`).evaluate((mark) => {
-        const line = mark.closest('.code-line') as HTMLElement;
-        const [pen, text] = [mark.getBoundingClientRect(), line.getBoundingClientRect()];
-        const middle = pen.top + pen.height / 2;
-        return {
-          line: line.textContent?.trim(),
-          over: middle > text.top - 4 && middle < text.bottom && pen.right <= innerWidth && pen.left >= 0,
-        };
-      });
-    const expectation = "expect(reviewer.asked).toEqual(['PR 42']);";
-
-    await page.getByRole('button', { name: 'Run the test' }).click();
-    expect(await over('circle')).toEqual({ line: expectation, over: true });
-    await page.getByRole('button', { name: 'Write the code' }).click();
-    await expect(page.locator('.bench .mark')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Run it again' }).click();
-    expect(await over('tick')).toEqual({ line: expectation, over: true });
-    await page.close();
-  });
-}
-
-test('the merge is held with a pointer, and pressed with a keyboard (CA6)', async ({ page }) => {
+test('the merge is held with a pointer, and pressed with a keyboard (CA5)', async ({ page }) => {
   await page.goto('/');
   await visit(page, '.tree-end button');
   const button = page.getByRole('button', { name: 'Hold to merge' });
@@ -274,6 +232,10 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('heading', { name: 'How I work' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'VTEX Lab' })).toBeVisible();
     await expect(page.locator('#skills .drafted-cover').first()).toHaveCSS('clip-path', /100%\)$/);
-    await expect(page.locator('#practice .code').first()).toBeVisible();
+    await expect(page.locator('#practice .bet-sentence').last()).toBeVisible();
+    await expect(page.locator('#practice .findings li').last()).toBeVisible();
+    await expect(page.getByRole('button', { name: '9 by hand' })).toBeVisible();
+    await expect(page.getByText(/^It stopped at pre-push/).last()).toBeVisible();
+    await expect(page.locator('#practice .slider')).toBeHidden();
   });
 });
