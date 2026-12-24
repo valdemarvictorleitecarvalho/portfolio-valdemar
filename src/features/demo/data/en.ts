@@ -10,7 +10,6 @@ export const en: DemoTexts = {
     watch: 'Back to watching',
     use: 'Click to use it',
     time: 'Moment of the demonstration',
-    drawing: 'Play the drawing again',
   },
   projects: {
     vsentinel: {
@@ -35,7 +34,6 @@ export const en: DemoTexts = {
         person: 'A person checks: what did it really find?',
         metrics: 'The marks of every test become the metrics.',
       },
-      labels: {},
     },
     ockhamlink: {
       steps: { paste: 'Paste', cut: 'Cut', link: 'Link', check: 'Check' },
@@ -56,7 +54,6 @@ export const en: DemoTexts = {
         hidden: 'On the other side, a short link hides where it leads.',
         reveal: 'The whole address appears, before the click.',
       },
-      labels: {},
     },
     'data-portal': {
       steps: { search: 'Search', open: 'Open', request: 'Request', ask: 'Ask' },
@@ -75,7 +72,6 @@ export const en: DemoTexts = {
         group: 'Before the exception, the portal suggests a group.',
         agent: 'The agent answers with the groups that fit the person.',
       },
-      labels: {},
     },
     tiabete: {
       steps: { glucose: 'Glucose', meal: 'Meal', day: 'Day', question: 'Question' },
@@ -94,21 +90,6 @@ export const en: DemoTexts = {
         total: 'The total is done right away.',
         day: 'The meal goes into the line of the day.',
         answer: 'The assistant explains, without a diagnosis.',
-      },
-      labels: {
-        glucose: 'glucose',
-        meal: 'meal',
-        insulin: 'insulin',
-        unit: '1 unit covers',
-        doctor: 'the number the doctor gave',
-        noSignal: 'no signal',
-        lastReading: 'last reading',
-        pantry: 'pantry',
-        database: 'database',
-        app: 'app',
-        projects: 'projects,',
-        chosen: 'chosen',
-        users: 'users',
       },
     },
   },

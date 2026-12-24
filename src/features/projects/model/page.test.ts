@@ -16,10 +16,7 @@ const images = Object.fromEntries(
 const page = {
   stack: ['TypeScript'],
   flow: {
-    nodes: [
-      { id: 'app', at: [0, 0] },
-      { id: 'server', at: [2, 0] },
-    ],
+    nodes: [{ id: 'app' }, { id: 'server' }],
     scenarios: [{ id: 'visit', steps: [{ from: 'app', to: 'server' }] }],
   },
 };
@@ -50,7 +47,7 @@ describe('buildPage', () => {
     expect(built?.flow?.scenarios).toEqual([
       { id: 'visit', name: 'A visit', steps: [{ from: 'app', to: 'server', text: 'The app asks.' }] },
     ]);
-    expect(built?.flow?.nodes[1]).toEqual({ id: 'server', name: 'Server', at: [2, 0] });
+    expect(built?.flow?.nodes[1]).toEqual({ id: 'server', name: 'Server' });
     expect(built?.next).toBeUndefined();
   });
 
@@ -107,6 +104,27 @@ describe('a page with a vault', () => {
   });
 });
 
+describe('a page with a curve', () => {
+  const curve = {
+    day: [
+      [7, 90],
+      [8, 100],
+    ],
+    meals: [{ id: 'lunch', hour: 7, carbs: 1, units: 1 }],
+    goals: [70, 180],
+    kept: 5,
+    pantry: ['egg'],
+    have: [],
+    recipes: [{ id: 'toast', needs: ['egg'] }],
+    projects: 9,
+    chosen: 2,
+  };
+
+  it('needs its words', () => {
+    expect(() => build({ page: { curve } })).toThrow(/no text for its curve/);
+  });
+});
+
 describe.each(enabledLocales)('the pages in %s', (locale) => {
   const withPage = projectsFor(locale).filter(({ hasPage }) => hasPage);
 
@@ -124,6 +142,6 @@ describe.each(enabledLocales)('the pages in %s', (locale) => {
   });
 
   it('credit the author of the assistant of TiaBete (R6)', () => {
-    expect(pageFor(locale, 'tiabete')?.credit?.address).toBe('https://github.com/Joaogomesbrandao');
+    expect(pageFor(locale, 'tiabete')?.credit?.address).toBe('https://github.com/joaobrnd');
   });
 });

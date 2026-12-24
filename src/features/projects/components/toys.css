@@ -1,0 +1,105 @@
+/* What the pages with something to move share: words to press, ranges and the notes under them. */
+
+.toy-note,
+.toy-caption {
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.toy-note {
+  max-width: var(--container-prose);
+  margin-top: var(--spacing-6);
+}
+
+.toy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-3) var(--spacing-8);
+  margin-top: var(--spacing-6);
+}
+
+/*
+ * Below the title and the reason of a decision, on the same two columns: what the hand holds under the title, and what
+ * it changes under the reason.
+ */
+.decision-toy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-6) var(--spacing-12);
+  align-items: start;
+  margin-top: var(--spacing-3);
+}
+
+.decision-toy > * {
+  min-width: 0;
+}
+
+.toy-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-8);
+  margin-bottom: var(--spacing-4);
+}
+
+.toy-tab {
+  padding-block: var(--spacing-1);
+  border-bottom: 3px solid transparent;
+  font-weight: var(--font-weight-strong);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.toy-tab[aria-pressed="true"] {
+  border-color: var(--color-redline);
+  color: var(--color-ink);
+}
+
+.toy-slide {
+  display: block;
+  font-weight: var(--font-weight-strong);
+}
+
+.toy-range {
+  display: block;
+  width: 100%;
+  height: var(--spacing-8);
+  margin-top: var(--spacing-2);
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+}
+
+.toy-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--color-line);
+}
+
+.toy-range::-moz-range-track {
+  height: 2px;
+  background: var(--color-line);
+}
+
+.toy-range::-webkit-slider-thumb {
+  width: var(--spacing-6);
+  height: var(--spacing-4);
+  margin-top: -7px;
+  appearance: none;
+  background: var(--color-ink);
+}
+
+.toy-range::-moz-range-thumb {
+  width: var(--spacing-6);
+  height: var(--spacing-4);
+  border: 0;
+  border-radius: 0;
+  background: var(--color-ink);
+}
+
+@media (scripting: none) {
+  .toy-tabs,
+  .toy-slide,
+  .decision-toy .toy-actions {
+    display: none;
+  }
+}

@@ -14,14 +14,19 @@ import { Bench } from './bench';
 import { BladeTitle } from './blade-title';
 import { CoveredName } from './covered-name';
 import { Crowd } from './crowd';
+import { CurveToy } from './curve-toys';
 import { CutName } from './cut-name';
+import { DayLine } from './day-line';
 import { DecisionToy } from './decision-toys';
-import { Flow } from './flow';
+import { GlucoseMeter } from './glucose-meter';
 import { LetteredFigure } from './lettered-figure';
 import { Razor } from './razor';
 import { ReviewStage } from './review-stage';
+import { Ruler } from './ruler';
+import { SensorTrace } from './sensor-trace';
 import { SplitScreens } from './split-screens';
 import { TableSearch } from './table-search';
+import { WaveName } from './wave-name';
 import './project-page.css';
 
 type PartProps = {
@@ -29,13 +34,14 @@ type PartProps = {
   heading: string;
   outlined?: boolean;
   covered?: boolean;
+  waved?: boolean;
   /** The address that the blade cuts away before the name. */
   excess?: string;
   children: ReactNode;
 };
 
-/** A part of the page. Its name can be large: filled by the pen, left by the blade or uncovered. */
-function Part({ id, heading, outlined, covered, excess, children }: PartProps) {
+/** A part of the page. Its name can be large: filled by the pen, left by the blade, uncovered or settled. */
+function Part({ id, heading, outlined, covered, waved, excess, children }: PartProps) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
       {excess ? (
@@ -44,6 +50,8 @@ function Part({ id, heading, outlined, covered, excess, children }: PartProps) {
         </CutName>
       ) : covered ? (
         <CoveredName id={`${id}-title`}>{heading}</CoveredName>
+      ) : waved ? (
+        <WaveName id={`${id}-title`}>{heading}</WaveName>
       ) : outlined ? (
         <OutlineName id={`${id}-title`} className="part-name">
           {heading}
@@ -75,17 +83,16 @@ type ProjectPageViewProps = {
   page: ProjectPage;
   /** Goes over the cover, inside a box with the same width, and brings its own note about the data. */
   demo?: ReactNode;
-  /** A small drawing for a section, or for a decision by its position. */
-  scene?: (part: 'problem' | 'result' | number) => ReactNode;
 };
 
 /** The story of a project: why it exists, how it works, what we decided and what came out of it. */
-export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
+export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
   const { locale, messages } = useLocale();
   const { work: text, projects } = messages;
-  const { project, gallery, next, review, cut, vault, flow } = page;
+  const { project, gallery, next, review, cut, vault, curve, flow } = page;
   const outlined = review !== undefined;
   const covered = vault !== undefined;
+  const waved = curve !== undefined;
   const excess = cut?.words.excess;
   // The link that the reader cuts is the last one of the shortener, so both show the same code.
   const code = cut && rules.start(cut.counter, cut.saved).links[0]?.[0];
@@ -107,7 +114,7 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
 
   return (
     <article
-      className={`mx-auto max-w-page px-4 pt-24 pb-32 tablet:px-8 desktop:px-12 desktop:pt-32 ${outlined ? 'work-review' : ''} ${cut ? 'work-cut' : ''} ${vault ? 'work-vault' : ''}`}
+      className={`mx-auto max-w-page px-4 pt-24 pb-32 tablet:px-8 desktop:px-12 desktop:pt-32 ${outlined ? 'work-review' : ''} ${cut ? 'work-cut' : ''} ${vault ? 'work-vault' : ''} ${curve ? 'work-curve' : ''}`}
     >
       <header>
         <Link className="link" to={`${home}#${project.slug}`} viewTransition>
@@ -169,6 +176,7 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
             heading={text.problem}
             outlined={outlined}
             covered={covered}
+            waved={waved}
             excess={excess?.problem}
           >
             <p className="max-w-prose text-lead">{page.problem}</p>
@@ -185,10 +193,17 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
                 ))}
               </ul>
             ) : (
-              scene && <div className="mt-12">{scene('problem')}</div>
+              curve && <DayLine curve={curve} />
             )}
           </Part>
-          <Part id="how" heading={text.how} outlined={outlined} covered={covered} excess={excess?.how}>
+          <Part
+            id="how"
+            heading={text.how}
+            outlined={outlined}
+            covered={covered}
+            waved={waved}
+            excess={excess?.how}
+          >
             <p className="mb-8 max-w-prose">{page.how}</p>
             {vault ? (
               <AccessVault vault={vault} />
@@ -197,8 +212,9 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
             ) : review ? (
               <ReviewStage review={review} />
             ) : (
-              flow && <Flow flow={flow} />
+              flow && <SensorTrace flow={flow} />
             )}
+            {curve && <GlucoseMeter curve={curve} />}
             {page.credit && (
               <p className="mt-8 max-w-prose text-muted">
                 {page.credit.text}{' '}
@@ -213,9 +229,10 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
             heading={text.decisions}
             outlined={outlined}
             covered={covered}
+            waved={waved}
             excess={excess?.decisions}
           >
-            <ul className={covered ? 'grid gap-16 desktop:gap-24' : 'grid gap-12'}>
+            <ul className={covered || waved ? 'grid gap-16 desktop:gap-24' : 'grid gap-12'}>
               {page.decisions.map(({ title, text: why, cost }, i) => (
                 <li key={title} className="decision">
                   {cut ? (
@@ -223,7 +240,6 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
                   ) : (
                     <h3 className="font-heading font-strong text-heading">{title}</h3>
                   )}
-                  {scene && !review && !cut && !vault && <div className="decision-scene">{scene(i)}</div>}
                   <div className="decision-text max-w-prose">
                     <p>{why}</p>
                     <p className="mt-3 text-muted">
@@ -231,6 +247,7 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
                     </p>
                   </div>
                   {vault && <DecisionToy vault={vault} at={i} />}
+                  {curve && <CurveToy curve={curve} at={i} />}
                 </li>
               ))}
             </ul>
@@ -250,31 +267,45 @@ export function ProjectPageView({ page, demo, scene }: ProjectPageViewProps) {
             heading={text.result}
             outlined={outlined}
             covered={covered}
+            waved={waved}
             excess={excess?.result}
           >
             {review && <LetteredFigure figure={review.figure} word={review.words.test} />}
             <p className="max-w-prose text-lead">{page.result}</p>
             {vault && <Crowd vault={vault} />}
-            {scene && !review && !cut && !vault && <div className="mt-12">{scene('result')}</div>}
+            {curve && <Ruler curve={curve} />}
           </Part>
           <Part
             id="screens"
             heading={text.screens}
             outlined={outlined}
             covered={covered}
+            waved={waved}
             excess={excess?.screens}
           >
             {cut && left && right ? (
               <SplitScreens left={left} right={right} words={cut.words} />
             ) : (
-              <div className="work-screens" data-upright={upright || undefined}>
-                {screens.map((screen) => (
-                  <Figure
-                    key={screen.name}
-                    screen={screen}
-                    sizes={upright ? '(width >= 1024px) 260px, 80vw' : '(width >= 1024px) 820px, 100vw'}
-                  />
-                ))}
+              <div className={curve ? 'thread' : undefined}>
+                {curve && (
+                  <svg
+                    className="thread-line"
+                    viewBox="0 0 1000 400"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path d="M0 96H167C333 96 333 224 500 224C667 224 667 144 833 144H1000" />
+                  </svg>
+                )}
+                <div className="work-screens" data-upright={upright || undefined}>
+                  {screens.map((screen) => (
+                    <Figure
+                      key={screen.name}
+                      screen={screen}
+                      sizes={upright ? '(width >= 1024px) 260px, 80vw' : '(width >= 1024px) 820px, 100vw'}
+                    />
+                  ))}
+                </div>
               </div>
             )}
           </Part>

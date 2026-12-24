@@ -1,6 +1,73 @@
 import type { PageText } from '../../model/page';
 
 export default {
+  curve: {
+    day: {
+      apart: 'Três anotações soltas',
+      joined: 'No mesmo dia',
+      hours: 'Percorra o dia',
+      loose: 'Às {time}, a glicose era {value} mg/dL. A refeição e a dose estão anotadas em outro lugar.',
+      after:
+        'Às {time}, a glicose era {value} mg/dL, depois de {carbs} g de carboidrato {meal} e {units} unidades de insulina.',
+      before: 'Às {time}, a glicose era {value} mg/dL, antes da primeira refeição.',
+      note: 'Um dia inventado. As linhas tracejadas são as metas que o app usa quando a pessoa não define as suas: 70 e 180 mg/dL.',
+      unit: 'UI',
+      meals: {
+        breakfast: { mark: '{carbs} g no café', name: 'no café' },
+        lunch: { mark: '{carbs} g no almoço', name: 'no almoço' },
+        dinner: { mark: '{carbs} g no jantar', name: 'no jantar' },
+      },
+    },
+    meter: {
+      about: 'O início compara a leitura com as metas de cada pessoa. Mude a leitura ou as metas.',
+      reading: 'A leitura',
+      min: 'Meta mínima: {value}',
+      max: 'Meta máxima: {value}',
+      low: 'Baixa',
+      inside: 'Dentro da meta',
+      high: 'Alta',
+    },
+    toys: {
+      one: 'Um para o dia',
+      byMeal: 'Por refeição',
+      covers: '1 unidade de insulina cobre:',
+      grams: 'g de carboidrato',
+      allDay: 'O dia todo',
+      mealNames: ['Café da manhã', 'Almoço', 'Jantar', 'Ceia'],
+      later: 'Abra o app {minutes} min depois',
+      off: 'Desligar o sensor',
+      on: 'Ligar o sensor',
+      saved: 'Salvo no celular',
+      sensor: 'Sensor',
+      written: 'Anotado à mão',
+      pantry: 'O que tem na despensa',
+      bank: 'No banco',
+      phone: 'No celular',
+      count: '{has} de {of} ingredientes',
+      nothing: 'Nada ainda.',
+      note: 'Receitas inventadas. A conta desta página é simplificada: vai para o celular quem tem pelo menos metade dos ingredientes.',
+      ingredients: {
+        egg: 'ovo',
+        bread: 'pão integral',
+        chicken: 'frango',
+        carrot: 'cenoura',
+        chickpea: 'grão-de-bico',
+        avocado: 'abacate',
+        salmon: 'salmão',
+      },
+      recipes: {
+        toast: 'Torrada integral com ovo',
+        bowl: 'Bowl de frango com legumes',
+        salad: 'Salada da horta',
+        salmon: 'Salmão com legumes',
+      },
+    },
+    ruler: {
+      label: 'Um traço para cada um dos {projects} projetos. Os {chosen} semifinalistas se levantam.',
+      projects: 'projetos',
+      chosen: 'escolhidos',
+    },
+  },
   role: 'Tech lead, engenheiro full-stack e designer do produto',
   period: 'janeiro e fevereiro de 2026',
   problem:
@@ -60,7 +127,7 @@ export default {
   ],
   result:
     'Foi semifinalista do Campus Mobile, um programa da Claro e da Universidade de São Paulo: um dos 102 projetos escolhidos entre 447. Também foi testado com 143 usuários.',
-  credit: 'A API do assistente foi escrita por Joaogomesbrandao.',
+  credit: 'A API do assistente foi escrita por joaobrnd.',
   screens: {
     meal: 'O registro de uma refeição, com busca e uma lista de alimentos para adicionar.',
     records: 'O registro de um dia, com a glicose média, a variação e um gráfico.',

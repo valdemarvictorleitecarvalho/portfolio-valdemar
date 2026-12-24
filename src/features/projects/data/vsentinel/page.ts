@@ -5,12 +5,12 @@ export default {
   gallery: [{ name: 'reviews', width: 2560, height: 1600 }],
   flow: {
     nodes: [
-      { id: 'dashboard', at: [0, 1] },
-      { id: 'rules', at: [1, 1], core: true },
-      { id: 'queue', at: [1, 0] },
-      { id: 'github', at: [2, 1] },
-      { id: 'clock', at: [0, 2] },
-      { id: 'database', at: [1, 2] },
+      { id: 'dashboard' },
+      { id: 'rules' },
+      { id: 'queue' },
+      { id: 'github' },
+      { id: 'clock' },
+      { id: 'database' },
     ],
     scenarios: [
       {

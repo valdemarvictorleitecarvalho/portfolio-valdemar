@@ -1,6 +1,6 @@
+import { smoothCurve } from '@/shared/lib/curve';
 import { type Point, type Pose, project, transformOf } from '@/shared/lib/projection';
 import states from '../../data/tiabete/states.generated.json';
-import { smoothCurve } from '../../model/curve';
 import type { Score } from '../../model/player';
 import { boxAround, cornersOf, type DemoWords, type Layout, type Scene } from '../../model/scene';
 import type { Rect, States } from '../../model/states';

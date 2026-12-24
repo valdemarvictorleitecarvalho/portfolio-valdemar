@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '@/shared/lib/motion';
 import type { Vault } from '../model/page';
 import { seat } from '../model/vault';
+import './toys.css';
 import './vault.css';
 
 const DOT = 3;
@@ -75,7 +76,7 @@ export function Crowd({ vault }: { vault: Vault }) {
         </button>
       </p>
       <canvas ref={canvas} role="img" aria-label={words.crowd.label} />
-      <p className="vault-note">{words.crowd.note}</p>
+      <p className="toy-note">{words.crowd.note}</p>
     </div>
   );
 }

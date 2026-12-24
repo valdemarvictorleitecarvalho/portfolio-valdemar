@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { fill } from '@/features/i18n';
 import type { Vault } from '../model/page';
 import { catalog, search } from '../model/vault';
+import './toys.css';
 import './vault.css';
 
 /** The portal waits this long after the last key before it asks. */
@@ -45,7 +46,7 @@ export function TableSearch({ vault }: { vault: Vault }) {
           onChange={(event) => ask(event.target.value, DEBOUNCE)}
         />
       </label>
-      <p className="vault-actions">
+      <p className="toy-actions">
         <button type="button" className="word press" onClick={() => ask(table, 0)}>
           {words.search.find}
         </button>
@@ -63,7 +64,7 @@ export function TableSearch({ vault }: { vault: Vault }) {
           </span>
         ))}
       </p>
-      <p className="vault-note">{words.search.note}</p>
+      <p className="toy-note">{words.search.note}</p>
     </div>
   );
 }

@@ -10,7 +10,6 @@ export const ptBr: DemoTexts = {
     watch: 'Voltar a assistir',
     use: 'Clique para usar',
     time: 'Momento da demonstração',
-    drawing: 'Ver o desenho de novo',
   },
   projects: {
     vsentinel: {
@@ -35,7 +34,6 @@ export const ptBr: DemoTexts = {
         person: 'Uma pessoa confere: o que ela encontrou de verdade?',
         metrics: 'As marcas de todos os testes viram as métricas.',
       },
-      labels: {},
     },
     ockhamlink: {
       steps: { paste: 'Colar', cut: 'Cortar', link: 'Link', check: 'Conferir' },
@@ -56,7 +54,6 @@ export const ptBr: DemoTexts = {
         hidden: 'Do outro lado, um link curto esconde para onde leva.',
         reveal: 'O endereço aparece inteiro, antes do clique.',
       },
-      labels: {},
     },
     'data-portal': {
       steps: { search: 'Procurar', open: 'Abrir', request: 'Pedir', ask: 'Perguntar' },
@@ -75,7 +72,6 @@ export const ptBr: DemoTexts = {
         group: 'Antes da exceção, o portal sugere um grupo.',
         agent: 'O agente responde com os grupos que combinam com a pessoa.',
       },
-      labels: {},
     },
     tiabete: {
       steps: { glucose: 'Glicose', meal: 'Refeição', day: 'Dia', question: 'Dúvida' },
@@ -94,21 +90,6 @@ export const ptBr: DemoTexts = {
         total: 'A conta é feita na hora.',
         day: 'A refeição entra na linha do dia.',
         answer: 'O assistente explica, sem dar diagnóstico.',
-      },
-      labels: {
-        glucose: 'glicose',
-        meal: 'refeição',
-        insulin: 'insulina',
-        unit: '1 unidade cobre',
-        doctor: 'o número que o médico passou',
-        noSignal: 'sem sinal',
-        lastReading: 'última leitura',
-        pantry: 'despensa',
-        database: 'banco',
-        app: 'app',
-        projects: 'projetos,',
-        chosen: 'escolhidos',
-        users: 'usuários',
       },
     },
   },

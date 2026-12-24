@@ -4,6 +4,7 @@ import { prefersReducedMotion } from '@/shared/lib/motion';
 import type { Vault } from '../model/page';
 import { opened, type Request, rows, shown } from '../model/vault';
 import { AgentAnswer } from './agent-answer';
+import './toys.css';
 import './vault.css';
 
 /** Time between two pieces of the answer. */
@@ -130,13 +131,13 @@ export function AccessVault({ vault }: { vault: Vault }) {
             ))}
           </tbody>
         </table>
-        <p className="vault-note">{sheet.note}</p>
+        <p className="toy-note">{sheet.note}</p>
       </div>
 
       <div className="vault-desk">
         <div {...panel('found')}>
           <p>{desk.found}</p>
-          <p className="vault-actions">
+          <p className="toy-actions">
             <button type="button" className="word press" data-first onClick={() => go('warning')}>
               {desk.ask}
             </button>
@@ -144,7 +145,7 @@ export function AccessVault({ vault }: { vault: Vault }) {
         </div>
         <div {...panel('warning')}>
           <p className="vault-say">{desk.warning}</p>
-          <p className="vault-actions">
+          <p className="toy-actions">
             <button type="button" className="word press" data-first onClick={suggest}>
               {desk.suggest}
             </button>
@@ -160,7 +161,7 @@ export function AccessVault({ vault }: { vault: Vault }) {
               <AgentAnswer text={shown(answer, count)} />
             )}
           </div>
-          <p className="vault-actions">
+          <p className="toy-actions">
             {writing && (
               <button
                 ref={stop}
@@ -199,7 +200,7 @@ export function AccessVault({ vault }: { vault: Vault }) {
               onChange={(event) => setReason(event.target.value)}
             />
           </label>
-          <p className="vault-actions">
+          <p className="toy-actions">
             <button type="submit" className="word press">
               {desk.send}
             </button>
@@ -207,7 +208,7 @@ export function AccessVault({ vault }: { vault: Vault }) {
         </form>
         <div {...panel('pending')}>
           <p>{desk.pending}</p>
-          <p className="vault-actions">
+          <p className="toy-actions">
             <button type="button" className="word press" data-first onClick={() => go('granted')}>
               {desk.approve}
             </button>
@@ -224,7 +225,7 @@ export function AccessVault({ vault }: { vault: Vault }) {
               </li>
             ))}
           </ul>
-          <p className="vault-actions">
+          <p className="toy-actions">
             <button type="button" className="word press" data-first onClick={() => go('found')}>
               {desk.again}
             </button>

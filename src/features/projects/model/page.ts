@@ -174,24 +174,89 @@ const vaultText = z.strictObject({
   crowd: z.strictObject({ people: words, groups: words, label: words, note: words }),
 });
 
+/** A page told with a line of glucose: the day, the meals and the pantry are invented. */
+const curveFacts = z.strictObject({
+  /** The readings of one day, as hour and mg/dL, in order. */
+  day: z.array(z.tuple([z.number(), z.number()])).min(2),
+  meals: z
+    .array(z.strictObject({ id: words, hour: z.number(), carbs: z.number(), units: z.number() }))
+    .min(1),
+  /** The goals of the app for a person who did not set their own. */
+  goals: z.tuple([z.number(), z.number()]),
+  /** For how many minutes the app keeps a reading of the sensor. */
+  kept: z.number().int().positive(),
+  pantry: z.array(words).min(1),
+  /** What the pantry starts with. */
+  have: z.array(words),
+  recipes: z.array(z.strictObject({ id: words, needs: z.array(words).min(1) })).min(1),
+  /** The projects of the programme, and how many became semifinalists. */
+  projects: z.number().int().positive(),
+  chosen: z.number().int().positive(),
+});
+
+const curveText = z.strictObject({
+  day: z.strictObject({
+    apart: words,
+    joined: words,
+    hours: words,
+    loose: words,
+    after: words,
+    before: words,
+    note: words,
+    unit: words,
+    meals: z.record(z.string(), z.strictObject({ mark: words, name: words })),
+  }),
+  meter: z.strictObject({
+    about: words,
+    reading: words,
+    min: words,
+    max: words,
+    low: words,
+    inside: words,
+    high: words,
+  }),
+  toys: z.strictObject({
+    one: words,
+    byMeal: words,
+    covers: words,
+    grams: words,
+    allDay: words,
+    mealNames: z.array(words).min(1),
+    later: words,
+    off: words,
+    on: words,
+    saved: words,
+    sensor: words,
+    written: words,
+    pantry: words,
+    bank: words,
+    phone: words,
+    count: words,
+    nothing: words,
+    note: words,
+    ingredients: z.record(z.string(), words),
+    recipes: z.record(z.string(), words),
+  }),
+  ruler: z.strictObject({ label: words, projects: words, chosen: words }),
+});
+
 const factsSchema = z.strictObject({
   review: reviewFacts.optional(),
   cut: cutFacts.optional(),
   vault: vaultFacts.optional(),
+  curve: curveFacts.optional(),
   /** Screens that only the page shows, after the ones of the home. */
   gallery: z.array(screenFacts).default([]),
   /** Technologies, in the order they matter. */
   stack: z.array(words).min(1),
   /** Someone else's work inside the project, with a public address. */
   credit: z.url().optional(),
-  /** The drawing of the system. A page with a `cut` or a `vault` shows its own object instead. */
+  /** The parts of the system, and what goes between them. A page with a `cut` or a `vault` has no need of them. */
   flow: z
     .strictObject({
       nodes: z.array(
         z.strictObject({
           id: words,
-          at: z.tuple([z.number().int().min(0).max(2), z.number().int().min(0)]),
-          core: z.boolean().optional(),
         }),
       ),
       scenarios: z
@@ -210,6 +275,7 @@ const textSchema = z.strictObject({
   review: reviewText.optional(),
   cut: cutText.optional(),
   vault: vaultText.optional(),
+  curve: curveText.optional(),
   role: words,
   period: words,
   problem: words,
@@ -256,11 +322,15 @@ export type Cut = z.output<typeof cutFacts> & { words: z.output<typeof cutText> 
 /** The page told with a cover, ready to be shown in one language. */
 export type Vault = z.output<typeof vaultFacts> & { words: z.output<typeof vaultText> };
 
+/** The page told with a line of glucose, ready to be shown in one language. */
+export type Curve = z.output<typeof curveFacts> & { words: z.output<typeof curveText> };
+
 /** The page of a project in one language. */
 export type ProjectPage = {
   review?: Review;
   cut?: Cut;
   vault?: Vault;
+  curve?: Curve;
   project: Project;
   role: string;
   period: string;
@@ -268,7 +338,7 @@ export type ProjectPage = {
   how: string;
   stack: string[];
   flow?: {
-    nodes: { id: string; name: string; at: [number, number]; core?: boolean }[];
+    nodes: { id: string; name: string }[];
     scenarios: Scenario[];
   };
   decisions: { title: string; text: string; cost: string }[];
@@ -301,7 +371,7 @@ export function buildPage(
   const next = pages[(index + 1) % pages.length];
 
   const where = `${slug} (page.${locale}.ts)`;
-  const { flow, credit, stack, gallery, review, cut, vault } = check(
+  const { flow, credit, stack, gallery, review, cut, vault, curve } = check(
     factsSchema,
     source.page,
     `${slug} (page.ts)`,
@@ -315,6 +385,7 @@ export function buildPage(
     review: reviewWords,
     cut: cutWords,
     vault: vaultWords,
+    curve: curveWords,
     ...text
   } = check(textSchema, source.pageText?.[locale], where);
 
@@ -351,12 +422,22 @@ export function buildPage(
     return { ...vault, words: vaultWords };
   };
 
+  const lined = (): Curve | undefined => {
+    if (!curve) return undefined;
+    if (!curveWords) throw new Error(`Project ${where} has no text for its curve`);
+    for (const { id } of curve.meals) find(curveWords.day.meals, id, where);
+    for (const id of curve.pantry) find(curveWords.toys.ingredients, id, where);
+    for (const { id } of curve.recipes) find(curveWords.toys.recipes, id, where);
+    return { ...curve, words: curveWords };
+  };
+
   const known = new Set(flow?.nodes.map(({ id }) => id));
   return {
     ...text,
     review: staged(),
     cut: razor(),
     vault: covered(),
+    curve: lined(),
     project,
     stack,
     flow: flow && {

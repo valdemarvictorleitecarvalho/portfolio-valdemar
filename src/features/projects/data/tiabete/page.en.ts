@@ -1,6 +1,73 @@
 import type { PageText } from '../../model/page';
 
 export default {
+  curve: {
+    day: {
+      apart: 'Three loose notes',
+      joined: 'On the same day',
+      hours: 'Go through the day',
+      loose: 'At {time}, glucose was {value} mg/dL. The meal and the dose are written somewhere else.',
+      after:
+        'At {time}, glucose was {value} mg/dL, after {carbs} g of carbohydrate {meal} and {units} units of insulin.',
+      before: 'At {time}, glucose was {value} mg/dL, before the first meal.',
+      note: 'An invented day. The dashed lines are the goals that the app uses when a person sets none: 70 and 180 mg/dL.',
+      unit: 'U',
+      meals: {
+        breakfast: { mark: '{carbs} g at breakfast', name: 'at breakfast' },
+        lunch: { mark: '{carbs} g at lunch', name: 'at lunch' },
+        dinner: { mark: '{carbs} g at dinner', name: 'at dinner' },
+      },
+    },
+    meter: {
+      about: 'The home compares the reading with the goals of each person. Change the reading or the goals.',
+      reading: 'The reading',
+      min: 'Lowest goal: {value}',
+      max: 'Highest goal: {value}',
+      low: 'Low',
+      inside: 'Within the goal',
+      high: 'High',
+    },
+    toys: {
+      one: 'One for the day',
+      byMeal: 'By meal',
+      covers: '1 unit of insulin covers:',
+      grams: 'g of carbohydrate',
+      allDay: 'All day',
+      mealNames: ['Breakfast', 'Lunch', 'Dinner', 'Supper'],
+      later: 'Open the app {minutes} min later',
+      off: 'Turn the sensor off',
+      on: 'Turn the sensor on',
+      saved: 'Saved on the phone',
+      sensor: 'Sensor',
+      written: 'Written by hand',
+      pantry: 'What is in the pantry',
+      bank: 'In the database',
+      phone: 'On the phone',
+      count: '{has} of {of} ingredients',
+      nothing: 'Nothing yet.',
+      note: 'Invented recipes. The rule on this page is simplified: a recipe goes to the phone with half of its ingredients or more.',
+      ingredients: {
+        egg: 'egg',
+        bread: 'wholemeal bread',
+        chicken: 'chicken',
+        carrot: 'carrot',
+        chickpea: 'chickpea',
+        avocado: 'avocado',
+        salmon: 'salmon',
+      },
+      recipes: {
+        toast: 'Wholemeal toast with egg',
+        bowl: 'Chicken bowl with vegetables',
+        salad: 'Garden salad',
+        salmon: 'Salmon with vegetables',
+      },
+    },
+    ruler: {
+      label: 'One stroke for each of the {projects} projects. The {chosen} semifinalists rise.',
+      projects: 'projects',
+      chosen: 'chosen',
+    },
+  },
   role: 'Tech lead, full-stack engineer and product designer',
   period: 'January and February 2026',
   problem:
@@ -60,7 +127,7 @@ export default {
   ],
   result:
     'It was a semi-finalist in Campus Mobile, a program of Claro and the University of São Paulo: one of 102 projects chosen among 447. It was also tested with 143 users.',
-  credit: 'The API of the assistant was written by Joaogomesbrandao.',
+  credit: 'The API of the assistant was written by joaobrnd.',
   screens: {
     meal: 'Registering a meal, with a search and a list of foods to add.',
     records: 'The record of one day, with the average glucose, its variation and a chart.',

@@ -53,8 +53,8 @@ The page of a project can show its app being used, by a pointer or by the visito
 
 1. Go through a path of the app and photograph each state as `<slug>-<state>.png`. Write the place of what is pressed in `<slug>.json`. Use fictional data.
 2. List the states in `src/features/demo/data/<slug>/path.ts`, and run `pnpm demo:build <folder> <slug>`.
-3. In `src/features/demo/scenes/<slug>/`, write `score.ts` (when each thing happens, and where), `view.tsx` (what moves) and `sections.tsx` (the small drawings beside the texts).
-4. Write the words in `src/features/demo/data/<language>.ts`, and add the project to `components/demo.tsx` and `components/section-scene.tsx`.
+3. In `src/features/demo/scenes/<slug>/`, write `score.ts` (when each thing happens, and where), and `view.tsx` (what moves).
+4. Write the words in `src/features/demo/data/<language>.ts`, and add the project to `components/demo.tsx`.
 
 `scenes.test.ts` checks that every place to press is in view when the demonstration waits for it. Why it works like this is in [ADR 0004](docs/adr/0004-show-the-apps-as-pictures-that-follow-one-clock.md).
 

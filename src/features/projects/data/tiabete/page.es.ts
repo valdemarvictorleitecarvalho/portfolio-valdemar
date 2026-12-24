@@ -1,6 +1,73 @@
 import type { PageText } from '../../model/page';
 
 export default {
+  curve: {
+    day: {
+      apart: 'Tres anotaciones sueltas',
+      joined: 'En el mismo día',
+      hours: 'Recorre el día',
+      loose: 'A las {time}, la glucosa era {value} mg/dL. La comida y la dosis están anotadas en otro lugar.',
+      after:
+        'A las {time}, la glucosa era {value} mg/dL, después de {carbs} g de carbohidrato {meal} y {units} unidades de insulina.',
+      before: 'A las {time}, la glucosa era {value} mg/dL, antes de la primera comida.',
+      note: 'Un día inventado. Las líneas discontinuas son las metas que usa la app cuando la persona no define las suyas: 70 y 180 mg/dL.',
+      unit: 'UI',
+      meals: {
+        breakfast: { mark: '{carbs} g en el desayuno', name: 'en el desayuno' },
+        lunch: { mark: '{carbs} g en el almuerzo', name: 'en el almuerzo' },
+        dinner: { mark: '{carbs} g en la cena', name: 'en la cena' },
+      },
+    },
+    meter: {
+      about: 'El inicio compara la lectura con las metas de cada persona. Cambia la lectura o las metas.',
+      reading: 'La lectura',
+      min: 'Meta mínima: {value}',
+      max: 'Meta máxima: {value}',
+      low: 'Baja',
+      inside: 'Dentro de la meta',
+      high: 'Alta',
+    },
+    toys: {
+      one: 'Una para el día',
+      byMeal: 'Por comida',
+      covers: '1 unidad de insulina cubre:',
+      grams: 'g de carbohidrato',
+      allDay: 'Todo el día',
+      mealNames: ['Desayuno', 'Almuerzo', 'Cena', 'Antes de dormir'],
+      later: 'Abre la app {minutes} min después',
+      off: 'Apagar el sensor',
+      on: 'Encender el sensor',
+      saved: 'Guardado en el teléfono',
+      sensor: 'Sensor',
+      written: 'Anotado a mano',
+      pantry: 'Lo que hay en la despensa',
+      bank: 'En la base de datos',
+      phone: 'En el teléfono',
+      count: '{has} de {of} ingredientes',
+      nothing: 'Nada todavía.',
+      note: 'Recetas inventadas. La regla de esta página es simplificada: va al teléfono la que tiene al menos la mitad de los ingredientes.',
+      ingredients: {
+        egg: 'huevo',
+        bread: 'pan integral',
+        chicken: 'pollo',
+        carrot: 'zanahoria',
+        chickpea: 'garbanzo',
+        avocado: 'aguacate',
+        salmon: 'salmón',
+      },
+      recipes: {
+        toast: 'Tostada integral con huevo',
+        bowl: 'Bowl de pollo con verduras',
+        salad: 'Ensalada de la huerta',
+        salmon: 'Salmón con verduras',
+      },
+    },
+    ruler: {
+      label: 'Un trazo por cada uno de los {projects} proyectos. Se levantan los {chosen} semifinalistas.',
+      projects: 'proyectos',
+      chosen: 'elegidos',
+    },
+  },
   role: 'Tech lead, ingeniero full-stack y diseñador del producto',
   period: 'enero y febrero de 2026',
   problem:
@@ -60,7 +127,7 @@ export default {
   ],
   result:
     'Fue semifinalista de Campus Mobile, un programa de Claro y la Universidad de São Paulo: uno de los 102 proyectos elegidos entre 447. También se probó con 143 usuarios.',
-  credit: 'La API del asistente la escribió Joaogomesbrandao.',
+  credit: 'La API del asistente la escribió joaobrnd.',
   screens: {
     meal: 'El registro de una comida, con búsqueda y una lista de alimentos para agregar.',
     records: 'El registro de un día, con la glucosa media, su variación y un gráfico.',

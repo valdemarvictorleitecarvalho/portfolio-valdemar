@@ -27,29 +27,14 @@
   translate: calc((1 - var(--covered, 0)) * 101%) 0;
 }
 
-.vault-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--spacing-3) var(--spacing-8);
-  margin-top: var(--spacing-6);
-}
-
 .vault-quiet.word {
   border-color: var(--color-control);
 }
 
-.vault-note,
-.vault-caption,
 .vault-who,
 .catalog output {
   font-size: var(--text-small);
   color: var(--color-muted);
-}
-
-.vault-note {
-  max-width: var(--container-prose);
-  margin-top: var(--spacing-6);
 }
 
 /* One table among many: the catalog is a wall of names. */
@@ -155,7 +140,7 @@
 
 .vault-about,
 .vault-sheet table,
-.vault-sheet .vault-note {
+.vault-sheet .toy-note {
   grid-column: 1 / -1;
 }
 
@@ -283,42 +268,6 @@
   font-weight: var(--font-weight-strong);
 }
 
-/*
- * Below the title and the reason of a decision, on the same two columns: what the hand holds under the title, and what
- * it changes under the reason.
- */
-.decision-toy {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-6) var(--spacing-12);
-  align-items: start;
-  margin-top: var(--spacing-3);
-}
-
-.decision-toy > * {
-  min-width: 0;
-}
-
-.toy-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-2) var(--spacing-8);
-  margin-bottom: var(--spacing-4);
-}
-
-.toy-tab {
-  padding-block: var(--spacing-1);
-  border-bottom: 3px solid transparent;
-  font-weight: var(--font-weight-strong);
-  color: var(--color-muted);
-  cursor: pointer;
-}
-
-.toy-tab[aria-pressed="true"] {
-  border-color: var(--color-redline);
-  color: var(--color-ink);
-}
-
 .toy-matrix {
   display: grid;
   gap: var(--spacing-1);
@@ -341,47 +290,6 @@
 .toy-matrix i[data-off] {
   opacity: 0.12;
   scale: 0.6;
-}
-
-.toy-slide {
-  display: block;
-  font-weight: var(--font-weight-strong);
-}
-
-.toy-range {
-  display: block;
-  width: 100%;
-  height: var(--spacing-8);
-  margin-top: var(--spacing-2);
-  appearance: none;
-  background: none;
-  cursor: ew-resize;
-}
-
-.toy-range::-webkit-slider-runnable-track {
-  height: 2px;
-  background: var(--color-line);
-}
-
-.toy-range::-moz-range-track {
-  height: 2px;
-  background: var(--color-line);
-}
-
-.toy-range::-webkit-slider-thumb {
-  width: var(--spacing-6);
-  height: var(--spacing-4);
-  margin-top: -7px;
-  appearance: none;
-  background: var(--color-ink);
-}
-
-.toy-range::-moz-range-thumb {
-  width: var(--spacing-6);
-  height: var(--spacing-4);
-  border: 0;
-  border-radius: 0;
-  background: var(--color-ink);
 }
 
 .toy-pair {
@@ -510,15 +418,12 @@
     margin-top: var(--spacing-6);
   }
 
-  .vault-step :is(.vault-actions),
+  .vault-step :is(.toy-actions),
   form.vault-step,
   .catalog-field,
-  .catalog .vault-actions,
-  .toy-tabs,
-  .toy-slide,
-  .decision-toy .vault-actions,
+  .catalog .toy-actions,
   .crowd canvas,
-  .crowd .vault-note {
+  .crowd .toy-note {
     display: none;
   }
 }

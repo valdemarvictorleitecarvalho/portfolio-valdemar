@@ -1,0 +1,552 @@
+/*
+ * The page told with a line of glucose. Without the pen every name is straight and every stroke is raised, so these
+ * are the values that the page arrives with.
+ */
+
+.work-curve .work-body > div {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wave-name {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  font: var(--font-weight-name) clamp(28px, 8.4vw, 72px) / 1.15 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+  white-space: nowrap;
+}
+
+.wave-letter {
+  display: inline-block;
+}
+
+.wave-letter[data-out] {
+  color: var(--color-redline);
+}
+
+/* One em tall and centred on the bottom of the name, which is the line that the letters come back to. */
+.wave-name svg {
+  position: absolute;
+  top: calc(100% - 0.5em);
+  left: 0;
+  width: 100%;
+  height: 1em;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-redline);
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.wave-name path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* One day. */
+.day {
+  margin-top: var(--spacing-12);
+}
+
+.day-chart {
+  position: relative;
+  height: 280px;
+  margin-block: var(--spacing-2) var(--spacing-12);
+  margin-right: var(--spacing-8);
+}
+
+.day-chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3;
+  opacity: 0;
+}
+
+.day-chart path {
+  vector-effect: non-scaling-stroke;
+}
+
+.day-goal {
+  position: absolute;
+  inset-inline: 0;
+  padding-top: var(--spacing-1);
+  border-top: 1px dashed var(--color-control);
+  font: var(--font-weight-regular) var(--text-code) / 1 var(--font-code);
+  font-stretch: 75%;
+  text-align: right;
+  color: var(--color-muted);
+}
+
+.day-sample {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  background: var(--color-ink);
+}
+
+/* Loose, each note has a row of its own under the readings. */
+.day-meal,
+.day-dose {
+  position: absolute;
+  translate: -50% -50%;
+  white-space: nowrap;
+}
+
+.day-meal {
+  top: 80%;
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-strong);
+  text-align: center;
+}
+
+.day-meal i {
+  display: block;
+  width: var(--spacing-3);
+  height: var(--spacing-3);
+  margin: 0 auto var(--spacing-1);
+  background: var(--color-ink);
+}
+
+.day-dose {
+  top: 98%;
+  font: var(--font-weight-name) clamp(18px, 3vw, 32px) / 1 var(--font-name);
+}
+
+.day-chart[data-joined] :is(.day-meal, .day-dose) {
+  top: var(--joined);
+}
+
+.day-chart[data-joined] > svg {
+  opacity: 1;
+}
+
+.day-chart[data-joined] .day-sample {
+  opacity: 0;
+}
+
+/* On a phone the meals are close, so each name wraps under its mark. */
+@media (width < 640px) {
+  .day-chart {
+    margin-right: 0;
+  }
+
+  .day-meal {
+    width: 64px;
+    font-size: var(--text-code);
+    white-space: normal;
+  }
+}
+
+.day-cursor {
+  position: absolute;
+  inset-block: 0;
+  border-left: 3px solid var(--color-redline);
+}
+
+.day-read {
+  min-height: 2.8em;
+  margin-top: var(--spacing-2);
+  font: var(--font-weight-strong) var(--text-lead) / var(--text-lead--line-height) var(--font-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+/* What goes between the parts, as the same kind of line. */
+.trace-scenarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-6);
+  margin-bottom: var(--spacing-6);
+}
+
+.trace-board {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  grid-template-rows: 240px;
+  gap: var(--spacing-3);
+}
+
+.trace-board ul {
+  display: grid;
+  grid-auto-rows: 1fr;
+  align-items: center;
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-strong);
+}
+
+.trace-drawing {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.trace-board path {
+  vector-effect: non-scaling-stroke;
+}
+
+.trace-lane {
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.trace-ahead {
+  stroke: var(--color-control);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+}
+
+.trace-done {
+  stroke: var(--color-ink);
+}
+
+.trace-lost {
+  stroke: var(--color-redline);
+}
+
+.trace-steps {
+  display: grid;
+  gap: var(--spacing-2);
+  max-width: var(--container-prose);
+  margin-top: var(--spacing-6);
+}
+
+.trace-unchosen {
+  display: none;
+  margin-top: var(--spacing-8);
+  font-weight: var(--font-weight-strong);
+}
+
+.trace-unchosen ol {
+  margin-top: var(--spacing-3);
+  font-weight: var(--font-weight-regular);
+}
+
+.trace-steps li {
+  padding-left: var(--spacing-4);
+  border-left: 3px solid transparent;
+  color: var(--color-muted);
+}
+
+.trace-steps li[data-done] {
+  color: var(--color-ink);
+}
+
+.trace-steps li[aria-current] {
+  border-color: var(--color-redline);
+}
+
+/* The reading against the goals. */
+.meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--spacing-8);
+  gap: var(--spacing-8) var(--spacing-6);
+  margin-top: var(--spacing-16);
+}
+
+.meter-about {
+  grid-column: 1 / -1;
+  max-width: var(--container-prose);
+}
+
+.meter-value {
+  font: var(--font-weight-name) clamp(80px, 13vw, 160px) / 0.9 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-value small {
+  display: block;
+  font: var(--font-weight-regular) var(--text-small) / 2 var(--font-body);
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+.meter-status {
+  font: var(--font-weight-strong) var(--text-heading) / var(--text-heading--line-height) var(--font-heading);
+}
+
+.meter-status[data-out] {
+  color: var(--color-redline);
+}
+
+.meter-controls {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--spacing-6);
+}
+
+.meter-band {
+  position: relative;
+  grid-area: 2 / 2;
+  border-left: 2px solid var(--color-ink);
+}
+
+.meter-band i {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 2px dashed var(--color-control);
+}
+
+.meter-band b {
+  position: absolute;
+  left: -9px;
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+  margin-bottom: -8px;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+
+.meter-band b[data-out] {
+  background: var(--color-redline);
+}
+
+/* The things to move below the decisions. */
+.ratio {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-4);
+  border-bottom: 2px solid var(--color-control);
+}
+
+.ratio span {
+  flex: 1;
+  font-weight: var(--font-weight-strong);
+}
+
+.ratio input {
+  width: 4ch;
+  background: none;
+  color: var(--color-ink);
+  font: var(--font-weight-name) var(--text-heading) / 1.6 var(--font-name);
+  text-align: right;
+}
+
+.ratio small {
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.sources {
+  display: grid;
+  gap: var(--spacing-3);
+}
+
+.sources li {
+  font: var(--font-weight-strong) var(--text-heading) / 1.3 var(--font-heading);
+  color: var(--color-muted);
+}
+
+.sources li span {
+  display: inline-block;
+  border-bottom: 4px solid transparent;
+}
+
+.sources li[aria-current] {
+  color: var(--color-ink);
+}
+
+.sources li[aria-current] span {
+  border-color: var(--color-redline);
+}
+
+.sources li[data-failed] span {
+  text-decoration: line-through 3px var(--color-redline);
+}
+
+.pantry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) var(--spacing-6);
+}
+
+.kitchen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-6);
+  min-height: 208px;
+}
+
+.kitchen ul {
+  display: grid;
+  gap: var(--spacing-2);
+  align-content: start;
+  margin-top: var(--spacing-2);
+}
+
+.kitchen li {
+  font-weight: var(--font-weight-strong);
+}
+
+.kitchen li small {
+  display: block;
+  font-size: var(--text-small);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-muted);
+}
+
+.kitchen li[data-stays] {
+  color: var(--color-muted);
+}
+
+/* One stroke for each project. */
+.ruler {
+  margin-top: var(--spacing-12);
+}
+
+.ruler-strokes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2) 1px;
+}
+
+.ruler-strokes i {
+  width: 2px;
+  height: var(--spacing-8);
+  background: var(--color-line);
+  transform-origin: bottom;
+  scale: 1 0.4;
+}
+
+.ruler-strokes i[data-in] {
+  background: var(--color-redline);
+  scale: 1;
+}
+
+.ruler-strokes[data-waiting] i[data-in] {
+  background: var(--color-line);
+  scale: 1 0.4;
+}
+
+.ruler-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  margin-top: var(--spacing-4);
+  color: var(--color-muted);
+}
+
+.ruler-numbers b {
+  font: var(--font-weight-name) clamp(40px, 6vw, 72px) / 1 var(--font-name);
+  letter-spacing: var(--text-name--letter-spacing);
+  color: var(--color-ink);
+}
+
+.ruler-numbers .ruler-chosen b {
+  color: var(--color-redline);
+}
+
+/* The screens hang from one line, each at the height of a reading. */
+.thread {
+  position: relative;
+}
+
+.thread-line {
+  display: none;
+}
+
+@media (width >= 1024px) {
+  .work-curve .wave-name {
+    font-size: min(72px, 6vw);
+  }
+
+  .meter {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) var(--spacing-12);
+    gap: var(--spacing-8) var(--spacing-12);
+  }
+
+  .meter-controls {
+    grid-area: 2 / 2;
+  }
+
+  .meter-band {
+    grid-area: 2 / 3;
+  }
+
+  .work-curve .decision {
+    grid-template-rows: auto auto;
+  }
+
+  .work-curve .decision > .decision-text {
+    grid-area: 1 / 2 / 2 / 3;
+  }
+
+  .work-curve .decision > .decision-toy {
+    grid-area: 2 / 1 / 3 / 3;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .thread > .work-screens[data-upright] {
+    position: relative;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-8);
+    align-items: start;
+  }
+
+  .thread figure:nth-child(2) {
+    margin-top: var(--spacing-32);
+  }
+
+  .thread figure:nth-child(3) {
+    margin-top: var(--spacing-12);
+  }
+
+  .thread-line {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 400px;
+    fill: none;
+    stroke: var(--color-redline);
+    stroke-width: 3;
+  }
+
+  .thread-line path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+/* Without scripts nothing can be pressed, and every step has happened. */
+@media (scripting: none) {
+  .day-cursor,
+  .kitchen-hand,
+  .day .toy-slide,
+  .day-read,
+  .trace-scenarios,
+  .trace > .word,
+  .meter-controls,
+  .meter-about {
+    display: none;
+  }
+
+  .trace-steps li {
+    color: var(--color-ink);
+  }
+
+  .trace-unchosen {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .day-meal,
+  .day-dose {
+    transition: top var(--duration-move) var(--ease-in-out);
+  }
+
+  .ruler-strokes i {
+    transition:
+      scale var(--duration-move) var(--ease-out),
+      background-color var(--duration-move) var(--ease-out);
+  }
+}

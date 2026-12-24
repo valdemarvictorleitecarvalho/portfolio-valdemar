@@ -2,10 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
 const demos = [
-  { slug: 'vsentinel', title: 'VSentinel', presses: 9, drawings: 0 },
-  { slug: 'ockhamlink', title: 'OckhamLink', presses: 7, drawings: 0 },
-  { slug: 'data-portal', title: 'Data Portal', presses: 6, drawings: 0 },
-  { slug: 'tiabete', title: 'TiaBete', presses: 7, drawings: 5 },
+  { slug: 'vsentinel', title: 'VSentinel', presses: 9 },
+  { slug: 'ockhamlink', title: 'OckhamLink', presses: 7 },
+  { slug: 'data-portal', title: 'Data Portal', presses: 6 },
+  { slug: 'tiabete', title: 'TiaBete', presses: 7 },
 ];
 
 /** Opens the page as in a second look, when nothing plays by itself. */
@@ -189,39 +189,6 @@ test('pressing the app during the demonstration takes it over', async ({ page })
   await expect(page.getByRole('button', { name: 'Back to watching' })).toBeVisible();
 });
 
-// VSentinel, OckhamLink and Data Portal tell these parts in a form of their own, without small drawings.
-for (const { slug, title, drawings: count } of demos.filter(({ drawings }) => drawings > 0)) {
-  test(`the small drawings of ${title} move one at a time and end as they are drawn (CA9)`, async ({
-    page,
-  }) => {
-    test.setTimeout(60_000);
-    await page.goto(`/work/${slug}/`);
-    const drawings = page.locator('.vignette');
-    await expect(drawings).toHaveCount(count);
-    for (const drawing of await drawings.all()) {
-      await drawing.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-      await expect(drawing.locator('.vignette-again')).toHaveAttribute('data-on', 'true', {
-        timeout: 15_000,
-      });
-      const displaced = await drawing.evaluate(
-        (element) =>
-          [...element.querySelectorAll<SVGGElement>('[data-part]:not(.v-passing)')].filter((part) => {
-            const { transform, opacity } = getComputedStyle(part);
-            const { a, b, c, d, e, f } = new DOMMatrix(transform);
-            const moved = [a - 1, b, c, d - 1, e, f].some((value) => Math.abs(value) > 0.01);
-            return moved || Number(opacity) < 0.99;
-          }).length,
-      );
-      expect(displaced).toBe(0);
-    }
-
-    await drawings.first().evaluate((element) => element.scrollIntoView({ block: 'center' }));
-    const again = drawings.first().getByRole('button', { name: 'Play the drawing again' });
-    await again.press('Enter');
-    await expect(again).not.toHaveAttribute('data-on');
-  });
-}
-
 test('with reduced motion there is only the cover (CA9)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/work/data-portal/');
@@ -229,14 +196,7 @@ test('with reduced motion there is only the cover (CA9)', async ({ page }) => {
   await page.waitForTimeout(500);
   await expect(page.locator('.work-cover-main')).toBeVisible();
   await expect(page.locator('.work-frame').getByText('Sample data')).toBeVisible();
-  await expect(page.locator('.demo-stage, .demo-pause, .vignette-again')).toHaveCount(0);
-});
-
-test('with reduced motion the small drawings are there, finished', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/work/tiabete/');
-  await expect(page.locator('.vignette svg')).toHaveCount(5);
-  await expect(page.locator('.vignette-again')).toHaveCount(0);
+  await expect(page.locator('.demo-stage, .demo-pause')).toHaveCount(0);
 });
 
 test.describe('without JavaScript', () => {

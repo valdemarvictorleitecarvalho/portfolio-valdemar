@@ -37,12 +37,91 @@ test('the large screen on stage opens the page too', async ({ page }) => {
 
 test('the system can be followed step by step with the keyboard (CA10)', async ({ page }) => {
   await page.goto('/work/tiabete/');
+  await visit(page, '.trace');
   await page.getByRole('radio', { name: 'The sensor does not answer' }).press('Space');
-  const next = page.locator('.flow').getByRole('button');
+  const next = page.locator('.trace > .word');
   await next.press('Enter');
 
-  await expect(page.locator('.flow-steps [aria-current]')).toHaveCount(1);
+  await expect(page.locator('.trace-steps [aria-current]')).toHaveCount(1);
   await expect(next).toBeFocused();
+});
+
+test.describe('the line of TiaBete', () => {
+  test('puts the day on one line, and reads an hour of it', async ({ page }) => {
+    await page.goto('/work/tiabete/');
+    await visit(page, '.day');
+    await expect(page.locator('.day-read')).toContainText('written somewhere else');
+    await page.getByRole('button', { name: 'On the same day' }).press('Enter');
+    await expect(page.locator('.day-read')).toContainText('28 g of carbohydrate at lunch');
+    await page.getByRole('slider', { name: 'Go through the day' }).press('Home');
+    await expect(page.locator('.day-read')).toContainText('before the first meal');
+  });
+
+  test('compares the reading, and chooses where it comes from (CA2)', async ({ page }) => {
+    await page.goto('/work/tiabete/');
+    await visit(page, '.meter');
+    await page.getByRole('slider', { name: 'The reading' }).press('End');
+    await expect(page.locator('.meter-status')).toHaveText('High');
+
+    await visit(page, '.sources');
+    const answer = page.locator('.sources [aria-current]');
+    await expect(answer).toHaveText('Saved on the phone');
+    await page.getByRole('slider', { name: /Open the app/ }).fill('7');
+    await expect(answer).toHaveText('Sensor');
+    await page.getByRole('button', { name: 'Turn the sensor off' }).press('Enter');
+    await expect(answer).toHaveText('Written by hand');
+  });
+
+  test('leaves the ratio empty, and sends what the pantry allows (CA3, CA4)', async ({ page }) => {
+    await page.goto('/work/tiabete/');
+    await visit(page, '.pantry');
+    await page.getByRole('button', { name: 'By meal' }).press('Enter');
+    await expect(page.locator('.ratio input')).toHaveCount(4);
+    for (const field of await page.locator('.ratio input').all()) await expect(field).toHaveValue('');
+
+    await expect(page.locator('.kitchen-phone li')).toHaveCount(1);
+    await page.getByRole('button', { name: 'carrot' }).press('Enter');
+    await expect(page.locator('.kitchen-phone li')).toHaveCount(3);
+  });
+
+  test('keeps every name straight and the day on one line with reduced motion (CA6)', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/work/tiabete/');
+    await visit(page, '.day');
+    await expect(page.locator('.day-chart')).toHaveAttribute('data-joined', 'true');
+    await expect(page.locator('.wave-letter[data-out]')).toHaveCount(0);
+    await expect(page.locator('.ruler-strokes[data-waiting]')).toHaveCount(0);
+    await expect(page.locator('.ruler-strokes i[data-in]')).toHaveCount(102);
+  });
+
+  test('keeps the loose meals inside the day, apart from each other, on a small phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/es/work/tiabete/');
+    await visit(page, '.day');
+    const boxes = await page.locator('.day-meal').evaluateAll((all) =>
+      all.map((meal) => {
+        const { left, right } = meal.getBoundingClientRect();
+        return { left, right };
+      }),
+    );
+    expect(boxes[0]?.left).toBeGreaterThanOrEqual(0);
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i]?.left).toBeGreaterThanOrEqual(boxes[i - 1]?.right ?? 0);
+    }
+  });
+
+  test('a small phone does not scroll sideways (CA7)', async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: 320, height: 640 } });
+    await page.goto('/es/work/tiabete/');
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 300) {
+        scrollTo(0, y);
+        await new Promise((resolve) => setTimeout(resolve, 40));
+      }
+    });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.close();
+  });
 });
 
 test.describe('the pull request of VSentinel', () => {
@@ -379,5 +458,9 @@ test.describe('without JavaScript', () => {
     await expect(
       page.getByText('The home opens with the last reading, and asks for a new one.'),
     ).toBeVisible();
+    await expect(page.locator('.day-meal').first()).toBeVisible();
+    await expect(page.locator('.trace-scenarios')).toBeHidden();
+    await expect(page.getByText('The service of the sensor does not answer.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'carrot' })).toBeHidden();
   });
 });

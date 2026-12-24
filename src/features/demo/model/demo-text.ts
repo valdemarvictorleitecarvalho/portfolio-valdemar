@@ -1,7 +1,6 @@
 import type * as dataPortal from '../scenes/data-portal/score';
 import type * as ockhamlink from '../scenes/ockhamlink/score';
 import type * as tiabete from '../scenes/tiabete/score';
-import type { Label as TiabeteLabel } from '../scenes/tiabete/sections';
 import type * as vsentinel from '../scenes/vsentinel/score';
 import type { DemoWords } from './scene';
 
@@ -19,26 +18,21 @@ export type ControlsText = {
   /** Follows the pointer over the app. */
   use: string;
   time: string;
-  /** Plays one of the small drawings again. */
-  drawing: string;
 };
 
 /** Everything the demonstrations say in one language. */
 export type DemoTexts = {
   controls: ControlsText;
   projects: {
-    vsentinel: vsentinel.Words & { labels: Record<never, string> };
-    ockhamlink: ockhamlink.Words & { labels: Record<never, string> };
-    'data-portal': dataPortal.Words & { labels: Record<never, string> };
-    tiabete: tiabete.Words & { labels: Record<TiabeteLabel, string> };
+    vsentinel: vsentinel.Words;
+    ockhamlink: ockhamlink.Words;
+    'data-portal': dataPortal.Words;
+    tiabete: tiabete.Words;
   };
 };
 
 /** What one demonstration says, ready for its page. */
 export type DemoText = {
   controls: ControlsText;
-  words: DemoWords & {
-    /** What is written inside the small drawings. */
-    labels: Record<string, string>;
-  };
+  words: DemoWords;
 };

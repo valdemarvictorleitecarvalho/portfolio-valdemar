@@ -3,6 +3,7 @@ import { fill } from '@/features/i18n';
 import type { Vault } from '../model/page';
 import { fromMemory, shown } from '../model/vault';
 import { AgentAnswer } from './agent-answer';
+import './toys.css';
 import './vault.css';
 
 /** Which tables each person asked for one by one, to show how loose requests spread. */
@@ -32,7 +33,7 @@ function GroupToy({ vault }: { vault: Vault }) {
             {toys.group}
           </button>
         </p>
-        <p className="vault-caption" aria-live="polite">
+        <p className="toy-caption" aria-live="polite">
           {together ? toys.groupSay : toys.looseSay}
         </p>
       </div>
@@ -71,20 +72,20 @@ function WholeToy({ vault }: { vault: Vault }) {
             onChange={(event) => setCount(Number(event.target.value))}
           />
         </label>
-        <p className="vault-caption" aria-live="polite">
+        <p className="toy-caption" aria-live="polite">
           {held ? toys.held : toys.complete}
         </p>
       </div>
       <div className="toy-pair">
         <div>
-          <p className="vault-caption">{toys.arrived}</p>
+          <p className="toy-caption">{toys.arrived}</p>
           <pre>
             {visible}
             <mark>{held}</mark>
           </pre>
         </div>
         <div>
-          <p className="vault-caption">{toys.seen}</p>
+          <p className="toy-caption">{toys.seen}</p>
           <AgentAnswer text={visible} />
         </div>
       </div>
@@ -112,7 +113,7 @@ function MemoryToy({ vault }: { vault: Vault }) {
             onChange={(event) => setMinutes(Number(event.target.value))}
           />
         </label>
-        <p className="vault-actions">
+        <p className="toy-actions">
           <button type="button" className="word press" onClick={() => setAsked(!asked)}>
             {asked ? toys.without : toys.before}
           </button>
@@ -120,7 +121,7 @@ function MemoryToy({ vault }: { vault: Vault }) {
       </div>
       <div className="toy-clock" aria-live="polite">
         <p>{kept ? toys.remembered : toys.asked}</p>
-        <p className="vault-caption">{kept ? toys.instant : asked ? toys.cleared : toys.expired}</p>
+        <p className="toy-caption">{kept ? toys.instant : asked ? toys.cleared : toys.expired}</p>
       </div>
     </div>
   );

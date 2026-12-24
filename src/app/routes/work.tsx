@@ -1,6 +1,6 @@
 import { data } from 'react-router';
 import { owner } from '@/config/site';
-import { Demo, SectionScene } from '@/features/demo';
+import { Demo } from '@/features/demo';
 import { demoFor } from '@/features/demo/index.server';
 import { localeFromPath } from '@/features/i18n';
 import { ProjectPageView } from '@/features/projects';
@@ -28,7 +28,6 @@ export default function Work({
         key={`${locale} ${slug}`}
         page={page}
         demo={demo && <Demo slug={slug} title={title} text={demo} screens={screens} />}
-        scene={demo && ((part) => <SectionScene slug={slug} part={part} text={demo} />)}
       />
     </main>
   );
