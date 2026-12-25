@@ -29,7 +29,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --coverage.include='src/**/model/**/*.ts' --coverage.include='src/shared/lib/**/*.ts' --coverage.exclude='**/*.test.ts' --coverage.exclude='**/*-text.ts' --coverage.thresholds.lines=80",
     "test:e2e": "playwright test",
-    "check": "pnpm lint && pnpm test && pnpm build && pnpm check:output"
+    "check": "pnpm lint && pnpm test && pnpm build && pnpm check:output",
   },
   "dependencies": {
     "country-flag-icons": "^1.6.20",
@@ -57,6 +57,7 @@
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
+    "unpdf": "^3.1.0",
     "vite": "^8.4.5",
     "vitest": "^5.1.2",
     "zod": "^4.6.7"

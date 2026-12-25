@@ -124,6 +124,8 @@ describe('useHold', () => {
   it('does not count a short click of a pointer', () => {
     const { done, button } = setUp();
 
+    down(button);
+    fireEvent.pointerUp(button);
     fireEvent.click(button, { detail: 1 });
 
     expect(done).not.toHaveBeenCalled();
@@ -133,6 +135,14 @@ describe('useHold', () => {
     const { done, button } = setUp();
 
     fireEvent.click(button, { detail: 0 });
+
+    expect(done).toHaveBeenCalledOnce();
+  });
+
+  it('counts a click that no pointer began, as some screen readers send it', () => {
+    const { done, button } = setUp();
+
+    fireEvent.click(button, { detail: 1 });
 
     expect(done).toHaveBeenCalledOnce();
   });

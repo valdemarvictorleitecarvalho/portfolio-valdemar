@@ -8,6 +8,9 @@ import './theme-toggle.css';
 /** Follows the theme on screen. The server snapshot is only a placeholder until the page hydrates. */
 const useTheme = () => useSyncExternalStore<Theme>(subscribeToTheme, currentTheme, () => 'light');
 
+/** Counts the changes, since a second press starts before the first one ends. */
+let changes = 0;
+
 /** Opens the new theme as a circle from the button, echoing the lens of the portrait. */
 async function changeTheme(next: Theme, button: HTMLElement) {
   const change = () => flushSync(() => chooseTheme(next));
@@ -18,10 +21,12 @@ async function changeTheme(next: Theme, button: HTMLElement) {
   root.style.setProperty('--theme-x', `${left + width / 2}px`);
   root.style.setProperty('--theme-y', `${top + height / 2}px`);
   root.dataset.changingTheme = '';
+  const own = ++changes;
   try {
     await document.startViewTransition(change).finished;
   } finally {
-    delete root.dataset.changingTheme;
+    // Cleaning up after an older one would turn the circle of the newer into a plain fade.
+    if (own === changes) delete root.dataset.changingTheme;
   }
 }
 

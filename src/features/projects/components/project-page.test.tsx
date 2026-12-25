@@ -31,3 +31,14 @@ it('tells a project with no story of its own with plain names and the drawing of
   expect(all.filter((mark) => container.querySelector(mark))).toEqual(['.trace']);
   expect(container.querySelector('#problem-title')).toHaveClass('text-section');
 });
+
+it('offers the file of the cover to the cover and to nothing else', () => {
+  const page = pageFor('en', 'tiabete');
+  if (!page) throw new Error('No page for tiabete');
+  const { container } = renderPage(<ProjectPageView page={page} />);
+  const offered = (images: string) =>
+    [...container.querySelectorAll(images)].map((image) => image.getAttribute('srcset')?.includes(' 390w'));
+
+  expect(offered('.work-cover > img')).toEqual([true, true, true, true]);
+  expect(offered('.work-screens img')).not.toContain(true);
+});

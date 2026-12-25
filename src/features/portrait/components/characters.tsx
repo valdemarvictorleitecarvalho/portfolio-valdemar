@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { currentTheme, subscribeToTheme } from '@/features/theme';
+import { loadFonts } from '@/shared/lib/fonts';
 import { watchPixelRatio } from '@/shared/lib/pixel-ratio';
 import { buildAtlas, contextOf, FONT, stamp } from '../model/atlas';
 import { glyphLevel } from '../model/glyph';
@@ -49,7 +50,7 @@ export function Characters({ picture, className, alt }: CharactersProps) {
     const resize = new ResizeObserver(ask);
     let gone = false;
     // A canvas would silently draw with another font if this one were not ready.
-    document.fonts.load(`400 16px "${FONT}"`).then(() => {
+    loadFonts(`400 16px "${FONT}"`).then(() => {
       if (!gone) resize.observe(element);
     });
     const stop = subscribeToTheme(ask);

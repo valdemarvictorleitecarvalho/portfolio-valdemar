@@ -1,7 +1,6 @@
 import { type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react';
 import { clamp } from '@/shared/lib/math';
 import { useReducedMotion } from '@/shared/lib/motion';
-import { LAYERS } from '../model/about-text';
 import { cornerOf, placeOf, sceneAt } from '../model/exploded';
 
 /** Where the list is beside the screen and both stay in place. The style asks the same question. */
@@ -127,6 +126,5 @@ export function useExploded(scene: RefObject<HTMLElement | null>) {
       onPointerUp: release,
       onPointerCancel: release,
     },
-    layers: LAYERS,
   };
 }

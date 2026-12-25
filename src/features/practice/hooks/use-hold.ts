@@ -11,7 +11,7 @@ const BACK = 3;
  * whoever asked for less movement press it once, because for them holding is only an obstacle.
  */
 export function useHold(drawing: RefObject<HTMLElement | null>, done: () => void) {
-  const state = useRef({ held: 0, pressed: false, frame: 0 });
+  const state = useRef({ held: 0, pressed: false, pointed: false, frame: 0 });
   useEffect(() => () => cancelAnimationFrame(state.current.frame), []);
 
   function run() {
@@ -43,16 +43,23 @@ export function useHold(drawing: RefObject<HTMLElement | null>, done: () => void
     onPointerDown(event: PointerEvent<HTMLElement>) {
       if (event.button !== 0 || prefersReducedMotion()) return;
       event.currentTarget.setPointerCapture(event.pointerId);
+      state.current.pointed = true;
       state.current.pressed = true;
       run();
     },
     onPointerUp: release,
-    onPointerCancel: release,
+    onPointerCancel() {
+      // No click follows, so the next one is not of this pointer.
+      state.current.pointed = false;
+      release();
+    },
     onLostPointerCapture: release,
     onContextMenu: (event: MouseEvent) => event.preventDefault(),
     onClick(event: MouseEvent) {
-      // A press without a pointer has no clicks to count.
-      if (event.detail === 0 || prefersReducedMotion()) done();
+      const { pointed } = state.current;
+      state.current.pointed = false;
+      // A keyboard sends no clicks to count, and a screen reader on a phone can send one that no pointer began.
+      if (event.detail === 0 || !pointed || prefersReducedMotion()) done();
     },
   };
 }

@@ -31,7 +31,7 @@ export const es: AboutText = {
   resolution: { control: 'Caracteres por línea', value: '{columns} caracteres por línea' },
   numbers: {
     sentence:
-      'Abre con {script} KB de JavaScript, pasa {tests} pruebas y tiene nota {score} en Lighthouse en un teléfono simulado.',
+      'Abre con {script} KB de JavaScript, tiene {tests} pruebas y nota {score} en Lighthouse en un teléfono simulado.',
     atLeast: '{score} o más',
     measured: 'Rendimiento, accesibilidad, buenas prácticas y SEO, con conexión lenta, el {date}.',
   },
