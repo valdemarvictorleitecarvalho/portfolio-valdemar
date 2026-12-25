@@ -141,26 +141,41 @@ test('every screen in the orbit opens its own project', async ({ page }) => {
 test('a sheet pressed right after a throw is the one that opens', async ({ page }) => {
   test.setTimeout(90_000);
   await ready(page);
+  let pressed = 0;
   for (const throwBy of [140, -180, 90, -120]) {
     await page.mouse.move(700, 700);
     await page.mouse.down();
     await page.mouse.move(700 + throwBy, 704, { steps: 4 });
     await page.mouse.up();
 
-    // The visitor goes for whatever is at a place where sheets pass, while the orbit still glides.
-    await page.mouse.move(1080, 640, { steps: 6 });
-    await page.waitForTimeout(350);
-    const aimed = await page.evaluate(() => {
-      const under = document.elementFromPoint(1080, 640)?.closest<HTMLElement>('.sheet');
-      return under ? Number(under.dataset.project) : null;
+    // The visitor goes for a screen that is in front at this moment, while the orbit still glides. A fixed place
+    // would not do: where the sheets pass depends on the size of the window.
+    const point = await page.evaluate(() => {
+      for (const sheet of document.querySelectorAll<HTMLElement>('section.stage .sheet')) {
+        const { left, top, width, height } = sheet.getBoundingClientRect();
+        const middle = { x: left + width / 2, y: top + height / 2 };
+        if (Number(sheet.style.zIndex) >= 3 && sheet.contains(document.elementFromPoint(middle.x, middle.y)))
+          return middle;
+      }
+      return null;
     });
+    if (!point) continue;
+    await page.mouse.move(point.x, point.y, { steps: 6 });
+    await page.waitForTimeout(350);
+    const aimed = await page.evaluate(({ x, y }) => {
+      const under = document.elementFromPoint(x, y)?.closest<HTMLElement>('.sheet');
+      return under ? Number(under.dataset.project) : null;
+    }, point);
     if (aimed === null) continue;
     await page.mouse.down();
     await page.waitForTimeout(120);
     await page.mouse.up();
     await expect.poll(() => onStage(page)).toBe(names[aimed]);
+    pressed++;
     await backToOrbit(page);
   }
+  // A throw may leave the place empty, but not all of them: then nothing was checked.
+  expect(pressed).toBeGreaterThan(0);
 });
 
 test('dragging spins the orbit and does not open a project', async ({ page }) => {

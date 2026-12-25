@@ -81,6 +81,7 @@ export const en = {
     skip: 'Skip to the content',
     home: 'Valdemar Carvalho, home',
     language: 'Language',
+    main: 'Main',
     work: 'Work',
     contact: 'Contact',
     toDark: 'Switch to dark theme',

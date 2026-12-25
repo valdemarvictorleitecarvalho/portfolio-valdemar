@@ -6,6 +6,7 @@ import saved from '../../config/measured.json';
 import { PageMeta } from '../page-meta';
 import type { Route } from './+types/about';
 
+/** Reads the text and the last measurement during the build. */
 export function loader({ url }: Route.LoaderArgs) {
   // The file is empty until the first measurement.
   const measured = 'date' in saved ? (saved as Measured) : undefined;

@@ -70,7 +70,9 @@ export function later<Props extends object>(
           if (gone) return;
           focused.current = reachable(host.current).indexOf(document.activeElement as HTMLElement);
           setArrived(() => component);
-        });
+        })
+        // Without its code the prerendered part stays, complete and without answers.
+        .catch(() => {});
       return () => {
         gone = true;
       };

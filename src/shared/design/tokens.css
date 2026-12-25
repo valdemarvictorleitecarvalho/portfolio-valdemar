@@ -84,6 +84,7 @@
   --duration-move: 420ms;
   --duration-draw: 700ms;
   --duration-theme: 620ms;
+  --duration-breathe: 900ms;
 }
 
 @theme inline {

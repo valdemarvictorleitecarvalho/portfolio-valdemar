@@ -10,6 +10,7 @@ const pages = enabledLocales.map((locale) =>
   ]),
 );
 
+/** Every address of the site. The pages repeat for each language, and the two files for robots do not. */
 export default [
   ...pages,
   route('sitemap.xml', 'routes/sitemap.ts'),

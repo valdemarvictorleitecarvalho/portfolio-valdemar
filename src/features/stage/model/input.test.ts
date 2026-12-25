@@ -35,7 +35,7 @@ describe('listenToStage', () => {
 
   it('spins on a drag, and the click that ends it does nothing', () => {
     fire('pointerdown', { button: 0, clientX: 0 });
-    fire('pointermove', { pointerType: 'mouse', clientX: 30, clientY: 0, pointerId: 1 });
+    fire('pointermove', { pointerType: 'mouse', clientX: 30, clientY: 0, pointerId: 1, buttons: 1 });
     expect(drag).toHaveBeenCalledWith(30);
     expect(stage.dataset.dragging).toBe('');
     fire('pointerup');
@@ -46,12 +46,33 @@ describe('listenToStage', () => {
 
   it('passes on a press that barely moved, and a click from the keyboard', () => {
     fire('pointerdown', { button: 0, clientX: 0 });
-    fire('pointermove', { pointerType: 'mouse', clientX: 2, clientY: 0 });
+    fire('pointermove', { pointerType: 'mouse', clientX: 2, clientY: 0, buttons: 1 });
     fire('pointerup');
     fire('click', { detail: 1, clientX: 2, clientY: 0 });
     fire('click', { detail: 0 });
     expect(drag).not.toHaveBeenCalled();
     expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it('lets go when the button is released outside the stage', () => {
+    fire('pointerdown', { button: 0, clientX: 0 });
+    dispatchEvent(new MouseEvent('pointerup'));
+    expect(input.pressed).toBe(false);
+  });
+
+  it('lets go when the pointer comes back with no button down', () => {
+    fire('pointerdown', { button: 0, clientX: 0 });
+    fire('pointermove', { pointerType: 'mouse', clientX: 40, clientY: 0, buttons: 0 });
+    expect(input.pressed).toBe(false);
+    expect(drag).not.toHaveBeenCalled();
+  });
+
+  it('knows that a finger does not hover, so a tap holds nothing still', () => {
+    fire('pointerdown', { button: 0, clientX: 0, pointerType: 'touch' });
+    fire('click', { detail: 1, clientX: 0, clientY: 0 });
+    expect(input.hovers).toBe(false);
+    fire('pointermove', { pointerType: 'mouse', clientX: 1, clientY: 0 });
+    expect(input.hovers).toBe(true);
   });
 
   it('ignores the other buttons', () => {

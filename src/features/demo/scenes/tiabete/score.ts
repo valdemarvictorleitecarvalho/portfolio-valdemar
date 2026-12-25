@@ -39,12 +39,14 @@ const STEPS = { glucose: 0, meal: 4, day: 8.85, question: 12 } as const;
 /** The phone goes back to its place on the cover. */
 export const LEAVE = 19;
 
+/** How long it lasts, where each step starts and where the visitor can press. */
 export const score: Score = {
   duration: 20.8,
   steps: Object.values(STEPS),
   presses: (Object.keys(PRESS) as Place[]).map((name) => ({ at: PRESS[name], open: OPEN[name] })),
 };
 
+/** Size of the stage here. It is not as tall as the one of the apps used on a computer. */
 export const SIZE = { wide: { width: 1104, height: 572 }, tall: { width: 358, height: 520 } };
 
 /**
@@ -60,6 +62,7 @@ export const DAY = {
     { x: 2090, label: '17h' },
   ],
 } as const;
+/** The curve through these points. The pen, the line and the number all read it. */
 export const glucose = smoothCurve([
   [0, 92],
   [170, 121],
@@ -116,7 +119,7 @@ export const passedAt = {
   ]),
 };
 /** A place of the day on the stage. */
-export const onDay = (layout: Layout, now: number, x: number): Point => ({
+const onDay = (layout: Layout, now: number, x: number): Point => ({
   x: x - passedAt[layout](now),
   y: levelOf(layout, glucose(x)),
 });
@@ -125,7 +128,7 @@ export const onDay = (layout: Layout, now: number, x: number): Point => ({
 export const timeCurve = (now: number) => (glucose(penAt(now)) - 92) / (163 - 92);
 
 /** Middle and size of each phone of the cover. On a phone each one shows only its first part. */
-export const COVER = {
+const COVER = {
   wide: { places: [132, 412, 692, 972].map((x) => ({ x, y: 286 })), scale: 264 / 390, shown: 1 },
   tall: {
     places: [
@@ -192,6 +195,7 @@ const roofAt = track(
   ],
   easeSoft,
 );
+/** How many pixels are cut from the top of the phone. A wide stage cuts nothing. */
 export const roof = (layout: Layout, now: number) => (layout === 'wide' ? 0 : roofAt(now).y);
 
 const poseOf = (layout: Layout, { x, y, scale, turn, roll }: Omit<Phone, 'shown'>): Pose => {
@@ -200,17 +204,18 @@ const poseOf = (layout: Layout, { x, y, scale, turn, roll }: Omit<Phone, 'shown'
 };
 
 /** Pose of the phone as CSS, for an element with the size of the app and its middle in the middle of the stage. */
-export function phoneStyle(layout: Layout, phone: Phone) {
+function phoneStyle(layout: Layout, phone: Phone) {
   const hidden = (1 - phone.shown) * 100;
   return {
     transform: transformOf(poseOf(layout, phone)),
     clipPath: hidden > 0.01 ? `inset(-2px -2px ${hidden}% -2px)` : undefined,
   };
 }
+/** Where the phone in use is at a moment. */
 export const phonePose = (layout: Layout, now: number) => phoneStyle(layout, phoneAt[layout](now));
 
 /** Where a point of the app is on the stage. */
-export function toStage(layout: Layout, now: number, { x, y }: Point): Point {
+function toStage(layout: Layout, now: number, { x, y }: Point): Point {
   const { width, height } = SIZE[layout];
   const pose = poseOf(layout, phoneAt[layout](now));
   const onStage = project(pose, { x: x - APP.width / 2, y: y - APP.height / 2 });
@@ -222,6 +227,7 @@ const behind = {
   wide: { x: 800, y: 322, scale: 0.636 },
   tall: { x: 179, y: 340, scale: 0.42 },
 };
+/** One of the other phones: from its place on the cover to behind, and back. */
 export function coverPose(layout: Layout, i: number, now: number) {
   const slot = { ...place(layout, i), scale: COVER[layout].scale };
   // The ones at the ends move a little later, so the four do not move as a block.
@@ -253,6 +259,7 @@ const fingerAt = track(
   ],
   easeSoft,
 );
+/** The finger on the stage, so it follows the phone when it moves. */
 export const pointerAt = (layout: Layout, now: number) => toStage(layout, now, fingerAt(now));
 
 /** What was eaten goes to the line of the day because the meal was registered, from where it is on the list. */
@@ -260,9 +267,12 @@ export const FOODS = [
   { name: 'rice-photo', late: 0, day: { wide: 1330, tall: 1480 } },
   { name: 'chicken-photo', late: 0.14, day: { wide: 1428, tall: 1560 } },
 ] as const;
+/** The foods leave just after the press, one after the other. */
 export const foodStart = (late: number) => PRESS.register + 0.12 + late;
+/** Side of the picture of a food while it flies. */
 export const FOOD_SIZE = { wide: 66, tall: 38 };
 
+/** A food flies in an arc from the list of the meal to its place on the line of the day. */
 export function foodAt(layout: Layout, { name, late, day }: (typeof FOODS)[number], now: number) {
   const done = ramp(now, foodStart(late), 0.95, easeSoft);
   const from = toStage(layout, now, middleOf(images[name]));
@@ -277,8 +287,11 @@ export function foodAt(layout: Layout, { name, late, day }: (typeof FOODS)[numbe
   };
 }
 
+/** Taken from the moments above, so the words cannot miss a step. */
 export type Step = keyof typeof STEPS;
+/** The explanations of this demonstration. */
 export type NoteName = 'reading' | 'foods' | 'total' | 'day' | 'answer';
+/** What has to be written in every language for this demonstration. */
 export type Words = DemoWords<Step, Place, NoteName>;
 
 const NOTES: Record<NoteName, { from: number; until: number; target: Point; tall: Point }> = {
@@ -321,4 +334,5 @@ function sceneFor(layout: Layout): Scene<NoteName> {
   };
 }
 
+/** Built once for each layout, because the places differ on a phone. */
 export const scenes: Record<Layout, Scene<NoteName>> = { wide: sceneFor('wide'), tall: sceneFor('tall') };

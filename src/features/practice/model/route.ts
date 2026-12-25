@@ -11,6 +11,7 @@ export const STEPS = [
   'ship',
 ] as const;
 
+/** Taken from the list, so every language has to describe every step. */
 export type StepId = (typeof STEPS)[number];
 
 /** First and last of the steps that are done with a team, where the branch forks. */

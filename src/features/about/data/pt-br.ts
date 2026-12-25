@@ -1,5 +1,6 @@
 import type { AboutText } from '../model/about-text';
 
+/** Words of the page about this site in Portuguese. */
 export const ptBr: AboutText = {
   title: 'Como este site foi feito',
   ems: 12.84,

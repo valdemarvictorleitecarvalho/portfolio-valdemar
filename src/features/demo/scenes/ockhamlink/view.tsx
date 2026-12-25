@@ -260,6 +260,7 @@ function View({ layout, covers }: ViewProps) {
   );
 }
 
+/** What the player loads from this folder. */
 export const demo: DemoModule = {
   scenes,
   names: { steps: ['paste', 'cut', 'link', 'check'], presses: Object.keys(PRESS) },

@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { locales } from '@/config/locales';
 import { type Measured, site } from '@/config/site';
 import { fill, useLocale } from '@/features/i18n';
@@ -14,7 +14,7 @@ type AboutProps = {
 };
 
 /** A sentence with something else in each of its gaps, such as `{code}`. */
-const Sentence = ({ text, parts }: { text: string; parts: Record<string, React.ReactNode> }) =>
+const Sentence = ({ text, parts }: { text: string; parts: Record<string, ReactNode> }) =>
   // The pattern has one group, so every second piece is the name of a gap.
   text.split(/\{(\w+)\}/).map((piece, i) => (
     // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of a sentence never change order
@@ -22,7 +22,7 @@ const Sentence = ({ text, parts }: { text: string; parts: Record<string, React.R
   ));
 
 /** A number that was measured, underlined by the pen. */
-const Checked = ({ children }: { children: React.ReactNode }) => (
+const Checked = ({ children }: { children: ReactNode }) => (
   <span className="about-checked">
     {children}
     <Mark kind="line" />
@@ -32,13 +32,13 @@ const Checked = ({ children }: { children: React.ReactNode }) => (
 /** How the site was made: its first screen, taken apart, and then what the numbers and the agents have to do with it. */
 export function About({ content: { text, drawings }, measured }: AboutProps) {
   const { lang } = locales[useLocale().locale];
-  const document = (path: string) => `${site.repository}/blob/main/docs/${path}`;
+  const documentUrl = (path: string) => `${site.repository}/blob/main/docs/${path}`;
   const { links } = text.read;
   const addresses = {
     code: site.repository,
-    spec: document('specs/portfolio.md'),
+    spec: documentUrl('specs/portfolio.md'),
     decisions: `${site.repository}/tree/main/docs/adr`,
-    research: document('design/research.md'),
+    research: documentUrl('design/research.md'),
   };
   const number = new Intl.NumberFormat(lang);
   const scores = measured && [

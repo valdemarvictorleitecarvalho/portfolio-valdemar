@@ -1,5 +1,6 @@
 import type { DemoTexts } from '../model/demo-text';
 
+/** Words of the demonstrations in Spanish. */
 export const es: DemoTexts = {
   controls: {
     label: 'Demostración de {title}',

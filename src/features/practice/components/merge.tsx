@@ -21,7 +21,7 @@ export function Merge({ text, merged, onMerge, children }: MergeProps) {
     if (merged) status.current?.focus({ preventScroll: true });
   }, [merged]);
   // The page is prerendered for less movement, so the short label is also the one without JavaScript.
-  const pressed = useReducedMotion();
+  const reducedMotion = useReducedMotion();
   return (
     <div ref={drawing} className="tree" data-merged={merged || undefined}>
       <div className="tree-lines" aria-hidden="true">
@@ -35,7 +35,7 @@ export function Merge({ text, merged, onMerge, children }: MergeProps) {
       <div className="tree-end">
         {!merged && (
           <button type="button" className="word" {...hold}>
-            {pressed ? text.action : text.hold}
+            {reducedMotion ? text.action : text.hold}
           </button>
         )}
         {/* Always there, or a screen reader may not notice what is written in it. */}

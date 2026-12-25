@@ -22,6 +22,7 @@ const profiles = [
   { label: 'LinkedIn', href: owner.linkedin },
 ];
 
+/** Picks the words of one language, so the others do not travel with the page. */
 export function loader({ url }: Route.LoaderArgs) {
   const locale = localeFromPath(url.pathname);
   return {

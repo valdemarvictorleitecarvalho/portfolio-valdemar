@@ -36,6 +36,7 @@ export const atRest = ({ duration }: Score): Moment => ({
   held: false,
 });
 
+/** Whether the demonstration has reached its end. */
 export const isOver = ({ duration }: Score, { now }: Pick<Moment, 'now'>) => now >= duration;
 
 /** Position of the step that a moment belongs to. */

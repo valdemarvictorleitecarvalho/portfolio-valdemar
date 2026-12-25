@@ -6,6 +6,7 @@ export type Link = readonly [number, number];
 
 const at = (x: number, y: number): Place => ({ x, y });
 
+/** The arrangements that the drawing can show. */
 export type ArchitectureId = 'mvc' | 'features' | 'hexagonal';
 
 /**

@@ -1,5 +1,6 @@
 import { forgetPreference, readPreference, savePreference } from '@/shared/lib/storage';
 
+/** The visitor follows the system or chooses one of these two. */
 export type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'theme';
@@ -49,16 +50,26 @@ export function chooseTheme(theme: Theme): void {
   apply(theme);
 }
 
-/** Notifies on every theme change, including system changes while the visitor has not chosen one. */
-export function subscribeToTheme(listener: () => void): () => void {
+/** One listener of the system for everyone, or each of them would be told once for each of the others. */
+let unfollow: (() => void) | null = null;
+
+function followSystem(): () => void {
   const system = matchMedia(DARK_QUERY);
-  const followSystem = () => {
+  const follow = () => {
     if (!chosen && !readPreference(STORAGE_KEY)) apply(resolveTheme(null, system.matches));
   };
+  system.addEventListener('change', follow);
+  return () => system.removeEventListener('change', follow);
+}
+
+/** Notifies on every theme change, including system changes while the visitor has not chosen one. */
+export function subscribeToTheme(listener: () => void): () => void {
   listeners.add(listener);
-  system.addEventListener('change', followSystem);
+  unfollow ??= followSystem();
   return () => {
     listeners.delete(listener);
-    system.removeEventListener('change', followSystem);
+    if (listeners.size) return;
+    unfollow?.();
+    unfollow = null;
   };
 }

@@ -18,6 +18,7 @@ export const COVER: Record<Layout, Camera> = {
   wide: { x: 640, y: 400, zoom: 1104 / 1280 },
   tall: { x: 179 / 0.525, y: 400, zoom: 0.525 },
 };
+/** The window takes the whole stage, as at the start and before leaving. */
 export const NO_MARGIN: Margin = { left: 0, top: 0, bottom: 0 };
 
 type Tracks = { margin: (now: number) => Margin; camera: (now: number) => Camera };
@@ -46,4 +47,5 @@ export function createWindow(tracks: Record<Layout, Tracks>) {
   return { frameAt, toStage, placeOnStage };
 }
 
+/** Where the pointer presses and the camera looks: the centre of a rectangle. */
 export const middleOf = ([x, y, width, height]: Rect): Point => ({ x: x + width / 2, y: y + height / 2 });

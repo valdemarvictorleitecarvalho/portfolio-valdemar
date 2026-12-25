@@ -1,5 +1,6 @@
 import type { ProjectText } from '../../model/project';
 
+/** Words of the card in Spanish. */
 export default {
   summary:
     'Un acortador de URLs en dos nubes: el sitio en AWS S3, la API en Google Cloud Run, con despliegue sin claves por GitHub Actions.',

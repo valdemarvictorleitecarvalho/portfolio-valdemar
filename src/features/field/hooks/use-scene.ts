@@ -1,6 +1,7 @@
 import { type RefObject, useEffect } from 'react';
 import { type Letter, loadLetters, writeLetters } from '@/features/portrait';
 import { subscribeToTheme } from '@/features/theme';
+import { watchPixelRatio } from '@/shared/lib/pixel-ratio';
 import type * as Pieces from '../data/map.generated';
 import { places } from '../data/places';
 import { crossedBy, decodeMap, type MapGrid, placeOn, type State } from '../model/map';
@@ -8,7 +9,7 @@ import { FINISHED, imagined, type Moment, momentOf } from '../model/moments';
 import { scramble } from '../model/scramble';
 
 /** The map is beside the places. Otherwise they come after it. */
-export const BESIDE = '(width >= 1024px)';
+const BESIDE = '(width >= 1024px)';
 /** Where characters are still being chosen, around what is already written, in pixels. */
 const EDGE = 56;
 
@@ -197,6 +198,7 @@ export function useScene({ root, pieces, reducedMotion, trips, write, lang }: Op
     // Browsers send one scroll event in each frame, so there is no loop.
     addEventListener('scroll', update, { passive: true });
     const stop = subscribeToTheme(prepare);
+    const unwatch = watchPixelRatio(prepare);
     update();
     return () => {
       gone = true;
@@ -204,6 +206,7 @@ export function useScene({ root, pieces, reducedMotion, trips, write, lang }: Op
       resize.disconnect();
       removeEventListener('scroll', update);
       stop();
+      unwatch();
     };
   }, [root, pieces, reducedMotion, lang]);
 }

@@ -1,4 +1,5 @@
 import { type CSSProperties, useMemo, useState } from 'react';
+import { locales } from '@/config/locales';
 import { fill, useLocale } from '@/features/i18n';
 import { smoothCurve } from '@/shared/lib/curve';
 import { useReducedMotion } from '@/shared/lib/motion';
@@ -31,7 +32,11 @@ export function DayLine({ curve }: { curve: Curve }) {
   const hours = Array.from({ length: STEPS + 1 }, (_, i) => first + ((last - first) * i) / STEPS);
   const path = hours.map((at) => `${(x(at) * 10).toFixed(1)} ${(y(value(at)) * 2).toFixed(1)}`).join('L');
   const samples = Array.from({ length: (last - first) * 2 + 1 }, (_, i) => first + i / 2);
-  const clock = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+  const clock = new Intl.DateTimeFormat(locales[locale].lang, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  });
   const meal = lastBefore(meals, hour);
   const read = fill(joined ? (meal ? words.day.after : words.day.before) : words.day.loose, {
     time: clock.format(hour * 3_600_000),

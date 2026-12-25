@@ -27,7 +27,7 @@ export function sketchOf(root: Element): Sketch {
   }
 
   let boxes = '';
-  for (const element of root.querySelectorAll('[data-box], button, input')) {
+  for (const element of root.querySelectorAll('button, input')) {
     const box = element.getBoundingClientRect();
     if (!box.width) continue;
     const [width, height] = [round(box.width), round(box.height)];

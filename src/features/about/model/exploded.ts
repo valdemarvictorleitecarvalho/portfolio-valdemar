@@ -1,3 +1,4 @@
+import { progress, radians, smoothstep } from '@/shared/lib/math';
 import type { Point } from '@/shared/lib/projection';
 import { LAYERS } from './about-text';
 
@@ -20,11 +21,6 @@ export const VIEW = {
 /** How the visitor is holding the screen. `open` goes from 0, in one piece, to 1. */
 export type Hold = { open: number /** Degrees added by dragging. */; turn: number };
 
-const radians = (degrees: number) => (degrees * Math.PI) / 180;
-const part = (value: number, from: number, to: number) =>
-  Math.min(1, Math.max(0, (value - from) / (to - from)));
-const smooth = (t: number) => t * t * (3 - 2 * t);
-
 /** Height of a layer over the middle one, once everything is apart. The first layer is the closest to the visitor. */
 export const heightOf = (layer: number) => ((LAYERS.length - 1) / 2 - layer) * VIEW.gap;
 
@@ -45,8 +41,8 @@ export function cornerOf(layer: number, { open, turn }: Hold): Point {
 
 /** What the scroll shows, from 0 at the start of the scene to 1 at its end: how open it is, and which layer speaks. */
 export function sceneAt(gone: number): { open: number; layer: number } {
-  const open = smooth(part(gone, 0.06, 0.36));
-  const layer = Math.min(LAYERS.length - 1, Math.floor(part(gone, 0.36, 1) * LAYERS.length));
+  const open = smoothstep(progress(gone, 0.06, 0.36));
+  const layer = Math.min(LAYERS.length - 1, Math.floor(progress(gone, 0.36, 1) * LAYERS.length));
   return { open, layer: open < 0.5 ? -1 : layer };
 }
 

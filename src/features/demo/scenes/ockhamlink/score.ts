@@ -47,6 +47,7 @@ export const MOMENT = {
   leave: 19.8,
 } as const;
 
+/** How long it lasts, where each step starts and where the visitor can press. */
 export const score: Score = {
   duration: 21.2,
   steps: Object.values(STEPS),
@@ -61,9 +62,12 @@ export const panelAt = track({ x: PANEL.right }, [
   [PRESS.turn, TURN, { x: PANEL.left }],
   [PRESS.return, TURN, { x: PANEL.right }],
 ]);
+/** When the panel is about halfway and hides both sides, a little before half of the turn. */
 export const halfway = (press: number) => press + TURN * 0.46;
+/** When the panel has arrived at the other side. */
 export const turned = (press: number) => press + TURN;
 
+/** Shared with the view, which places its parts through the same window and camera. */
 export const appWindow = createWindow({
   wide: {
     margin: track(NO_MARGIN, [
@@ -105,6 +109,7 @@ const handAt = track(away, [
   [18.1, 0.9, middleOf(places.return)],
   [19.6, 1, { x: 1330, y: 760 }],
 ]);
+/** The pointer on the stage, so it follows the window and the camera. */
 export const pointerAt = (layout: Layout, now: number) => toStage(layout, now, handAt(now));
 
 /** The address on the paper, in the middle of the window: how large it is, and how far from it the rest is. */
@@ -112,6 +117,7 @@ export const PAPER = {
   wide: { letter: 25, counter: -112, code: 96, reach: 380 },
   tall: { letter: 12, counter: -92, code: 74, reach: 175 },
 } as const;
+/** The paper follows the middle of the window, which moves when the window opens. */
 export const paperMiddle = (layout: Layout, now: number) => frameAt(layout, now).middle;
 
 /** The code waits under the address, takes its place when it is cut, and then goes to the app. */
@@ -132,8 +138,11 @@ export function codeAt(layout: Layout, now: number) {
 /** Where the blade is, from one end of the address to the other. */
 export const bladeAt = (now: number) => ramp(now, MOMENT.cut, 0.7, linear);
 
+/** Taken from the moments above, so the words cannot miss a step. */
 export type Step = keyof typeof STEPS;
+/** The explanations of this demonstration. */
 export type NoteName = 'short' | 'long' | 'count' | 'left' | 'hidden' | 'reveal';
+/** What has to be written in every language for this demonstration. */
 export type Words = DemoWords<Step, Press, NoteName>;
 
 type NotePlan = { from: number; until: number; y: number; target: Point; tall: Point };
@@ -177,4 +186,5 @@ function sceneFor(layout: Layout): Scene<NoteName> {
   };
 }
 
+/** Built once for each layout, because the places differ on a phone. */
 export const scenes: Record<Layout, Scene<NoteName>> = { wide: sceneFor('wide'), tall: sceneFor('tall') };

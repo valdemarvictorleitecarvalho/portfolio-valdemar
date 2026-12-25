@@ -1,3 +1,4 @@
+/** Who writes a slice of a plan: him, him with hints, or the agent. */
 export type TrackId = 'hand' | 'mentor' | 'delegated';
 
 /** Slices of the plans of dk-pr-auto-fix by who writes them, counted on 2026-12-24. */

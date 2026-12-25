@@ -222,7 +222,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   header > .work-title::after {
-    animation: fill-title var(--duration-draw) 120ms var(--ease-in-out) both;
+    animation: fill-title var(--duration-draw) var(--duration-press) var(--ease-in-out) both;
   }
 
   .work-next > .work-title::after {

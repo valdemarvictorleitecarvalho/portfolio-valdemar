@@ -1,5 +1,6 @@
 import type { ProjectText } from '../../model/project';
 
+/** Words of the card in Spanish. */
 export default {
   summary:
     'Descubrimiento y gobernanza de datos en VTEX, para 1.109 usuarios en 250 grupos. Construí el frontend en React con el equipo e integré el agente de IA.',

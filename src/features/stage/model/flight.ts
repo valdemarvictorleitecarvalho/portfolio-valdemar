@@ -1,3 +1,4 @@
+import { clamp } from '@/shared/lib/math';
 import type { Scene } from './scene';
 import { mixPoses, type VisiblePose } from './staged';
 
@@ -11,7 +12,6 @@ const DURATION = 900;
  */
 const JUMP = 0.9;
 
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const between = (from: number, to: number, amount: number) => from + (to - from) * amount;
 /** Starts and ends slowly. */
 const ease = (t: number) => t * t * t * (t * (6 * t - 15) + 10);

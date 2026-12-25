@@ -1,5 +1,6 @@
 import type { PageText } from '../../model/page';
 
+/** Words of the page in Portuguese. */
 export default {
   vault: {
     search: {

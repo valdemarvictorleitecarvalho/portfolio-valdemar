@@ -73,6 +73,7 @@ const rows: readonly (readonly [string, 'A' | 'B', number, string, boolean])[] =
   ['B31', 'B', 6, 'B25 A22', false],
 ];
 
+/** The rows above with names, as the drawing reads them. */
 export const tasks: readonly Task[] = rows.map(([id, track, milestone, after, done]) => ({
   id,
   track,

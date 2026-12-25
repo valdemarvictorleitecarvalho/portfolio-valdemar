@@ -1,5 +1,6 @@
 import type { ProjectFacts } from '../../model/project';
 
+/** Facts of the card, the same in every language. The build finds this file by its name. */
 export default {
   title: 'VSentinel',
   order: 1,

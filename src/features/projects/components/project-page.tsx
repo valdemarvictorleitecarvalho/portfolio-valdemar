@@ -1,6 +1,7 @@
 import { type ReactNode, useMemo } from 'react';
 import { Link } from 'react-router';
 import { homeAddress } from '@/config/locales';
+import { workPage } from '@/config/paths';
 import { fill, useLocale } from '@/features/i18n';
 import { Drafted } from '@/shared/ui/drafted';
 import { Icon } from '@/shared/ui/icon';
@@ -29,38 +30,52 @@ import { TableSearch } from './table-search';
 import { WaveName } from './wave-name';
 import './project-page.css';
 
-type PartProps = {
-  id: keyof Cut['words']['excess'];
-  heading: string;
-  outlined?: boolean;
-  covered?: boolean;
-  waved?: boolean;
-  /** The address that the blade cuts away before the name. */
-  excess?: string;
-  children: ReactNode;
-};
+type PartId = keyof Cut['words']['excess'];
 
-/** A part of the page. Its name can be large: filled by the pen, left by the blade, uncovered or settled. */
-function Part({ id, heading, outlined, covered, waved, excess, children }: PartProps) {
+/** How the names of the parts are written. Each project that tells its story in its own way has its own. */
+type NameStyle =
+  | { kind: 'plain' | 'outlined' | 'covered' | 'waved' }
+  /** With the address that the blade cuts away before each name. */
+  | { kind: 'cut'; excess: Cut['words']['excess'] };
+
+/** The name of a part: filled by the pen, left by the blade, uncovered or settled. */
+function PartName({ part, style, children }: { part: PartId; style: NameStyle; children: string }) {
+  const id = `${part}-title`;
+  switch (style.kind) {
+    case 'cut':
+      return (
+        <CutName id={id} excess={style.excess[part]}>
+          {children}
+        </CutName>
+      );
+    case 'covered':
+      return <CoveredName id={id}>{children}</CoveredName>;
+    case 'waved':
+      return <WaveName id={id}>{children}</WaveName>;
+    case 'outlined':
+      return (
+        <OutlineName id={id} className="part-name">
+          {children}
+        </OutlineName>
+      );
+    default:
+      return (
+        <h2 id={id} className="font-heading font-strong text-section">
+          {children}
+        </h2>
+      );
+  }
+}
+
+type PartProps = { id: PartId; heading: string; names: NameStyle; children: ReactNode };
+
+/** A part of the page. */
+function Part({ id, heading, names, children }: PartProps) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
-      {excess ? (
-        <CutName id={`${id}-title`} excess={excess}>
-          {heading}
-        </CutName>
-      ) : covered ? (
-        <CoveredName id={`${id}-title`}>{heading}</CoveredName>
-      ) : waved ? (
-        <WaveName id={`${id}-title`}>{heading}</WaveName>
-      ) : outlined ? (
-        <OutlineName id={`${id}-title`} className="part-name">
-          {heading}
-        </OutlineName>
-      ) : (
-        <h2 id={`${id}-title`} className="font-heading font-strong text-section">
-          {heading}
-        </h2>
-      )}
+      <PartName part={id} style={names}>
+        {heading}
+      </PartName>
       <div className="mt-6">{children}</div>
     </section>
   );
@@ -93,7 +108,9 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
   const outlined = review !== undefined;
   const covered = vault !== undefined;
   const waved = curve !== undefined;
-  const excess = cut?.words.excess;
+  const names: NameStyle = cut
+    ? { kind: 'cut', excess: cut.words.excess }
+    : { kind: covered ? 'covered' : waved ? 'waved' : outlined ? 'outlined' : 'plain' };
   // The link that the reader cuts is the last one of the shortener, so both show the same code.
   const code = cut && rules.start(cut.counter, cut.saved).links[0]?.[0];
   const [cover, ...others] = project.screens;
@@ -171,14 +188,7 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
       <div className="work-body">
         <SectionNav label={text.contents} sections={sections} />
         <div className="grid min-w-0 gap-(--between)">
-          <Part
-            id="problem"
-            heading={text.problem}
-            outlined={outlined}
-            covered={covered}
-            waved={waved}
-            excess={excess?.problem}
-          >
+          <Part id="problem" heading={text.problem} names={names}>
             <p className="max-w-prose text-lead">{page.problem}</p>
             {vault ? (
               <TableSearch vault={vault} />
@@ -196,14 +206,7 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
               curve && <DayLine curve={curve} />
             )}
           </Part>
-          <Part
-            id="how"
-            heading={text.how}
-            outlined={outlined}
-            covered={covered}
-            waved={waved}
-            excess={excess?.how}
-          >
+          <Part id="how" heading={text.how} names={names}>
             <p className="mb-8 max-w-prose">{page.how}</p>
             {vault ? (
               <AccessVault vault={vault} />
@@ -224,14 +227,7 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
               </p>
             )}
           </Part>
-          <Part
-            id="decisions"
-            heading={text.decisions}
-            outlined={outlined}
-            covered={covered}
-            waved={waved}
-            excess={excess?.decisions}
-          >
+          <Part id="decisions" heading={text.decisions} names={names}>
             <ul className={covered || waved ? 'grid gap-16 desktop:gap-24' : 'grid gap-12'}>
               {page.decisions.map(({ title, text: why, cost }, i) => (
                 <li key={title} className="decision">
@@ -262,27 +258,13 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
               </div>
             )}
           </Part>
-          <Part
-            id="result"
-            heading={text.result}
-            outlined={outlined}
-            covered={covered}
-            waved={waved}
-            excess={excess?.result}
-          >
+          <Part id="result" heading={text.result} names={names}>
             {review && <LetteredFigure figure={review.figure} word={review.words.test} />}
             <p className="max-w-prose text-lead">{page.result}</p>
             {vault && <Crowd vault={vault} />}
             {curve && <Ruler curve={curve} />}
           </Part>
-          <Part
-            id="screens"
-            heading={text.screens}
-            outlined={outlined}
-            covered={covered}
-            waved={waved}
-            excess={excess?.screens}
-          >
+          <Part id="screens" heading={text.screens} names={names}>
             {cut && left && right ? (
               <SplitScreens left={left} right={right} words={cut.words} />
             ) : (
@@ -313,7 +295,7 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
       </div>
 
       {next && (
-        <Link className="work-next" to={`${home}work/${next.slug}/`} viewTransition>
+        <Link className="work-next" to={`${home}${workPage(next.slug)}`} viewTransition>
           <span className="text-muted">{text.next}</span>
           <span className="work-title" data-text={next.title}>
             {next.title}

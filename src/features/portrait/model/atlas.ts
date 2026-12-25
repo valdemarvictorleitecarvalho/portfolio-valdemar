@@ -1,6 +1,7 @@
 import { portrait } from '@/config/portrait';
 import type { PortraitGrid } from './grid';
 
+/** The portrait is drawn with letters, so the canvas has to use this font by name. */
 export const FONT = 'Martian Mono';
 /** Width of a character divided by the font size, in the narrow cut we ship. */
 export const ADVANCE = 0.6;
@@ -25,6 +26,7 @@ export function newCanvas(width: number, height: number): HTMLCanvasElement {
   return canvas;
 }
 
+/** Fails loudly, so the callers do not have to handle a missing context. */
 export function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('This browser cannot draw on a canvas');

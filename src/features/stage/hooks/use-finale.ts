@@ -2,17 +2,26 @@ import { type RefObject, useEffect } from 'react';
 import { portrait } from '@/config/portrait';
 import { createFace, type Face } from '@/features/portrait';
 import { currentTheme, subscribeToTheme } from '@/features/theme';
+import { watchPixelRatio } from '@/shared/lib/pixel-ratio';
 import type { Area } from '@/shared/lib/projection';
 import { runWhileVisible } from '@/shared/lib/visible-loop';
 import { listenToStage } from '../model/input';
 import { follow, lensTarget, type Point } from '../model/lens';
 import { createSpin, orbitOrder, orbitPose, stageGeometry } from '../model/orbit';
 import { clearOf, gathering } from '../model/scene';
-import { areaOf, areaOfPose, drawOrbit, findSheets, placeSheet } from '../model/sheet-view';
+import {
+  angleInOrbit,
+  areaOf,
+  areaOfPose,
+  drawOrbit,
+  findSheets,
+  LENS_RADIUS,
+  placeSheet,
+  sheetUnder,
+} from '../model/sheet-view';
 import { isStill } from '../model/stillness';
 
 const LENS_TIME = { following: 0.08, resting: 0.22 };
-const LENS_RADIUS = 0.125;
 const TILT = 17;
 
 /**
@@ -55,18 +64,14 @@ export function useFinale(stage: RefObject<HTMLElement | null>, reducedMotion: b
       };
       const resize = new ResizeObserver(measure);
       resize.observe(root);
-      cleanups.push(() => resize.disconnect(), subscribeToTheme(measure));
+      cleanups.push(() => resize.disconnect(), subscribeToTheme(measure), watchPixelRatio(measure));
       measure();
       root.dataset.ready = '';
       if (reducedMotion) return;
 
       const spin = createSpin(2.2);
       const onHead = ({ x, y }: Point) => face.covers({ x: x - box.left, y: y - box.top });
-      const sheetAt = (point: Point) => {
-        const element = document.elementFromPoint(point.x, point.y + root.getBoundingClientRect().top);
-        const found = sheets.find((sheet) => sheet.root.contains(element));
-        return found && Number(found.root.style.zIndex) < 3 && onHead(point) ? undefined : found;
-      };
+      const sheetAt = (point: Point) => sheetUnder(root, sheets, point, onHead);
       const input = listenToStage(root, {
         spin,
         signal,
@@ -83,7 +88,10 @@ export function useFinale(stage: RefObject<HTMLElement | null>, reducedMotion: b
       const stop = runWhileVisible(root, (now, step) => {
         const { scatter, orbiting } = gathering(root.getBoundingClientRect().top / innerHeight);
         const { pointer, movedAt, pressed } = input;
-        spin.advance(step, { paused: isStill() || Boolean(pointer && sheetAt(pointer)), held: pressed });
+        spin.advance(step, {
+          paused: isStill() || Boolean(input.hovers && pointer && sheetAt(pointer)),
+          held: pressed,
+        });
 
         const rest = {
           x: box.left + box.size * portrait.focus.x,
@@ -97,15 +105,12 @@ export function useFinale(stage: RefObject<HTMLElement | null>, reducedMotion: b
         const lens = { x: at.x - geometry.width / 2, y: at.y - geometry.height / 2 };
 
         for (const sheet of sheets) {
-          const place = places.findIndex(
-            ({ project, screen }) => project === sheet.project && screen === sheet.screen,
-          );
-          const angle = spin.angle + (Math.max(0, place) / places.length) * Math.PI * 2;
+          const { angle, placed } = angleInOrbit(places, sheet, spin.angle);
           const { inFront, ...pose } = orbitPose(angle, sheet.upright, geometry);
           const width = geometry.sheetWidth[sheet.upright ? 'upright' : 'wide'];
           const clear = text ? clearOf(text, areaOfPose(pose, sheet.ratio)) : 1;
           placeSheet(sheet, {
-            pose: { ...pose, opacity: place === -1 ? 0 : orbiting * clear },
+            pose: { ...pose, opacity: placed ? orbiting * clear : 0 },
             slot: 0,
             inFront,
             onStage: false,

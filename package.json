@@ -27,13 +27,12 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage --coverage.include='src/**/model/**/*.ts' --coverage.include='src/shared/lib/**/*.ts' --coverage.exclude='**/*.test.ts' --coverage.exclude='**/*-text.ts'",
+    "test:coverage": "vitest run --coverage --coverage.include='src/**/model/**/*.ts' --coverage.include='src/shared/lib/**/*.ts' --coverage.exclude='**/*.test.ts' --coverage.exclude='**/*-text.ts' --coverage.thresholds.lines=80",
     "test:e2e": "playwright test",
     "check": "pnpm lint && pnpm test && pnpm build && pnpm check:output"
   },
   "dependencies": {
     "country-flag-icons": "^1.6.20",
-    "isbot": "^5.2.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.5",

@@ -17,6 +17,7 @@ import type { Route } from './+types/root';
 import { LoadFailed, NotFound } from './not-found';
 import './app.css';
 
+/** Files that the browser should know about before it reads the page. */
 // Only the two fonts of the first screen are preloaded: they decide the largest paint.
 export const links: Route.LinksFunction = () => [
   ...[bodyFont, nameFont].map(
@@ -54,6 +55,7 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
+/** Adds nothing around the page: each route draws its own frame. */
 export default function App() {
   return <Outlet />;
 }

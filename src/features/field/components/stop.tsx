@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { fill } from '@/features/i18n';
 import { Characters, decodeGrid, type PortraitGrid } from '@/features/portrait';
 import { Drafted } from '@/shared/ui/drafted';
 import type { PhotoName } from '../data/photos';
@@ -56,7 +57,7 @@ export function Stop({ stop, content: { text, evidence }, prints }: StopProps) {
           {stop.name} <span className="stop-far">{stop.far}</span>
         </h3>
         <p className="mt-3 max-w-prose">{stop.text}</p>
-        {stop.id === 'sao-paulo' && (
+        {stop.confirmed && (
           <a className="link mt-2" href={evidence.list}>
             {text.list}
           </a>
@@ -122,7 +123,7 @@ export function Stop({ stop, content: { text, evidence }, prints }: StopProps) {
                 <button
                   type="button"
                   className="press stop-choice"
-                  aria-label={text.choose.replace('{photo}', photo.alt)}
+                  aria-label={fill(text.choose, { photo: photo.alt })}
                   onClick={() => choose(photo)}
                 >
                   <img
@@ -141,7 +142,7 @@ export function Stop({ stop, content: { text, evidence }, prints }: StopProps) {
             ))}
           </ul>
         </Drafted>
-        {stop.id === 'sao-paulo' && (
+        {stop.confirmed && (
           <p className="stop-article">
             <span className="text-muted">{text.article}</span>
             <a className="link" href={evidence.article.address} lang="pt-BR">

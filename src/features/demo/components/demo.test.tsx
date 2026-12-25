@@ -46,6 +46,24 @@ it.each(slugs)('brings the controls of %s only when its place is near', async (s
   expect(screen.getByRole('slider', { name: 'Moment of the demonstration' })).toBeInTheDocument();
 });
 
+it.each(slugs)('always has a name for the place of %s that can hold the focus', async (slug) => {
+  show(slug);
+  act(() => observers[0]?.([{ isIntersecting: true }]));
+  await screen.findByRole('button', { name: 'Watch again' }, { timeout: 15_000 });
+
+  // Between two presses there is nothing to press, but the keyboard can still be on it.
+  expect(document.querySelector('.demo-spot')).toHaveAccessibleName();
+});
+
+it('keeps the controls off while a picture of the app is missing', async () => {
+  HTMLImageElement.prototype.decode = () => Promise.reject(new Error('gone'));
+  show('tiabete');
+  act(() => observers[0]?.([{ isIntersecting: true }]));
+
+  expect(await screen.findByRole('button', { name: 'Watch again' }, { timeout: 15_000 })).toBeDisabled();
+  expect(screen.getByRole('slider', { name: 'Moment of the demonstration' })).toBeDisabled();
+});
+
 it('has every word in each language (CA7)', () => {
   for (const slug of slugs) {
     const [first, ...others] = enabledLocales.map((locale) => demoFor(locale, slug));

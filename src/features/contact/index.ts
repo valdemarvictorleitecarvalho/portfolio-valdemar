@@ -1,2 +1,2 @@
 export { Contact } from './components/contact';
-export { useEmail } from './model/email';
+export { useEmail } from './hooks/use-email';

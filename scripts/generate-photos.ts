@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { PHOTO_WIDTHS, type PhotoSource, photos } from '../src/features/field/data/photos.ts';
 import { CELL_ASPECT, encodeTones, type PortraitGrid, TONES } from '../src/features/portrait/model/grid.ts';
+import { chosen } from './chosen.ts';
 
 const DATA = 'src/features/field/data';
 /** Height of a photo divided by its width. */
@@ -79,6 +80,7 @@ export async function printPhoto(photo: Buffer, columns: number): Promise<Portra
 if (import.meta.main) {
   const [, , folder, only] = process.argv;
   if (!folder) throw new Error('Which folder has the photos? pnpm photos:build <folder> [photo]');
+  const wanted = chosen(Object.keys(photos), only, 'photo');
   const prints: Record<string, Record<string, PortraitGrid>> = {};
   for (const [name, source] of Object.entries<PhotoSource>(photos)) {
     const file = join(folder, source.file);
@@ -88,7 +90,7 @@ if (import.meta.main) {
       large: await printPhoto(photo, COLUMNS.large),
       small: await printPhoto(photo, COLUMNS.small),
     };
-    if (only && only !== name) continue;
+    if (!wanted.includes(name)) continue;
     for (const old of readdirSync(DATA).filter((other) => other.startsWith(`${name}.`)))
       rmSync(join(DATA, old));
     const sizes: number[] = [];

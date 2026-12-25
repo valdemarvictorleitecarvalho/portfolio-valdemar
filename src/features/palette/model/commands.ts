@@ -8,8 +8,11 @@ export type Command = {
   keywords?: string;
   /** Does it. When it returns a text, the palette shows it for a moment before closing. */
   // biome-ignore lint/suspicious/noConfusingVoidType: most commands have nothing to say
-  run: () => string | void | Promise<string | void>;
+  run: () => Said | void | Promise<Said | void>;
 };
+
+/** What a command answers: a text, and whether the palette has to stay open for it to be read or copied. */
+export type Said = string | { say: string; stay: true };
 
 /** Lowercase and without accents, so that "experiencia" finds "Experiência". */
 const plain = (text: string) =>

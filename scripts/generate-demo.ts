@@ -14,6 +14,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import type { DemoPath, Rect, States } from '../src/features/demo/model/states.ts';
+import { chosen } from './chosen.ts';
 
 const DATA = 'src/features/demo/data';
 /** A little under the screens of the site, because a state is on the page for a few seconds and never enlarged. */
@@ -100,7 +101,6 @@ async function build(folder: string, project: string) {
 if (import.meta.main) {
   const [folder, only] = process.argv.slice(2);
   if (!folder) throw new Error('Which folder has the states? pnpm demo:build <folder> [project]');
-  for (const project of readdirSync(DATA).filter((name) => existsSync(join(DATA, name, 'path.ts')))) {
-    if (!only || only === project) await build(folder, project);
-  }
+  const projects = readdirSync(DATA).filter((name) => existsSync(join(DATA, name, 'path.ts')));
+  for (const project of chosen(projects, only, 'project')) await build(folder, project);
 }

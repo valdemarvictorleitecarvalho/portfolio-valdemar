@@ -12,6 +12,7 @@ import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { blankOf } from './capture-screen.ts';
+import { chosen } from './chosen.ts';
 
 const DATA = 'src/features/projects/data';
 
@@ -114,16 +115,17 @@ if (import.meta.main) {
   const folder = process.argv[2];
   if (!folder)
     throw new Error('Which folder has the screenshots? pnpm screens:build <folder> [project] [screen]');
-  for (const project of readdirSync(DATA).filter((name) => existsSync(join(DATA, name, 'project.ts')))) {
-    if (process.argv[3] && process.argv[3] !== project) continue;
+  const [only, onlyScreen] = process.argv.slice(3);
+  const projects = readdirSync(DATA).filter((name) => existsSync(join(DATA, name, 'project.ts')));
+  for (const project of chosen(projects, only, 'project')) {
     const read = async (file: string) => {
       const path = join(process.cwd(), DATA, project, file);
       return existsSync(path) ? (await import(path)).default : {};
     };
     const { screens = [] } = await read('project.ts');
     const { gallery = [] } = await read('page.ts');
-    for (const { name } of [...screens, ...gallery] as { name: string }[]) {
-      if (process.argv[4] && process.argv[4] !== name) continue;
+    const all = ([...screens, ...gallery] as { name: string }[]).map(({ name }) => name);
+    for (const name of chosen(all, onlyScreen, `screen of ${project}`)) {
       const source = join(folder, `${project}-${name}.png`);
       const blank = blankOf(source);
       if (!existsSync(blank))

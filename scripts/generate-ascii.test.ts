@@ -81,6 +81,33 @@ describe('buildGrids', () => {
     expect(at(0.5, 0.1)).toBeLessThan(0.2);
   });
 
+  it('crops a square around the head of a wide photo, without stretching it', async () => {
+    const wide = await sharp(await photo())
+      .extend({ left: 300, right: 100, background: '#e8e8e6' })
+      .png()
+      .toBuffer();
+    const [square, cropped] = await Promise.all([cellsOf(await photo()), cellsOf(wide)]);
+    const places = ({ cells }: typeof square) => new Set(cells.map(({ x, y }) => `${x},${y}`));
+    const [expected, found] = [places(square), places(cropped)];
+    const different = [...expected, ...found].filter((place) => !expected.has(place) || !found.has(place));
+
+    expect(cropped.grid.rows).toBe(square.grid.rows);
+    expect(different.length).toBeLessThan(expected.size * 0.05);
+  });
+
+  it('keeps the head in the middle of a tall photo', async () => {
+    const tall = await sharp(await photo())
+      .extend({ bottom: 200, background: '#3c4b46' })
+      .png()
+      .toBuffer();
+    const { cells, grid } = await cellsOf(tall);
+    const hair = cells.filter(({ y }) => y === Math.floor(grid.rows * 0.15));
+    const middle = hair.reduce((sum, { x }) => sum + x + 0.5, 0) / hair.length;
+
+    expect(hair.length).toBeGreaterThan(0);
+    expect(Math.abs(middle - grid.columns / 2)).toBeLessThan(2);
+  });
+
   it('explains what is wrong with a photo without a plain light wall', async () => {
     const dark = await sharp({ create: { width: 200, height: 200, channels: 3, background: '#223' } })
       .png()

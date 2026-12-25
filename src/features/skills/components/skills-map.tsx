@@ -23,7 +23,7 @@ function Network({
     <>
       <svg viewBox={viewBox} className="network" aria-hidden="true">
         {lines.map(({ id, dashes, stops: all }) => (
-          <path key={id} d={routeOf(all)} strokeDasharray={dashes} data-line={id} />
+          <path key={id} d={routeOf(all)} strokeDasharray={dashes} />
         ))}
       </svg>
       {/* A new key starts the drawing again. */}

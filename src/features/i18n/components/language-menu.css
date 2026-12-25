@@ -14,7 +14,6 @@
   background: var(--color-sheet);
   color: var(--color-ink);
   opacity: 0;
-  transform: scale(0.97);
   transform-origin: top right;
   transition:
     opacity var(--duration-press) var(--ease-out),
@@ -32,7 +31,19 @@
 @starting-style {
   .language-menu:popover-open {
     opacity: 0;
+  }
+}
+
+/* It grows from its corner only for who did not ask for less movement. */
+@media (prefers-reduced-motion: no-preference) {
+  .language-menu:not(:popover-open) {
     transform: scale(0.97);
+  }
+
+  @starting-style {
+    .language-menu:popover-open {
+      transform: scale(0.97);
+    }
   }
 }
 
@@ -44,10 +55,4 @@
 
 :has(> .language-menu:popover-open) .language-caret {
   transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .language-menu {
-    transform: none;
-  }
 }

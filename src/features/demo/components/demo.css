@@ -251,6 +251,12 @@
   pointer-events: none;
 }
 
+/* The place itself has nothing to show then, so the whole stage says where the keyboard is. */
+.demo-stage:has(.demo-spot[aria-disabled="true"]:focus-visible) {
+  outline: 2px solid var(--color-redline);
+  outline-offset: 4px;
+}
+
 .demo-spot-mark {
   position: absolute;
 }
@@ -352,7 +358,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .demo-spot .demo-mark {
-    animation: demo-breathe 900ms ease-in-out infinite alternate;
+    animation: demo-breathe var(--duration-breathe) var(--ease-in-out) infinite alternate;
   }
 }
 

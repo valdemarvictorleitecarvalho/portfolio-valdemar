@@ -1,4 +1,5 @@
 import { type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react';
+import { clamp } from '@/shared/lib/math';
 import { useReducedMotion } from '@/shared/lib/motion';
 import { LAYERS } from '../model/about-text';
 import { cornerOf, placeOf, sceneAt } from '../model/exploded';
@@ -8,8 +9,6 @@ const BESIDE = '(width >= 1024px) and (height >= 700px)';
 /** Degrees that the screen turns for each pixel, and how much of it opens. */
 const TURN = 0.12;
 const PULL = 1 / 420;
-
-const clamp = (value: number, least = 0, most = 1) => Math.min(most, Math.max(least, value));
 
 /**
  * Takes the first screen apart with the scroll, and lets the visitor pull it. The same place of the scroll always shows

@@ -49,6 +49,7 @@ export const MOMENT = {
   leave: 18.7,
 } as const;
 
+/** How long it lasts, where each step starts and where the visitor can press. */
 export const score: Score = {
   duration: 20,
   steps: Object.values(STEPS),
@@ -60,6 +61,7 @@ export const score: Score = {
 
 /** How much the answer scrolls to show what can be marked. */
 const SCROLL = 260;
+/** How far the answer has scrolled. Places below it are moved by the same amount. */
 export const scrolled = (now: number) => SCROLL * ramp(now, MOMENT.scroll, 0.9, easeInOut);
 
 const marginAt = {
@@ -98,6 +100,7 @@ const cameraAt = {
   ]),
 };
 
+/** Shared with the view, which places its parts through the same window and camera. */
 export const appWindow = createWindow({
   wide: { margin: marginAt.wide, camera: cameraAt.wide },
   tall: { margin: marginAt.tall, camera: cameraAt.tall },
@@ -142,6 +145,7 @@ const handAt = track(away, [
   [14.55, 1.05, middleOf(places.compare)],
   [16.3, 1, { x: 1330, y: 760 }],
 ]);
+/** The pointer on the stage, so it follows the window and the camera. */
 export const pointerAt = (layout: Layout, now: number) => toStage(layout, now, handAt(now));
 
 /** The lens leaves the button, becomes a clock while the backend waits, and opens the answer where the problem is. */
@@ -165,9 +169,13 @@ export function lensAt(layout: Layout, now: number) {
   };
 }
 
+/** Taken from the moments above, so the words cannot miss a step. */
 export type Step = keyof typeof STEPS;
+/** The presses, in the order of the moments above. */
 export type PressName = keyof typeof PRESS;
+/** The explanations of this demonstration. */
 export type NoteName = 'test' | 'repository' | 'tools' | 'wait' | 'saved' | 'person' | 'metrics';
+/** What has to be written in every language for this demonstration. */
 export type Words = DemoWords<Step, PressName, NoteName>;
 
 const TIMES: Record<NoteName, [from: number, until: number]> = {
@@ -253,4 +261,5 @@ function sceneFor(layout: Layout): Scene<NoteName> {
   };
 }
 
+/** Built once for each layout, because the places differ on a phone. */
 export const scenes: Record<Layout, Scene<NoteName>> = { wide: sceneFor('wide'), tall: sceneFor('tall') };

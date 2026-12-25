@@ -70,7 +70,7 @@ export function LetteredFigure({ figure, word }: { figure: string; word: string 
   }, [figure, word]);
 
   return (
-    <div ref={root} className="lettered" role="img" aria-label={figure} data-drawn={pictures && ''}>
+    <div ref={root} className="lettered" role="img" aria-label={figure}>
       {pictures ? (
         pictures.map((picture, i) => (
           <span

@@ -1,4 +1,22 @@
 import { expect, test } from '@playwright/test';
+import { visit } from './live';
+
+test.describe('with reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  test('the language menu appears without growing', async ({ page }) => {
+    await page.goto('/');
+    await visit(page, '.site-header button');
+    await page.getByRole('button', { name: 'Language: English' }).click();
+
+    const moving = await page
+      .locator('.language-menu')
+      .evaluate((menu) =>
+        menu.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty),
+      );
+    expect(moving).not.toContain('transform');
+  });
+});
 
 test.describe('with a browser in Portuguese', () => {
   test.use({ locale: 'pt-BR' });

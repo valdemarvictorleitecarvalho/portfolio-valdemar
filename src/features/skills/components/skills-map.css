@@ -211,8 +211,10 @@
     color: var(--color-redline);
   }
 
-  .map-line:hover {
-    color: var(--color-redline);
+  @media (hover: hover) {
+    .map-line:hover {
+      color: var(--color-redline);
+    }
   }
 
   /* The map already shows the stops. Screen readers still get them as a list. */

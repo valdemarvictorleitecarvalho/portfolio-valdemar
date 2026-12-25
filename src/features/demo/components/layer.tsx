@@ -9,6 +9,7 @@ import {
 import type { Clock } from '../model/clock';
 import type { Rect } from '../model/states';
 
+/** Lets any part of the stage follow the time without receiving it as a property. */
 export const ClockContext = createContext<Clock | undefined>(undefined);
 
 /** Calls `paint` at every moment of the demonstration around it, before the browser draws. */

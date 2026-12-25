@@ -1,5 +1,6 @@
 import type { PageText } from '../../model/page';
 
+/** Words of the page in English. */
 export default {
   role: 'Full-stack engineer and product designer',
   period: 'April and May 2026',

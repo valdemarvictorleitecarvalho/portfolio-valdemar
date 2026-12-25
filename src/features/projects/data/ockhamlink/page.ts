@@ -1,5 +1,6 @@
 import type { PageFacts } from '../../model/page';
 
+/** Facts of the page, the same in every language. */
 export default {
   stack: ['React', 'TypeScript', 'Vite', 'NestJS', 'Redis', 'Sqids', 'Docker', 'AWS S3', 'Google Cloud Run'],
   gallery: [{ name: 'home', width: 2560, height: 1600 }],

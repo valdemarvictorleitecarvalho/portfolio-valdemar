@@ -30,6 +30,7 @@ export const STATES = [
   'SP',
   'TO',
 ] as const;
+/** Short name of a state of Brazil. */
 export type State = (typeof STATES)[number];
 
 /** A piece of the map as characters. The edges are in degrees. */

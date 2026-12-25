@@ -1,4 +1,4 @@
-import { type CSSProperties, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
 import { owner } from '@/config/site';
 import { fill, useLocale } from '@/features/i18n';
 import { RESOLUTION, Resolution } from '@/features/portrait';
@@ -28,7 +28,7 @@ export function Exploded({ text, drawings }: ExplodedProps) {
   const [columns, setColumns] = useState(RESOLUTION.max);
   const { layer, show, drag } = useExploded(scene);
 
-  const inside: Record<LayerId, React.ReactNode> = {
+  const inside: Record<LayerId, ReactNode> = {
     lens: <span className="layer-lens" />,
     face: <Resolution alt={stage.portrait} columns={columns} className="layer-face" />,
     drawings: (

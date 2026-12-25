@@ -24,6 +24,7 @@ export const easeOut = bezier(0.23, 1, 0.32, 1);
 export const easeInOut = bezier(0.77, 0, 0.175, 1);
 /** For what never stops completely, like a day. */
 export const easeSoft = bezier(0.45, 0.05, 0.25, 1);
+/** For what moves at a steady pace. It only keeps the progress between 0 and 1. */
 export const linear: Ease = (passed) => Math.min(1, Math.max(0, passed));
 
 /** How much is done of something that starts at a moment and takes some seconds. */

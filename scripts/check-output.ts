@@ -25,6 +25,16 @@ export const scriptsOf = (html: string): string[] => [
   ...new Set([...html.matchAll(/["'](\/assets\/[^"']+\.js)["']/g)].map(([, address = '']) => address)),
 ];
 
+/** Why the first load of the home is refused, if it is. No script found means that nothing was weighed. */
+export function weightProblem(scripts: number, bytes: number): string | undefined {
+  if (!scripts) return 'The home has no script that could be weighed.';
+  if (bytes > SCRIPT_BUDGET)
+    return `The home loads ${kilobytes(bytes)} of JavaScript, over the ${kilobytes(SCRIPT_BUDGET)} budget.`;
+  return undefined;
+}
+
+const kilobytes = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
+
 /** What is missing from a page for search engines and shared links, and any language that should not be there. */
 export function gapsIn(html: string, languages: readonly string[]): string[] {
   const gaps: string[] = [];
@@ -61,20 +71,20 @@ function check() {
   }
 
   const home = readFileSync(join(OUTPUT, 'index.html'), 'utf8');
-  const weight = scriptsOf(home).reduce(
+  const scripts = scriptsOf(home);
+  const weight = scripts.reduce(
     (total, address) => total + gzipSync(readFileSync(join(OUTPUT, address))).length,
     0,
   );
-  const [size, budget] = [weight, SCRIPT_BUDGET].map((bytes) => `${(bytes / 1024).toFixed(1)} KB`);
-  if (weight > SCRIPT_BUDGET)
-    problems.push(`The home loads ${size} of JavaScript, over the ${budget} budget.`);
+  const problem = weightProblem(scripts.length, weight);
+  if (problem) problems.push(problem);
 
   if (problems.length) {
     console.error(problems.join('\n'));
     process.exit(1);
   }
   console.log(
-    `${files.length} files without private data. The home loads ${size} of JavaScript, of ${budget}.`,
+    `${files.length} files without private data. The home loads ${kilobytes(weight)} of JavaScript, of ${kilobytes(SCRIPT_BUDGET)}.`,
   );
 }
 

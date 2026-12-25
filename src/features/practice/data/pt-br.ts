@@ -1,5 +1,6 @@
 import type { PracticeText } from '../model/practice-text';
 
+/** Words of the section about how he works in Portuguese. */
 export const ptBr: PracticeText = {
   heading: 'Como eu trabalho',
   ems: 9.93,

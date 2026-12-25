@@ -30,10 +30,13 @@ export type Stop = {
   /** The distance, written as the language does it. */
   far: string;
   photos: Photo[];
+  /** Whether public pages confirm the trip, which are then linked next to it. */
+  confirmed: boolean;
 };
 
 type Point = { x: number; y: number };
 
+/** What the build prepares for the section, so the visitor downloads one language. */
 export type FieldContent = {
   /** Language of the page, for the numbers that change while the visitor scrolls. */
   lang: string;
@@ -58,10 +61,11 @@ export function fieldFor(locale: Locale): FieldContent {
   const number = new Intl.NumberFormat(locales[locale].lang, { maximumFractionDigits: 0 });
   const fileOf = (name: PhotoName, width: number) => files[`./data/${name}.${width}.avif`] ?? '';
 
-  const shown = stops.map(({ id, photos: list }): Stop => {
+  const shown = stops.map(({ id, photos: list, confirmed }): Stop => {
     const kilometres = distance(places.home, places[id]);
     return {
       id,
+      confirmed,
       ...names[id],
       kilometres,
       far: `${number.format(kilometres)} km`,

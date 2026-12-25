@@ -1,6 +1,7 @@
 import { useLocale } from '@/features/i18n';
 import { Icon } from '@/shared/ui/icon';
-import { toggleStillness, useStillness } from '../model/stillness';
+import { useStillness } from '../hooks/use-stillness';
+import { toggleStillness } from '../model/stillness';
 
 /** Stops what moves by itself. What answers the visitor, such as the lens and the scroll, keeps working. */
 export function PauseButton() {

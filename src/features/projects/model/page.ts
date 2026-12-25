@@ -431,6 +431,12 @@ export function buildPage(
     return { ...curve, words: curveWords };
   };
 
+  const credited = () => {
+    if (credit && !creditText) throw new Error(`Project ${where} has no text for its credit`);
+    if (!credit && creditText) throw new Error(`Project ${slug} (page.ts) has no address for its credit`);
+    return credit && creditText ? { address: credit, text: creditText } : undefined;
+  };
+
   const known = new Set(flow?.nodes.map(({ id }) => id));
   return {
     ...text,
@@ -461,7 +467,7 @@ export function buildPage(
         };
       }),
     },
-    credit: credit && creditText ? { address: credit, text: creditText } : undefined,
+    credit: credited(),
     gallery: buildScreens(where, gallery, screens, source.images),
     next: next && next.slug !== slug ? { slug: next.slug, title: next.title } : undefined,
   };

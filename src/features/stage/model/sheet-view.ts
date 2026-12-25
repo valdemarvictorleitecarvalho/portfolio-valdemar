@@ -15,6 +15,9 @@ const CLOSER = 1.15;
 /** The lens over a sheet that it does not touch. Always the same, so the browser has nothing to paint again. */
 const CLOSED = 'circle(0px)';
 
+/** Radius of the lens as a fraction of the face. */
+export const LENS_RADIUS = 0.125;
+
 /** The elements of a sheet that change on every frame, and what never changes about it. */
 export type SheetView = {
   root: HTMLElement;
@@ -186,3 +189,31 @@ export function areaOf(element: Element | null | undefined, stage: Element): Are
 /** The room that a sheet in a pose takes on the screen. */
 export const areaOfPose = (pose: SheetPose, ratio: number): Area =>
   areaOnScreen({ ...pose, scale: 1 }, pose.width, pose.width / ratio);
+
+/**
+ * The sheet that the visitor sees at a point of the screen. One behind the head is not seen, even if the browser
+ * finds it, since the face is drawn on a canvas between the two layers.
+ */
+export function sheetUnder(
+  stage: HTMLElement,
+  sheets: readonly SheetView[],
+  point: Point,
+  onHead: (point: Point) => boolean,
+): SheetView | undefined {
+  const element = document.elementFromPoint(point.x, point.y + stage.getBoundingClientRect().top);
+  const found = sheets.find((sheet) => sheet.root.contains(element));
+  const behind = found && Number(found.root.style.zIndex) === LAYER.behind;
+  return behind && onHead(point) ? undefined : found;
+}
+
+/** Where a sheet is on the orbit, after it has turned `turned` radians, and whether it has a place there. */
+export function angleInOrbit(
+  places: readonly { project: number; screen: number }[],
+  sheet: { project: number; screen: number },
+  turned: number,
+): { angle: number; placed: boolean } {
+  const place = places.findIndex(
+    ({ project, screen }) => project === sheet.project && screen === sheet.screen,
+  );
+  return { angle: turned + (Math.max(0, place) / places.length) * Math.PI * 2, placed: place !== -1 };
+}

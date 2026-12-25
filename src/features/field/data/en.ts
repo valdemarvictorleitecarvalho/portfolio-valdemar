@@ -1,5 +1,6 @@
 import type { FieldText } from '../model/field-text';
 
+/** Words of the section of the trips in English. */
 export const en: FieldText = {
   heading: 'In the field',
   ems: 5.66,

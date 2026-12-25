@@ -6,7 +6,8 @@ Portfolio of Valdemar Carvalho. Read `docs/specs/portfolio.md` first: it holds t
 
 - Work only inside this folder. Other `~/UFCG` folders are read-only sources for project content.
 - Do not code before the grilling (Phase 0) and the approved plan (Phase 2) exist in `docs/specs/` and `docs/plans/`.
-- Feature-first: `src/features/<name>/{components,hooks,model,data}`, shared in `src/shared`, wiring in `src/app`. Features talk through their `index.ts` only.
+- Feature-first: `src/features/<name>/{components,hooks,model,data}`, shared in `src/shared`, wiring in `src/app`. Features talk through their `index.ts` only (and `index.server.ts`, for what the build reads).
+- `src/shared` and `src/config` know no feature, and a feature knows no page. Biome and `src/features/boundaries.test.ts` check it. `model/` does not use React, although the drawing models may use the DOM. Hooks live in `hooks/`.
 - TSDoc on exported symbols (explain why, not what). English for code, comments and commits; Conventional Commits.
 - Use design tokens only (4px base). No magic numbers, no new colours outside `tokens.css`.
 - Animate `transform` and `opacity` only; honour `prefers-reduced-motion`. `clip-path` is allowed for the lens, the pen line and the theme change.

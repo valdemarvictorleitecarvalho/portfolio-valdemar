@@ -3,8 +3,8 @@ import { useRef } from 'react';
 import { Link, useLocation } from 'react-router';
 import { enabledLocales, type Locale, locales } from '@/config/locales';
 import { Icon } from '@/shared/ui/icon';
+import { useLocale } from '../hooks/locale-context';
 import { chooseLocale } from '../model/choose-locale';
-import { useLocale } from '../model/locale-context';
 import { localizedPath } from '../model/resolve-locale';
 import './language-menu.css';
 

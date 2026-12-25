@@ -1,8 +1,8 @@
+import { radians } from '@/shared/lib/math';
 /** A point of the Earth, in degrees. */
 export type Place = { latitude: number; longitude: number };
 
 const EARTH_RADIUS = 6371.0088;
-const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** Kilometres between two places in a straight line, following the curve of the Earth. */
 export function distance(from: Place, to: Place): number {

@@ -1,5 +1,6 @@
 import type { PageFacts } from '../../model/page';
 
+/** Facts of the page, the same in every language. */
 export default {
   stack: ['NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Redis', 'BullMQ', 'Docker', 'Pulumi', 'AWS'],
   gallery: [{ name: 'reviews', width: 2560, height: 1600 }],

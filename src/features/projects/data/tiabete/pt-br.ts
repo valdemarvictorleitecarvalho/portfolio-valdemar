@@ -1,5 +1,6 @@
 import type { ProjectText } from '../../model/project';
 
+/** Words of the card in Portuguese. */
 export default {
   summary:
     'Um app de controle do diabetes, semifinalista entre 447 projetos no Campus Mobile e testado com 143 usuários. Liderei o time e desenhei o produto.',

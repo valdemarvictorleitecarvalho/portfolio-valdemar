@@ -4,7 +4,7 @@ import { visit } from './live';
 /** How much two boxes cover each other, in pixels of the smaller side. */
 async function overlap(first: Locator, second: Locator) {
   const [a, b] = [await first.boundingBox(), await second.boundingBox()];
-  if (!a || !b) return 0;
+  if (!a || !b) throw new Error(`No box to compare: ${a ? second : first}`);
   const across = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
   const down = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
   return Math.max(0, Math.min(across, down));
@@ -55,7 +55,8 @@ test('the wires of the screen follow the names in another language', async ({ pa
       return [...document.querySelectorAll('.exploded-wire')].map((wire, i) => {
         const label = document.querySelectorAll('.exploded-list h2')[i]?.getBoundingClientRect() as DOMRect;
         const at = new DOMMatrix(getComputedStyle(wire).transform);
-        return Math.round(at.m42 - (label.top + label.height / 2 - view.top - view.height / 2)) || 0;
+        // Adding zero turns -0 into 0, and leaves a NaN to fail.
+        return Math.round(at.m42 - (label.top + label.height / 2 - view.top - view.height / 2)) + 0;
       });
     });
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -112,7 +113,9 @@ for (const [width, height] of [
       }
       if (width < 1024) continue;
       await visit(page, '#contact a');
-      for (const link of await page.locator('.finale-text a').all()) {
+      const links = await page.locator('.finale-text a').all();
+      expect(links.length).toBeGreaterThan(0);
+      for (const link of links) {
         expect.soft(await overlap(page.locator('.finale canvas'), link), `${address} closing`).toBe(0);
       }
     }
@@ -160,4 +163,84 @@ test('nothing of how I work is cut at 320 pixels', async ({ page }) => {
     );
     expect(cut, address).toEqual([]);
   }
+});
+
+const scrolled = (page: Page) => page.evaluate(() => Math.round(scrollY));
+const stageReady = (page: Page) =>
+  expect(page.locator('section.stage')).toHaveAttribute('data-ready', '', { timeout: 15_000 });
+const topOf = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((element) => Math.round(element.getBoundingClientRect().top));
+
+test('coming back from a project keeps the place, also with an address that has a part', async ({ page }) => {
+  await page.goto('/');
+  await stageReady(page);
+  await page.getByRole('link', { name: 'See the work' }).click();
+  await expect(page).toHaveURL('/#work');
+  await visit(page, '#skills');
+  await page.locator('#skills').evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+  const before = await scrolled(page);
+  // By the palette, which does not scroll the page to reach a link.
+  await command(page, 'How this site');
+  await expect(page).toHaveURL('/about-this-site/');
+  await page.goBack();
+
+  await expect.poll(async () => Math.abs((await scrolled(page)) - before)).toBeLessThan(200);
+});
+
+for (const address of ['/', '/#work']) {
+  test(`a reload below the stage stays where it was, from ${address}`, async ({ page }) => {
+    await page.goto(address);
+    await stageReady(page);
+    await visit(page, '#skills');
+    await page.locator('#skills').evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+    const before = await topOf(page, '#skills');
+    await page.reload();
+    // The face only assembles on a screen, so what tells that the stage took the place of the list is its track.
+    await expect(page.locator('.stage-track[data-scrolls]')).toBeAttached();
+
+    await expect.poll(async () => Math.abs((await topOf(page, '#skills')) - before)).toBeLessThan(8);
+  });
+}
+
+test('a new tab from the stage leaves the next transition whole', async ({ page, context }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  await page.goto('/#vsentinel');
+  await stageReady(page);
+  const opened = context.waitForEvent('page');
+  await page
+    .getByRole('link', { name: 'Read the story of VSentinel' })
+    .click({ modifiers: ['ControlOrMeta'] });
+  await (await opened).close();
+  await expect(page).toHaveURL('/#vsentinel');
+
+  await page.goto('/#tiabete');
+  await stageReady(page);
+  await page.getByRole('link', { name: 'Read the story of TiaBete' }).click();
+  await expect(page).toHaveTitle('TiaBete, Valdemar Carvalho');
+  expect(problems).toEqual([]);
+});
+
+test('a palette that does not arrive leaves the page as it is', async ({ page }) => {
+  await page.route(/\/assets\/palette-[^/]+\.js$/, (route) => route.abort());
+  await page.goto('/');
+  await stageReady(page);
+  await page.keyboard.press('Control+k');
+
+  await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+  await expect(page.getByRole('heading', { name: 'This page did not load' })).toBeHidden();
+});
+
+test('a selection that ends outside the palette does not close it', async ({ page }) => {
+  await page.goto('/about-this-site/');
+  await page.waitForLoadState('networkidle');
+  await page.keyboard.press('Control+k');
+  const box = page.getByRole('combobox');
+  await box.fill('experience');
+  await box.hover();
+  await page.mouse.down();
+  await page.mouse.move(5, 5);
+  await page.mouse.up();
+
+  await expect(box).toBeVisible();
 });

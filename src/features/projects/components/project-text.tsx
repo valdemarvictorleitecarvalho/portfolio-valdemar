@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { homeAddress } from '@/config/locales';
+import { addressOf, workPage } from '@/config/paths';
 import { fill, useLocale } from '@/features/i18n';
 import type { Project } from '../model/project';
 
@@ -22,7 +22,7 @@ export function ProjectText({
           {hasPage && (
             <Link
               className="link"
-              to={`${homeAddress(locale)}work/${slug}/`}
+              to={addressOf(workPage(slug), locale)}
               data-story=""
               aria-label={fill(text.storyOf, { title })}
               viewTransition

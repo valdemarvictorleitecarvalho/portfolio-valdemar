@@ -1,3 +1,4 @@
+import { clamp } from '@/shared/lib/math';
 /** What Redis holds for the app: the counter, and each link as its code and its address, the newest first. */
 export type Memory = { counter: number; links: readonly (readonly [code: string, url: string])[] };
 
@@ -31,8 +32,6 @@ export function isComplete(text: string): boolean {
   }
 }
 
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
-
 /** The name of a part: how much of the address is cut, and how much of its room the name still keeps. */
 export function slugAt(amount: number): { cut: number; held: number } {
   const slide = clamp((amount - 0.55) / 0.45);
@@ -49,6 +48,9 @@ export const reached = (amount: number, count: number) => Math.round(clamp(amoun
 const between = (from: number, to: number) => (top: number, _height: number, viewport: number) =>
   clamp((viewport * from - top) / (viewport * (from - to)));
 
+/** How much of each drawing is done, by where it is in the window. This one is for the slug. */
 export const slugDrawn = between(0.88, 0.46);
+/** Starts when the razor is at half of the window. */
 export const razorDrawn = between(0.5, 0.15);
+/** Starts lower than the razor and ends at half of the window. */
 export const bladeDrawn = between(0.75, 0.5);

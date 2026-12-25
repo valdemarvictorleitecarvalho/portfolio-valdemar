@@ -7,6 +7,7 @@ export type Cover = { name: string; src: string };
 /** The largest image of a `srcSet`. The demonstration goes closer than the cover, so it needs that one. */
 export const largestOf = (srcSet: string) => srcSet.split(', ').at(-1)?.split(' ')[0] ?? '';
 
+/** What the player gives to a demonstration to draw itself. */
 export type ViewProps = { layout: Layout; covers: readonly Cover[] };
 
 /**

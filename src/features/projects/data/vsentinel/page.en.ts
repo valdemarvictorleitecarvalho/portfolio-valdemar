@@ -1,5 +1,6 @@
 import type { PageText } from '../../model/page';
 
+/** Words of the page in English. */
 export default {
   role: 'Tech lead of the backend, in a team of 4 engineers',
   period: '2026, at VTEX Lab',

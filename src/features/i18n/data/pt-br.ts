@@ -1,5 +1,6 @@
 import type { Messages } from '../model/messages';
 
+/** Words of the site in Portuguese. The type makes a missing one fail the build. */
 export const ptBr: Messages = {
   home: {
     title: 'Valdemar Carvalho, engenheiro de software',
@@ -82,6 +83,7 @@ export const ptBr: Messages = {
     skip: 'Pular para o conteúdo',
     home: 'Valdemar Carvalho, início',
     language: 'Idioma',
+    main: 'Principal',
     work: 'Projetos',
     contact: 'Contato',
     toDark: 'Mudar para o tema escuro',

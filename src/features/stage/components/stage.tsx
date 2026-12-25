@@ -1,10 +1,12 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router';
 import { owner } from '@/config/site';
 import type { BuildInfo } from '@/features/build-info';
 import { useLocale } from '@/features/i18n';
 import { type Project, ProjectList, ProjectText } from '@/features/projects';
 import { useReducedMotion } from '@/shared/lib/motion';
 import { useStage } from '../hooks/use-stage';
+import { savedScroll } from '../model/saved-scroll';
 import { stopOf, trackLength } from '../model/scene';
 import { Lens } from './lens';
 import { OrbitNote } from './orbit-note';
@@ -49,11 +51,18 @@ export function Stage({
   const stage = useRef<HTMLElement>(null);
   const { writing, retype } = useStage({ track, stage, reducedMotion });
 
-  // The page arrives with the plain list, so a link to a project has to be followed again once the stage exists.
+  // The document arrives with the plain list, which has another height. Once the stage exists, the visitor goes back
+  // to where the reload left them, or else to the project of the address. When the router draws this page by itself,
+  // as on the way back from a project, the stage is there from the start and the router places the scroll.
+  const arrivedAsList = useRef(reducedMotion);
+  const { key } = useLocation();
   useEffect(() => {
-    if (reducedMotion || !location.hash) return;
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  }, [reducedMotion]);
+    if (reducedMotion || !arrivedAsList.current) return;
+    arrivedAsList.current = false;
+    const top = savedScroll(key);
+    if (top !== undefined) scrollTo({ top, behavior: 'instant' });
+    else if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [reducedMotion, key]);
 
   return (
     <>

@@ -60,6 +60,16 @@ describe('buildPage', () => {
     expect(() => build({ page: { stack: [] } })).toThrow(/demo \(page\.ts\).*stack/s);
   });
 
+  it('refuses a credit that has an address and no words, or words and no address', () => {
+    const address = 'https://github.com/someone';
+    expect(() => build({ page: { credit: address } })).toThrow(/no text for its credit/);
+    expect(() => build({ words: { credit: 'The API is theirs.' } })).toThrow(/no address for its credit/);
+    expect(build({ page: { credit: address }, words: { credit: 'Theirs.' } })?.credit).toEqual({
+      address,
+      text: 'Theirs.',
+    });
+  });
+
   it('refuses a step without words, and a step that goes nowhere', () => {
     expect(() => build({ words: { scenarios: { visit: { name: 'A visit', steps: [] } } } })).toThrow(
       /needs 1 steps/,

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { owner } from '@/config/site';
 import { useLocale } from '@/features/i18n';
 import { Icon } from '@/shared/ui/icon';
-import { useEmail } from '../model/email';
+import { useEmail } from '../hooks/use-email';
 import './contact.css';
 
 /** How long the button says that the address was copied, in milliseconds. */

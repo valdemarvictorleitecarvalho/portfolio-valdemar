@@ -1,5 +1,6 @@
 import type { ProjectText } from '../../model/project';
 
+/** Words of the card in English. */
 export default {
   summary:
     'A URL shortener on two clouds: the site on AWS S3, the API on Google Cloud Run, with keyless deploys through GitHub Actions.',

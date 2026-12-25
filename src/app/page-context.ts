@@ -8,4 +8,5 @@ export type PageContext = {
   site: string;
 };
 
+/** What the layout of a language hands to the pages inside it. */
 export const usePageContext = () => useOutletContext<PageContext>();

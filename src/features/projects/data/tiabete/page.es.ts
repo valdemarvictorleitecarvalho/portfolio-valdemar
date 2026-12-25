@@ -1,5 +1,6 @@
 import type { PageText } from '../../model/page';
 
+/** Words of the page in Spanish. */
 export default {
   curve: {
     day: {

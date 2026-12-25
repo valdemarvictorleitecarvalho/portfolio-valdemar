@@ -1,5 +1,6 @@
 import type { FieldText } from '../model/field-text';
 
+/** Words of the section of the trips in Portuguese. */
 export const ptBr: FieldText = {
   heading: 'Em campo',
   ems: 6.09,

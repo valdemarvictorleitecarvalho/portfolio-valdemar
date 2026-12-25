@@ -1,5 +1,6 @@
 import type { ExperienceText } from '../model/experience-text';
 
+/** Words of the experience section in English. */
 export const en: ExperienceText = {
   heading: 'Experience',
   ems: 6.38,

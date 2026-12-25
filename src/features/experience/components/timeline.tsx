@@ -1,7 +1,7 @@
 import { type CSSProperties, type RefObject, useEffect, useRef } from 'react';
 import { locales } from '@/config/locales';
 import { useLocale } from '@/features/i18n';
-import { tracks } from '../data/tracks';
+import { type TrackId, tracks } from '../data/tracks';
 import type { ExperienceText } from '../model/experience-text';
 import { lettering } from '../model/lettering';
 import { inTime, type Month, nameOf, type Piece, piecesOf, scaleOf } from '../model/timeline';
@@ -12,7 +12,7 @@ type TimelineProps = {
   today: Month;
   /** Month under the red line, by its number. */
   month: number;
-  active: readonly string[];
+  active: readonly TrackId[];
   /** The visitor moved the line. */
   onMonth: (month: number) => void;
   /** The visitor arrived at the line with the keyboard. */
@@ -56,7 +56,7 @@ export function Timeline({ root, text, today, month, active, onMonth, onReach }:
   const { lang } = locales[useLocale().locale];
   const scale = scaleOf(tracks, today);
   const years = Array.from({ length: (scale.to - scale.from) / 12 }, (_, i) => scale.from / 12 + i);
-  const names = active.map((id) => text.names[id as keyof typeof text.names]);
+  const names = active.map((id) => text.names[id]);
   const before = useRef(month);
 
   useEffect(() => {

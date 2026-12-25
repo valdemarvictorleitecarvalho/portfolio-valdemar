@@ -1,3 +1,4 @@
+import { clamp, smoothstep } from '@/shared/lib/math';
 import type { Area } from '@/shared/lib/projection';
 
 /**
@@ -28,14 +29,6 @@ const TEXT = { arrives: 0.22, arrivalSpeed: 6, leaves: 0.68, exitSpeed: 8 };
 /** Scroll left on the last project before the stage leaves. */
 const FAREWELL = 0.4;
 
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
-
-/** Eases both ends of a movement between 0 and 1. */
-export const smooth = (value: number) => {
-  const t = clamp(value);
-  return t * t * (3 - 2 * t);
-};
-
 /** Scroll position where a project is in the middle and finished. Links to a project go here. */
 export const stopOf = (project: number) => ARRIVAL + project + 0.3;
 
@@ -48,9 +41,9 @@ export function sceneAt(scroll: number, projects: number): Scene {
   const last = projects - 1;
   const travelled = Math.max(0, scroll - ARRIVAL);
   const current = Math.min(last, Math.floor(travelled));
-  const leaving = current < last ? smooth((travelled - current - HOLD) / (1 - HOLD)) : 0;
+  const leaving = current < last ? smoothstep((travelled - current - HOLD) / (1 - HOLD)) : 0;
   return {
-    staged: smooth(scroll / 0.92),
+    staged: smoothstep(scroll / 0.92),
     focus: current + leaving,
     intro: clamp(1 - scroll * 3.2),
     reveal: list.map((since) => clamp((since + PEN.early) / PEN.length)),
@@ -67,7 +60,7 @@ export function sceneAt(scroll: number, projects: number): Scene {
  */
 export function gathering(left: number): { scatter: number; orbiting: number } {
   const arrived = 1 - clamp(left);
-  return { scatter: 1 - smooth(arrived / 0.85), orbiting: smooth((arrived - 0.55) / 0.4) };
+  return { scatter: 1 - smoothstep(arrived / 0.85), orbiting: smoothstep((arrived - 0.55) / 0.4) };
 }
 
 /** Pixels between a sheet and the text where the sheet starts to fade. */
@@ -77,5 +70,5 @@ const FADE = 56;
 export function clearOf(text: Area, sheet: Area): number {
   const sideways = Math.abs(sheet.x - text.x) - sheet.halfWidth - text.halfWidth;
   const upwards = Math.abs(sheet.y - text.y) - sheet.halfHeight - text.halfHeight;
-  return smooth(Math.max(sideways, upwards) / FADE);
+  return smoothstep(Math.max(sideways, upwards) / FADE);
 }

@@ -1,3 +1,4 @@
+import { radians } from './math';
 /** A place in two dimensions, in pixels. */
 export type Point = { x: number; y: number };
 
@@ -10,8 +11,6 @@ export type Pose = { x: number; y: number; z: number; turn: number; roll: number
 /** The pose as a CSS transform. `project` does the same calculation in numbers. */
 export const transformOf = ({ x, y, z, turn, roll, scale }: Pose) =>
   `perspective(${PERSPECTIVE}px) translate3d(${x}px, ${y}px, ${z}px) rotateY(${turn}deg) rotateZ(${roll}deg) scale(${scale})`;
-
-const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** The 3 by 3 matrix that takes a point of a flat sheet to the screen, row by row. */
 function matrixOf({ x, y, z, turn, roll, scale }: Pose) {

@@ -1,5 +1,6 @@
 import type { ProjectText } from '../../model/project';
 
+/** Words of the card in English. */
 export default {
   summary:
     'Data discovery and governance at VTEX, for 1,109 users across 250 groups. I built the React frontend with the team and integrated its AI agent.',

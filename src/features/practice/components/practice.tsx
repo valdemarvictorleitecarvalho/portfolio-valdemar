@@ -1,6 +1,6 @@
 import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { homeAddress } from '@/config/locales';
+import { ABOUT_PAGE, addressOf } from '@/config/paths';
 import { useLocale } from '@/features/i18n';
 import { drawnAcross, drawnDown, usePen } from '@/shared/lib/pen';
 import { Mark } from '@/shared/ui/mark';
@@ -129,7 +129,7 @@ export function Practice({ text }: { text: PracticeText }) {
         {draw(STEPS.slice(STEPS.indexOf(TEAM[1]) + 1))}
       </Flow>
       <Merge text={text.merge} merged={merged} onMerge={() => setMerged(true)}>
-        <Link className="link" to={`${homeAddress(locale)}about-this-site/`}>
+        <Link className="link" to={addressOf(ABOUT_PAGE, locale)}>
           {text.merge.proof}
         </Link>
       </Merge>

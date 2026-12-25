@@ -42,13 +42,15 @@ type TimelineProps = {
   /** Names of the steps, in order. */
   steps: readonly string[];
   label: string;
+  /** While there is nothing to show at any moment. */
+  disabled: boolean;
 };
 
 /**
  * The time of the demonstration as a line of the drawing: a dimension measured in steps, or the curve of a day. It can
  * be dragged, like the line of the years in the experience section.
  */
-export function Timeline({ score, view, kind, curve, steps, label }: TimelineProps) {
+export function Timeline({ score, view, kind, curve, steps, label, disabled }: TimelineProps) {
   const clock = useContext(ClockContext);
   const input = useRef<HTMLInputElement>(null);
   const head = useRef<HTMLDivElement>(null);
@@ -137,6 +139,7 @@ export function Timeline({ score, view, kind, curve, steps, label }: TimelinePro
         <input
           ref={input}
           type="range"
+          disabled={disabled}
           min={0}
           max={duration}
           step={0.05}
@@ -155,6 +158,7 @@ export function Timeline({ score, view, kind, curve, steps, label }: TimelinePro
         <button
           key={name}
           type="button"
+          disabled={disabled}
           className="demo-step"
           style={place(score.steps[i] ?? 0)}
           aria-current={i === view.step && !view.over ? 'step' : undefined}

@@ -1,6 +1,7 @@
 import { siteAddress } from '@/config/address';
 import { enabledLocales, locales } from '@/config/locales';
-import { addressOf, pages } from '@/config/pages';
+import { pages } from '@/config/pages';
+import { addressOf } from '@/config/paths';
 
 /** Every page in every language, for search engines. */
 export function loader() {

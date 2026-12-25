@@ -1,4 +1,4 @@
-import { type CSSProperties, useRef, useState } from 'react';
+import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
 import { locales } from '@/config/locales';
 import { useLocale } from '@/features/i18n';
 import { drawnAcross, usePen } from '@/shared/lib/pen';
@@ -32,7 +32,9 @@ export function Experience({ content }: { content: ExperienceContent }) {
 
   /** For the pen, which keeps the functions of the first drawing. */
   const latest = useRef({ from: scale.from, now });
-  latest.current = { from: scale.from, now };
+  useLayoutEffect(() => {
+    latest.current = { from: scale.from, now };
+  });
 
   usePen(root, drawnAcross, () => ({
     paint(amount) {

@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Locale } from '@/config/locales';
-import type { Messages } from './messages';
+import type { Messages } from '../model/messages';
 
 const LocaleContext = createContext<{ locale: Locale; messages: Messages } | null>(null);
 

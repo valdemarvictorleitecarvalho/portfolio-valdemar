@@ -8,6 +8,7 @@ import { pageFor } from '@/features/projects/index.server';
 import { PageMeta } from '../page-meta';
 import type { Route } from './+types/work';
 
+/** A project without a page is an address that does not exist, so it answers 404. */
 export function loader({ url, params }: Route.LoaderArgs) {
   const locale = localeFromPath(url.pathname);
   const page = pageFor(locale, params.slug);

@@ -95,3 +95,22 @@ describe('choosing what the system already asks for', () => {
     expect(localStorage.getItem('theme')).toBeNull();
   });
 });
+
+it('follows a change of the system once, however many ask to be told', () => {
+  const system = new Set<() => void>();
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: (_: string, listener: () => void) => system.add(listener),
+    removeEventListener: (_: string, listener: () => void) => system.delete(listener),
+  }));
+  localStorage.clear();
+  const listeners = [vi.fn(), vi.fn(), vi.fn()];
+  const stops = listeners.map(subscribeToTheme);
+
+  for (const change of system) change();
+  for (const listener of listeners) expect(listener).toHaveBeenCalledTimes(1);
+
+  for (const stop of stops) stop();
+  expect(system.size).toBe(0);
+  vi.unstubAllGlobals();
+});

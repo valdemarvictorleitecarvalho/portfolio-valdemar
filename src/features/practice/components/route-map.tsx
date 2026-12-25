@@ -7,8 +7,8 @@ export function RouteMap({ text }: { text: PracticeText }) {
   return (
     <nav className="route" aria-label={text.route}>
       <p className="route-ends" aria-hidden="true" translate="no">
-        <span>main</span>
-        <span>merge</span>
+        <span translate="no">main</span>
+        <span translate="no">merge</span>
       </p>
       <ol>
         {STEPS.map((step) => (

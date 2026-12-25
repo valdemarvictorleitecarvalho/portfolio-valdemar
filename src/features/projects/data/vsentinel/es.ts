@@ -1,5 +1,6 @@
 import type { ProjectText } from '../../model/project';
 
+/** Words of the card in Spanish. */
 export default {
   summary:
     'Una plataforma de revisión de código con IA que ejecuta herramientas como CodeRabbit, Copilot y Gemini en el mismo cambio. Lideré un equipo de 4 ingenieros en el backend: NestJS, arquitectura hexagonal y 98% de cobertura de pruebas.',

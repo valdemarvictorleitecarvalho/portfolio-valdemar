@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { currentTheme, subscribeToTheme } from '@/features/theme';
+import { watchPixelRatio } from '@/shared/lib/pixel-ratio';
 import { buildAtlas, contextOf, FONT, stamp } from '../model/atlas';
 import { glyphLevel } from '../model/glyph';
 import type { Cell } from '../model/grid';
@@ -52,8 +53,10 @@ export function Characters({ picture, className, alt }: CharactersProps) {
       if (!gone) resize.observe(element);
     });
     const stop = subscribeToTheme(ask);
+    const unwatch = watchPixelRatio(ask);
     return () => {
       gone = true;
+      unwatch();
       clearTimeout(waiting);
       resize.disconnect();
       stop();

@@ -83,6 +83,7 @@ export const es: Messages = {
     skip: 'Saltar al contenido',
     home: 'Valdemar Carvalho, inicio',
     language: 'Idioma',
+    main: 'Principal',
     work: 'Proyectos',
     contact: 'Contacto',
     toDark: 'Cambiar al tema oscuro',

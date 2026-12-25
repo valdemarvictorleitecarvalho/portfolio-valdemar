@@ -1,5 +1,7 @@
+import { clamp } from '@/shared/lib/math';
 import type { SheetPose, StageGeometry } from './orbit';
 
+/** A sheet also fades, which the orbit alone does not say. */
 export type VisiblePose = SheetPose & { opacity: number };
 
 /** What decides the place of a sheet on stage. */
@@ -59,8 +61,6 @@ const PLACES: Record<'desktop' | 'narrow' | 'lying', Record<'wide' | 'upright', 
     ],
   },
 };
-
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /**
  * Pose of a sheet when its project is on stage. `distance` is how far the project is from the middle:

@@ -23,7 +23,7 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
         >
           {owner.name}
         </Link>
-        <nav className="mr-4 hidden gap-6 tablet:flex">
+        <nav className="mr-4 hidden gap-6 tablet:flex" aria-label={messages.header.main}>
           <Link className="py-2" to={`${home}#work`}>
             {messages.header.work}
           </Link>

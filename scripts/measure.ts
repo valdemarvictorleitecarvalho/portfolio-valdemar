@@ -61,19 +61,35 @@ export function broken(result: Result): string[] {
 export const annotation = (problem: string, speed: number) =>
   `::error title=Lighthouse::${problem}. Speed of this machine: ${Math.round(speed)}`;
 
+/** What Lighthouse gives back, as far as the budgets read it. */
+type Report = {
+  categories: Record<string, { score: number | null } | undefined>;
+  audits: Record<string, { numericValue?: number } | undefined>;
+};
+
+/** One measure of a page. Something that was not measured stops the run: as a zero it would pass. */
+export function budgetValue({ categories, audits }: Report, name: Name): number {
+  const category = categories[name];
+  const value = category ? category.score : audits[name]?.numericValue;
+  if (value === null || value === undefined) throw new Error(`Lighthouse did not measure ${name}`);
+  return category ? Math.round(value * 100) : Number(value.toFixed(3));
+}
+
+/** How many browser tests there are, read from the list that Playwright writes. */
+export function browserTests(list: string): number {
+  const [, total] = list.match(/Total: (\d+) test/) ?? [];
+  if (!total) throw new Error('Playwright did not say how many browser tests there are');
+  return Number(total);
+}
+
 async function measure(
   address: string,
   port: number,
 ): Promise<{ result: Result; report: string; speed: number }> {
   const run = await lighthouse(address, { port, output: 'html', logLevel: 'error' });
   if (!run) throw new Error(`Lighthouse did not answer for ${address}`);
-  const { categories, audits } = run.lhr;
-  const value = (name: Name) =>
-    categories[name]
-      ? Math.round((categories[name].score ?? 0) * 100)
-      : Number((audits[name]?.numericValue ?? 0).toFixed(3));
   return {
-    result: Object.fromEntries(names.map((name) => [name, value(name)])) as Result,
+    result: Object.fromEntries(names.map((name) => [name, budgetValue(run.lhr, name)])) as Result,
     report: String(run.report),
     // The higher the faster. The same page blocks for longer on a slower machine.
     speed: run.lhr.environment.benchmarkIndex,
@@ -86,9 +102,7 @@ function countTests(): number {
   const report = join(REPORTS, 'tests.json');
   ask('vitest', 'run', '--reporter=json', `--outputFile=${report}`);
   const unit: { numPassedTests: number } = JSON.parse(readFileSync(report, 'utf8'));
-  const [, browser] =
-    ask('playwright', 'test', '--list', '--project=chromium').match(/Total: (\d+) test/) ?? [];
-  return unit.numPassedTests + Number(browser);
+  return unit.numPassedTests + browserTests(ask('playwright', 'test', '--list', '--project=chromium'));
 }
 
 async function main() {

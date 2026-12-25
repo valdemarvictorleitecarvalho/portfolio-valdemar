@@ -1,5 +1,6 @@
 import type { AboutText } from '../model/about-text';
 
+/** Words of the page about this site in English. */
 export const en: AboutText = {
   title: 'How this site was made',
   ems: 13.2,

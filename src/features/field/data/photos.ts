@@ -1,6 +1,7 @@
 /** A part of a photo, as fractions of what is published: left, top, width and height. */
 export type Area = readonly [left: number, top: number, width: number, height: number];
 
+/** How one original becomes a published photo, and what has to be hidden in it. */
 export type PhotoSource = {
   /** Name in the folder given to `pnpm photos:build`. The originals are not in the repository. */
   file: string;
@@ -42,6 +43,7 @@ export const photos = {
   sign: { file: 'vtexhqjoaopessoalogo.jpeg', crop: [0, 1000, 3024] },
 } satisfies Record<string, PhotoSource>;
 
+/** Taken from the list, so a stop cannot ask for a photo that does not exist. */
 export type PhotoName = keyof typeof photos;
 
 /** Widths of each published photo, in pixels: small, on a phone, and large on a sharp screen. */

@@ -1,5 +1,6 @@
 import type { PageFacts } from '../../model/page';
 
+/** Facts of the page, the same in every language. */
 export default {
   stack: ['React', 'TypeScript', 'TanStack Query', 'Vercel AI SDK', 'Shoreline', 'OIDC', 'Vitest'],
   gallery: [{ name: 'table', width: 2560, height: 1600 }],

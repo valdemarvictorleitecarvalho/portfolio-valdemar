@@ -51,7 +51,11 @@ export const inTime = <T extends Track>(tracks: readonly T[]): T[] => {
 };
 
 /** What was going on in a month, by its number. */
-export const activeIn = (tracks: readonly Track[], month: number, today: Month) =>
+export const activeIn = <Id extends string>(
+  tracks: readonly (Track & { id: Id })[],
+  month: number,
+  today: Month,
+): Id[] =>
   tracks
     .filter(({ spans }) =>
       spans.some(({ start, end }) => monthNumber(start) <= month && month <= monthNumber(end ?? today)),

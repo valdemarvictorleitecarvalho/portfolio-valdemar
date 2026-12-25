@@ -1,3 +1,4 @@
+import { progress, smoothstep } from '@/shared/lib/math';
 /** Where the parts of the section are, in pixels from the top of the window. */
 export type View = {
   viewport: number;
@@ -23,10 +24,6 @@ export type Moment = {
 /** Everything drawn, for whoever asked for no movement. */
 export const FINISHED: Moment = { settled: 1, written: 1, lens: 1, near: 1, far: 1 };
 
-const part = (value: number, from: number, to: number) =>
-  Math.min(1, Math.max(0, (value - from) / (to - from)));
-const smooth = (t: number) => t * t * (3 - 2 * t);
-
 /** The picture at a scroll position. The same position always gives the same one, on the way down and on the way up. */
 export function momentOf({ viewport, top, first, second }: View): Moment {
   /** How far up the window an edge has gone, from 0 at the bottom to 1 at the top. */
@@ -34,12 +31,14 @@ export function momentOf({ viewport, top, first, second }: View): Moment {
   const gone = -top / viewport;
   const gap = (second.top - first.bottom) / viewport;
   return {
-    settled: smooth(part(gone, 0.12, 0.5)),
-    written: part(gone, 0.25, 0.85),
-    lens: smooth(part(risen(first.top), 0.05, 0.35)) * (1 - smooth(part(risen(first.bottom), 0.2, 0.45))),
-    near: smooth(part(risen(first.top), 0.3, 0.7)),
+    settled: smoothstep(progress(gone, 0.12, 0.5)),
+    written: progress(gone, 0.25, 0.85),
+    lens:
+      smoothstep(progress(risen(first.top), 0.05, 0.35)) *
+      (1 - smoothstep(progress(risen(first.bottom), 0.2, 0.45))),
+    near: smoothstep(progress(risen(first.top), 0.3, 0.7)),
     // The second trip leaves once the first place is going away, and arrives with the second one.
-    far: smooth(part(risen(first.bottom), 0.4, 0.35 + gap)),
+    far: smoothstep(progress(risen(first.bottom), 0.4, 0.35 + gap)),
   };
 }
 

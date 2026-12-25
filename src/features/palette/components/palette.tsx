@@ -32,6 +32,8 @@ export default function Palette({ commands, commit, onAutofix, onClose }: Palett
   const chosen = found[active];
 
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** Whether the press began outside the box. A selection can begin in it and end outside. */
+  const onBackdrop = useRef(false);
 
   // A layout effect closes the dialog while it is still on the page, and only then the browser gives the focus back.
   useLayoutEffect(() => {
@@ -50,14 +52,9 @@ export default function Palette({ commands, commit, onAutofix, onClose }: Palett
 
   async function run(command: Command | undefined) {
     if (!command || answer !== null) return;
-    let said: Awaited<ReturnType<Command['run']>>;
-    try {
-      said = await command.run();
-    } catch (error) {
-      // A command that fails says why, and stays on screen.
-      return setAnswer((error as Error).message);
-    }
+    const said = await command.run();
     if (!said) return onClose();
+    if (typeof said === 'object') return setAnswer(said.say);
     setAnswer(said);
     clearTimeout(closing.current);
     closing.current = setTimeout(onClose, ANSWER);
@@ -87,13 +84,16 @@ export default function Palette({ commands, commit, onAutofix, onClose }: Palett
       className="palette"
       aria-label={text.label}
       onClose={onClose}
-      onClick={(event) => event.target === event.currentTarget && onClose()}
+      onPointerDown={(event) => {
+        onBackdrop.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => onBackdrop.current && event.target === event.currentTarget && onClose()}
     >
       <div className="palette-body">
         <input
           type="text"
           role="combobox"
-          aria-expanded="true"
+          aria-expanded={!(autofix || answer)}
           aria-controls={`${id}-list`}
           aria-activedescendant={chosen && `${id}-${chosen.id}`}
           aria-label={text.label}

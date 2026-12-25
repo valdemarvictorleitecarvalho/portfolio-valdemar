@@ -1,5 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
-import { enabledLocales, homeAddress, type Locale } from './locales.ts';
+import { enabledLocales } from './locales.ts';
+import { ABOUT_PAGE, addressOf, workPage } from './paths.ts';
 
 const PROJECTS = 'src/features/projects/data';
 
@@ -8,14 +9,7 @@ const projectsWithPage = () =>
   readdirSync(PROJECTS).filter((slug) => existsSync(`${PROJECTS}/${slug}/page.ts`));
 
 /** Pages of the site, without the language. Empty is the home. */
-export const pages = (): string[] => [
-  '',
-  ...projectsWithPage().map((slug) => `work/${slug}/`),
-  'about-this-site/',
-];
-
-/** Address of a page in a language. */
-export const addressOf = (page: string, locale: Locale) => `${homeAddress(locale)}${page}`;
+export const pages = (): string[] => ['', ...projectsWithPage().map(workPage), ABOUT_PAGE];
 
 /** Every address of the site, in every enabled language. */
 export const addresses = () =>

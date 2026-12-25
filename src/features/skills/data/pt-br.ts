@@ -1,5 +1,6 @@
 import type { SkillsText } from '../model/skills-text';
 
+/** Words of the skills map in Portuguese. */
 export const ptBr: SkillsText = {
   heading: 'Mapa de habilidades',
   ems: 11.4,

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { enabledLocales, homeAddress, locales } from '@/config/locales';
+import { ABOUT_PAGE, workPage } from '@/config/paths';
 import { owner } from '@/config/site';
 import { useEmail } from '@/features/contact';
 import { chooseLocale, localizedPath, useLocale } from '@/features/i18n';
@@ -40,9 +41,9 @@ export function SitePalette({ projects, commit }: { projects: readonly ProjectEn
       goTo('skills', text.skills, `${home}#skills`),
       goTo('contact', header.contact, `${home}#contact`),
       ...projects.map(({ slug, title, hasPage }) =>
-        goTo(slug, title, hasPage ? `${home}work/${slug}/` : `${home}#${slug}`, text.project),
+        goTo(slug, title, hasPage ? `${home}${workPage(slug)}` : `${home}#${slug}`, text.project),
       ),
-      goTo('about', footer.about, `${home}about-this-site/`),
+      goTo('about', footer.about, `${home}${ABOUT_PAGE}`),
       {
         id: 'theme',
         label: text.theme,
@@ -60,7 +61,7 @@ export function SitePalette({ projects, commit }: { projects: readonly ProjectEn
           try {
             await navigator.clipboard.writeText(email ?? '');
           } catch {
-            throw new Error(email ?? '');
+            return { say: email ?? '', stay: true };
           }
           return contact.copied;
         },

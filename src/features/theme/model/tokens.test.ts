@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { themeColors } from '@/features/theme';
+import { themeColors } from './theme';
 
 const css = readFileSync('src/shared/design/tokens.css', 'utf8');
 const colours = (selector: RegExp) => {

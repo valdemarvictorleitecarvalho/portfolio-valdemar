@@ -11,6 +11,7 @@ export type View = {
   step: number;
 };
 
+/** Holds the time outside React, so a new frame does not render any component. */
 export type Clock = {
   get: () => Moment;
   /** The same object until something in it changes, as React asks for. */

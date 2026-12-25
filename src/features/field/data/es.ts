@@ -1,5 +1,6 @@
 import type { FieldText } from '../model/field-text';
 
+/** Words of the section of the trips in Spanish. */
 export const es: FieldText = {
   heading: 'Sobre el terreno',
   ems: 8.91,

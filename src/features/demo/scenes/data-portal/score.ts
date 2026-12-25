@@ -41,12 +41,14 @@ export const MOMENT = {
   leave: 19.2,
 } as const;
 
+/** How long it lasts, where each step starts and where the visitor can press. */
 export const score: Score = {
   duration: 20.8,
   steps: Object.values(STEPS),
   presses: (Object.keys(PRESS) as Press[]).map((name) => ({ at: PRESS[name], open: OPEN[name] })),
 };
 
+/** Shared with the view, which places its parts through the same window and camera. */
 export const appWindow = createWindow({
   wide: {
     margin: track(NO_MARGIN, [
@@ -98,6 +100,7 @@ const handAt = track(away, [
   [16.9, 1, middleOf(places.back)],
   [18.8, 1, { x: 1330, y: 760 }],
 ]);
+/** The pointer on the stage, so it follows the window and the camera. */
 export const pointerAt = (layout: Layout, now: number) => toStage(layout, now, handAt(now));
 
 /**
@@ -109,10 +112,14 @@ export const STOPS = [
   { at: PRESS.row + 0.2, name: 'fact_sales_daily' },
   { at: MOMENT.answers[0], name: 'sales_readers' },
 ] as const;
+/** Left, top and distance between the stops, in pixels of the stage. */
 export const ROUTE = { x: 38, top: 480, gap: 62 };
 
+/** Taken from the moments above, so the words cannot miss a step. */
 export type Step = keyof typeof STEPS;
+/** The explanations of this demonstration. */
 export type NoteName = 'start' | 'search' | 'table' | 'group' | 'agent';
+/** What has to be written in every language for this demonstration. */
 export type Words = DemoWords<Step, Press, NoteName>;
 
 const NOTES: Record<NoteName, { from: number; until: number; target: Point; tall: Point }> = {
@@ -145,4 +152,5 @@ function sceneFor(layout: Layout): Scene<NoteName> {
   };
 }
 
+/** Built once for each layout, because the places differ on a phone. */
 export const scenes: Record<Layout, Scene<NoteName>> = { wide: sceneFor('wide'), tall: sceneFor('tall') };

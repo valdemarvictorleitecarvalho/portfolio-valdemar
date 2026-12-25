@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react';
 import { readPreference, savePreference } from '@/shared/lib/storage';
 
 const KEY = 'stage';
@@ -18,9 +17,8 @@ export function toggleStillness(): void {
   for (const listener of listeners) listener();
 }
 
-const subscribe = (listener: () => void) => {
+/** Calls `listener` when the visitor stops or resumes the movement. Returns how to stop listening. */
+export const subscribeToStillness = (listener: () => void) => {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 };
-
-export const useStillness = () => useSyncExternalStore(subscribe, isStill, () => false);

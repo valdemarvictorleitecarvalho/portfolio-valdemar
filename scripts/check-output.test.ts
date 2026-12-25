@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gapsIn, scriptsOf, secretsIn } from './check-output';
+import { gapsIn, scriptsOf, secretsIn, weightProblem } from './check-output';
 
 const email = 'someone@example.com';
 
@@ -47,5 +47,21 @@ describe('gapsIn', () => {
   it('finds what is missing, and a language that is not enabled (CA8)', () => {
     expect(gapsIn('<title>Home</title>', [])).toContain('0 of canonical');
     expect(gapsIn(page(['en', 'es', 'x-default']), ['en'])).toEqual(['hreflang en, es, x-default']);
+  });
+});
+
+describe('weightProblem', () => {
+  it('accepts a home inside the budget', () => {
+    expect(weightProblem(2, 100 * 1024)).toBeUndefined();
+  });
+
+  it('says how much over the budget the home is', () => {
+    expect(weightProblem(2, 151 * 1024)).toBe(
+      'The home loads 151.0 KB of JavaScript, over the 150.0 KB budget.',
+    );
+  });
+
+  it('does not take a home where no script was found for a light one', () => {
+    expect(weightProblem(0, 0)).toBe('The home has no script that could be weighed.');
   });
 });

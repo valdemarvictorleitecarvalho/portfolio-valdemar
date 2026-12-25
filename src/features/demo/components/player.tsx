@@ -118,7 +118,7 @@ export function Player({ slug, title, text, covers, demo }: PlayerProps) {
             ref={spot}
             type="button"
             className="demo-spot"
-            aria-label={instruction}
+            aria-label={instruction ?? fill(controls.label, { title })}
             aria-disabled={!place}
             tabIndex={place ? undefined : -1}
             style={place && boxed(place.area)}
@@ -153,6 +153,7 @@ export function Player({ slug, title, text, covers, demo }: PlayerProps) {
           type="button"
           className="demo-pause press"
           aria-label={action}
+          disabled={!ready}
           onClick={() => clock.change((moment) => toggle(score, moment))}
         >
           <Icon name={icon} />
@@ -164,11 +165,13 @@ export function Player({ slug, title, text, covers, demo }: PlayerProps) {
           curve={curve}
           steps={names.steps.map((name) => words.steps[name] ?? '')}
           label={controls.time}
+          disabled={!ready}
         />
         <button
           ref={driver}
           type="button"
           className="demo-driver"
+          disabled={!ready}
           onClick={() => (visitor ? clock.change(watch) : use())}
         >
           {/* Both share one place, so the line never changes its length. */}

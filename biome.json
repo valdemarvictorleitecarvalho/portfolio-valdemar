@@ -8,6 +8,7 @@
   "linter": {
     "rules": {
       "preset": "recommended",
+      "suspicious": { "noImportCycles": "error" },
       "style": {
         "noRestrictedImports": {
           "level": "error",
@@ -22,5 +23,48 @@
         }
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/shared/**", "src/config/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/features/**", "@/app/**"],
+                    "message": "Shared code and configuration know no feature and no page."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/features/*/**", "!@/features/*/index.server"],
+                    "message": "Import a feature through its index.ts. Its internals are private."
+                  },
+                  { "group": ["@/app/**"], "message": "A feature does not know the pages that use it." }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

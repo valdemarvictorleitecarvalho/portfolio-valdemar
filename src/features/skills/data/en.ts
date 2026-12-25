@@ -1,5 +1,6 @@
 import type { SkillsText } from '../model/skills-text';
 
+/** Words of the skills map in English. */
 export const en: SkillsText = {
   heading: 'Skills map',
   ems: 5.62,

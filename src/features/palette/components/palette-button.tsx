@@ -1,11 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { type ComponentType, useEffect, useState } from 'react';
 import { useLocale } from '@/features/i18n';
 import { Icon } from '@/shared/ui/icon';
 import type { Command } from '../model/commands';
+import type Palette from './palette';
 
 // It stays out of the first load. The browser gets it when it is idle, so what is typed right after the keys is not lost.
-const load = () => import('./palette');
-const Palette = lazy(load);
+// Without `lazy` on purpose: a part that does not arrive, offline or after a new deploy, would replace the whole page.
+const load = () => import('./palette').then((module) => module.default);
 
 type PaletteButtonProps = {
   commands: readonly Command[];
@@ -17,10 +18,21 @@ type PaletteButtonProps = {
 export function PaletteButton(props: PaletteButtonProps) {
   const { palette: text } = useLocale().messages;
   const [open, setOpen] = useState(false);
+  const [Loaded, setLoaded] = useState<ComponentType<Parameters<typeof Palette>[0]> | null>(null);
+
+  useEffect(() => {
+    if (!open || Loaded) return;
+    load().then(
+      (component) => setLoaded(() => component),
+      // Closed again, so that the next press tries again.
+      () => setOpen(false),
+    );
+  }, [open, Loaded]);
 
   useEffect(() => {
     const whenIdle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 2000));
-    whenIdle(() => void load());
+    // A failure here shows on the first press, which tries again.
+    whenIdle(() => load().catch(() => {}));
   }, []);
 
   useEffect(() => {
@@ -33,7 +45,7 @@ export function PaletteButton(props: PaletteButtonProps) {
       )
         return;
       event.preventDefault();
-      setOpen((wasOpen) => !wasOpen);
+      if (!event.repeat) setOpen((wasOpen) => !wasOpen);
     };
     addEventListener('keydown', onKeyDown);
     return () => removeEventListener('keydown', onKeyDown);
@@ -52,11 +64,7 @@ export function PaletteButton(props: PaletteButtonProps) {
       >
         <Icon name="magnifyingGlass" />
       </button>
-      {open && (
-        <Suspense>
-          <Palette {...props} onClose={() => setOpen(false)} />
-        </Suspense>
-      )}
+      {open && Loaded && <Loaded {...props} onClose={() => setOpen(false)} />}
     </>
   );
 }

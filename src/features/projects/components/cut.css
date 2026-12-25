@@ -339,8 +339,10 @@
   color: var(--color-muted);
 }
 
-.bench-memory button:hover {
-  border-color: var(--color-control);
+@media (hover: hover) {
+  .bench-memory button:hover {
+    border-color: var(--color-control);
+  }
 }
 
 .bench-memory button[data-on] {

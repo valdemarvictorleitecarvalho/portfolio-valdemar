@@ -1,7 +1,6 @@
 import { type RefObject, useEffect } from 'react';
+import { clamp } from './math';
 import { useReducedMotion } from './motion';
-
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /** Where on the screen the pen draws, as a fraction of its height. Above it everything is finished. */
 const NIB = 0.72;

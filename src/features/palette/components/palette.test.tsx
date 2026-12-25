@@ -1,9 +1,11 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderPage } from '../../../../tests/render-page';
+import type { Said } from '../model/commands';
 import Palette from './palette';
 
-const [go, copy, onAutofix, onClose] = [vi.fn(), vi.fn(() => 'Copied'), vi.fn(), vi.fn()];
+const [go, onAutofix, onClose] = [vi.fn(), vi.fn(), vi.fn()];
+const copy = vi.fn((): Said => 'Copied');
 const commands = [
   { id: 'work', label: 'Work', group: 'Go to', run: () => void go('work') },
   { id: 'contact', label: 'Contact', group: 'Go to', run: () => void go('contact') },
@@ -44,6 +46,12 @@ describe('Palette', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('says that the list is closed while an answer takes its place', () => {
+    expect(box()).toHaveAttribute('aria-expanded', 'true');
+    type('/autofix');
+    expect(box()).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('answers /autofix with a plan, and Enter applies it', async () => {
     type('/autofix');
     expect(screen.getByRole('status')).toHaveTextContent('Auto-fix plan for 0123456');
@@ -64,11 +72,9 @@ describe('Palette', () => {
     vi.useRealTimers();
   });
 
-  it('stays open with the reason when a command fails, so it can be read and copied', async () => {
+  it('stays open when a command asks to, so that its answer can be read and copied', async () => {
     vi.useFakeTimers();
-    copy.mockImplementationOnce(() => {
-      throw new Error('me@example.com');
-    });
+    copy.mockImplementationOnce(() => ({ say: 'me@example.com', stay: true }));
     type('copy');
     await key('Enter');
     vi.runAllTimers();

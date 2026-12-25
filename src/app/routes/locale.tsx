@@ -10,6 +10,7 @@ import { SiteHeader } from '../site-header';
 import { SitePalette } from '../site-palette';
 import type { Route } from './+types/locale';
 
+/** What every page of one language shares, as the header and the palette need it. */
 export function loader({ url }: Route.LoaderArgs) {
   // Not request.url: that one is the raw data address, such as /pt-br.data, which hides the language.
   const locale = localeFromPath(url.pathname);
