@@ -18,7 +18,7 @@ function endOf(text: HTMLElement): Point {
 }
 
 /** What the visitor has to do, next to the same mark that is on the app. */
-export function Instruction({ kind, children }: { kind: MarkKind; children: ReactNode }) {
+export function Instruction({ kind, children }: Readonly<{ kind: MarkKind; children: ReactNode }>) {
   return (
     <span className="demo-instruction">
       <span className="demo-legend">

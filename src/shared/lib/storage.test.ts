@@ -10,7 +10,9 @@ describe('preferences', () => {
     localStorage.clear();
     sessionStorage.clear();
   });
-  afterEach(() => void vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
   it('saves, reads and forgets', () => {
     savePreference('key', 'value');

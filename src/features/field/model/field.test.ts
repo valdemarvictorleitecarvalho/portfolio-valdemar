@@ -33,7 +33,9 @@ describe('fieldFor', () => {
   it.each(enabledLocales)('shows every photo once, with its files, in %s', (locale) => {
     const shown = fieldFor(locale).stops.flatMap((stop) => stop.photos);
 
-    expect(shown.map(({ name }) => name).sort()).toEqual(Object.keys(photos).sort());
+    expect(shown.map(({ name }) => name).toSorted((a, b) => a.localeCompare(b))).toEqual(
+      Object.keys(photos).toSorted((a, b) => a.localeCompare(b)),
+    );
     for (const { src, srcSet, alt, caption } of shown) {
       expect(src).toContain('.avif');
       expect(srcSet.split(', ')).toHaveLength(3);
@@ -53,6 +55,8 @@ describe('fieldFor', () => {
   });
 
   it('has every photo in characters', () => {
-    expect(Object.keys(prints).sort()).toEqual(Object.keys(photos).sort());
+    expect(Object.keys(prints).toSorted((a, b) => a.localeCompare(b))).toEqual(
+      Object.keys(photos).toSorted((a, b) => a.localeCompare(b)),
+    );
   });
 });

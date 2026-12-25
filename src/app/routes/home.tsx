@@ -49,7 +49,7 @@ export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
 }
 
 /** Home page. */
-export default function Home({ loaderData }: Pick<Route.ComponentProps, 'loaderData'>) {
+export default function Home({ loaderData }: Readonly<Pick<Route.ComponentProps, 'loaderData'>>) {
   const { home } = useLocale().messages;
   const { build } = usePageContext();
 

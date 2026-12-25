@@ -17,7 +17,7 @@ function Line({ text }: { text: string }) {
 }
 
 /** An answer of the agent: paragraphs, and one list. */
-export function AgentAnswer({ text }: { text: string }) {
+export function AgentAnswer({ text }: Readonly<{ text: string }>) {
   const lines = text.split('\n').filter(Boolean);
   const first = lines.findIndex((line) => line.startsWith('- '));
   const items = lines.filter((line) => line.startsWith('- '));

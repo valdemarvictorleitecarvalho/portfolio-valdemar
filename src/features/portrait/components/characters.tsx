@@ -19,7 +19,7 @@ type CharactersProps = {
 };
 
 /** Writes a picture in characters, in the size of its box and in the ink of the theme. */
-export function Characters({ picture, className, alt }: CharactersProps) {
+export function Characters({ picture, className, alt }: Readonly<CharactersProps>) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

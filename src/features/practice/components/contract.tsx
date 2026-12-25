@@ -17,7 +17,7 @@ const withCode = (text: string) =>
   );
 
 /** The contract between the two sides, and what became of each thing that was proposed for it. */
-export function Contract({ text }: { text: PracticeText['contract'] }) {
+export function Contract({ text }: Readonly<{ text: PracticeText['contract'] }>) {
   const list = useRef<HTMLUListElement>(null);
   usePen(list, drawnAcross, (element) => ({
     paint: (amount) => element.style.setProperty('--drawn', `${amount}`),

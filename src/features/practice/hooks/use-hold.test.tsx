@@ -20,7 +20,7 @@ const askForLessMovement = () =>
     Object.assign(new EventTarget(), { matches: media.includes('reduce'), media }),
   );
 
-function Held({ done }: { done: () => void }) {
+function Held({ done }: Readonly<{ done: () => void }>) {
   const drawing = useRef<HTMLDivElement>(null);
   const hold = useHold(drawing, done);
   return (

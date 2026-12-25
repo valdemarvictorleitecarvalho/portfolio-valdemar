@@ -90,12 +90,12 @@ function imagesOf(slug: string, name: string, images: ProjectSource['images']) {
   };
   const widthsOf = (kind: string) =>
     Object.keys(images)
-      .map((file) => file.match(/^(.+)\.(\d+)\.avif$/))
+      .map((file) => /^(.+)\.(\d+)\.avif$/.exec(file))
       .filter((match) => match?.[1] === kind)
       .map((match) => Number(match?.[2]));
   const listOf = (files: [width: number, suffix: string][]) =>
     files
-      .sort(([a], [b]) => a - b)
+      .toSorted(([a], [b]) => a - b)
       .map(([width, suffix]) => `${imageOf(suffix)} ${width}w`)
       .join(', ');
   const sizes = widthsOf(name).sort((a, b) => a - b);

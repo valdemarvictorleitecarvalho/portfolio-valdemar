@@ -12,7 +12,7 @@ type MergeProps = {
 };
 
 /** The end of the branch. It returns to the main one while the button is held. */
-export function Merge({ text, merged, onMerge, children }: MergeProps) {
+export function Merge({ text, merged, onMerge, children }: Readonly<MergeProps>) {
   const drawing = useRef<HTMLDivElement>(null);
   const hold = useHold(drawing, onMerge);
   const status = useRef<HTMLParagraphElement>(null);

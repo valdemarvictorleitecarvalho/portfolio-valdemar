@@ -4,7 +4,7 @@ import { type BuildInfo, useBuildNote } from '@/features/build-info';
  * The build note lettered along the orbit, like a note on a drawing. It is a decoration: the footer says the
  * same as text.
  */
-export function OrbitNote({ build }: { build: BuildInfo }) {
+export function OrbitNote({ build }: Readonly<{ build: BuildInfo }>) {
   const { built, clock } = useBuildNote(build);
   const line = (
     <textPath href="#orbit-note-path">

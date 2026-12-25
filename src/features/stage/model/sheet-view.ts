@@ -109,7 +109,8 @@ export function placeSheet(sheet: SheetView, moment: SheetMoment) {
   root.style.pointerEvents = pose.opacity > 0.3 ? 'auto' : 'none';
   root.style.transform = transformOf(placed);
   const stageLayer = LAYER[upright ? 'upright' : 'wide'][slot] ?? LAYER.before;
-  root.style.zIndex = `${onStage ? stageLayer : inFront ? LAYER.before : LAYER.behind}`;
+  const orbitLayer = inFront ? LAYER.before : LAYER.behind;
+  root.style.zIndex = `${onStage ? stageLayer : orbitLayer}`;
 
   const seenThrough = lensOnSheet(placed, lens, radius);
   const { x, y, radiusX, radiusY } = seenThrough;
@@ -118,7 +119,8 @@ export function placeSheet(sheet: SheetView, moment: SheetMoment) {
     ? `ellipse(${radiusX}px ${radiusY}px at ${centre})`
     : CLOSED;
   const finished = reveal >= 1;
-  real.style.clipPath = finished ? 'none' : reveal > 0 ? `inset(0 ${(1 - reveal) * 100}% 0 0)` : opening;
+  const covered = reveal > 0 ? `inset(0 ${(1 - reveal) * 100}% 0 0)` : opening;
+  real.style.clipPath = finished ? 'none' : covered;
   pen.style.opacity = reveal > 0 && !finished ? '1' : '0';
   pen.style.transform = `translateX(${reveal * sheet.layout}px)`;
 

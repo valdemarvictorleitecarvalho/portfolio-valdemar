@@ -30,7 +30,7 @@ export const links: Route.LinksFunction = () => [
 const headScript = `${localeScript(enabledLocales)};${themeScript}`;
 
 /** The HTML document shared by every page, prerendered at build time. */
-export function Layout({ children }: { children: ReactNode }) {
+export function Layout({ children }: Readonly<{ children: ReactNode }>) {
   const { lang } = locales[localeFromPath(useLocation().pathname)];
   return (
     // The head script sets data-theme before React runs, so the attribute differs from the HTML on purpose.

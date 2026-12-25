@@ -2,7 +2,7 @@ import type { Project } from '../model/project';
 import { ProjectText } from './project-text';
 
 /** Plain list of projects. It is the whole experience without JavaScript or with reduced motion. */
-export function ProjectList({ projects }: { projects: Project[] }) {
+export function ProjectList({ projects }: Readonly<{ projects: Project[] }>) {
   return (
     <div className="grid gap-24">
       {projects.map((project) => (

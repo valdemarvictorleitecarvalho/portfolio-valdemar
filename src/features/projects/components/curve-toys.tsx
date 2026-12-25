@@ -9,7 +9,7 @@ import './curve.css';
 const LATEST = 12;
 
 /** The ratio that the person types, for the day or for each meal. Nothing here fills it in. */
-function RatioToy({ curve }: { curve: Curve }) {
+function RatioToy({ curve }: Readonly<{ curve: Curve }>) {
   const { toys } = curve.words;
   const [byMeal, setByMeal] = useState(false);
   return (
@@ -39,7 +39,7 @@ function RatioToy({ curve }: { curve: Curve }) {
 }
 
 /** Which of the three readings the home shows. */
-function SourceToy({ curve }: { curve: Curve }) {
+function SourceToy({ curve }: Readonly<{ curve: Curve }>) {
   const { toys } = curve.words;
   const [minutes, setMinutes] = useState(3);
   const [off, setOff] = useState(false);
@@ -80,7 +80,7 @@ function SourceToy({ curve }: { curve: Curve }) {
 }
 
 /** The pantry, every recipe of the database and the ones that reach the phone. */
-function PantryToy({ curve }: { curve: Curve }) {
+function PantryToy({ curve }: Readonly<{ curve: Curve }>) {
   const { toys } = curve.words;
   const [have, setHave] = useState<ReadonlySet<string>>(new Set(curve.have));
   const { bank, phone } = cook(curve.recipes, have);

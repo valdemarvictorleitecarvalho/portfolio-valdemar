@@ -52,11 +52,13 @@ const centred = (layout: Layout) => ({
 });
 
 /** The line of the day as a path, with one point for each few pixels. */
-const pathOf = (layout: Layout) =>
-  `M${Array.from({ length: DAY.length / 6 + 1 }, (_, i) => `${i * 6} ${levelOf(layout, glucose(i * 6)).toFixed(1)}`).join('L')}`;
+const pathOf = (layout: Layout) => {
+  const pointAt = (minute: number) => `${minute} ${levelOf(layout, glucose(minute)).toFixed(1)}`;
+  return `M${Array.from({ length: DAY.length / 6 + 1 }, (_, i) => pointAt(i * 6)).join('L')}`;
+};
 
 /** The day of the person, behind the phone. The pen draws it, and it only goes on when something happens. */
-function Day({ layout }: { layout: Layout }) {
+function Day({ layout }: Readonly<{ layout: Layout }>) {
   const line = useRef<SVGSVGElement>(null);
   const value = useRef<HTMLSpanElement>(null);
   const { height } = SIZE[layout];
@@ -109,7 +111,7 @@ function Day({ layout }: { layout: Layout }) {
 }
 
 /** A page of the app. It comes in from the side, as when a person goes to it. */
-function Page({ show, children }: { show: readonly [number, number?]; children: ReactNode }) {
+function Page({ show, children }: Readonly<{ show: readonly [number, number?]; children: ReactNode }>) {
   return (
     <Layer
       className="demo-page"
@@ -127,11 +129,11 @@ function Stroke({
   rect,
   show,
   stays = false,
-}: {
+}: Readonly<{
   rect: Rect;
   show: readonly [number, number];
   stays?: boolean;
-}) {
+}>) {
   return (
     <Layer
       className="demo-stroke"
@@ -214,7 +216,7 @@ const COVERS: { i: number; show: [number, number?][] }[] = [
 ];
 
 /** TiaBete is one day in one line. The pen never lifts from it, and everything moves along a soft curve. */
-function View({ layout, covers }: ViewProps) {
+function View({ layout, covers }: Readonly<ViewProps>) {
   const box = centred(layout);
   return (
     <>

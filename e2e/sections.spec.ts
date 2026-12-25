@@ -84,7 +84,7 @@ test('the scroll brings the red line to today, and leaves it where the visitor p
   const chosen = await line.inputValue();
   await goTo(0.7);
   await page.waitForTimeout(200);
-  expect(await line.inputValue()).toBe(chosen);
+  await expect(line).toHaveValue(chosen);
 });
 
 for (const width of [320, 1024, 1440]) {

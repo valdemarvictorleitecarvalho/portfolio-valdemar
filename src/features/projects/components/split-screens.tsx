@@ -9,7 +9,7 @@ type SplitScreensProps = {
 };
 
 /** Two screens of the app in one frame, with the blade between them. The reader moves it. */
-export function SplitScreens({ left, right, words }: SplitScreensProps) {
+export function SplitScreens({ left, right, words }: Readonly<SplitScreensProps>) {
   return (
     <figure className="split">
       <div className="split-frame">

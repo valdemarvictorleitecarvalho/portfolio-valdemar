@@ -4,7 +4,7 @@ import { bladeDrawn } from '../model/cut';
 import './cut.css';
 
 /** A title that the blade goes through: it leaves the first line in two halves. */
-export function BladeTitle({ children }: { children: string }) {
+export function BladeTitle({ children }: Readonly<{ children: string }>) {
   const title = useRef<HTMLHeadingElement>(null);
   usePen(title, bladeDrawn, (element) => ({
     paint: (amount) => element.style.setProperty('--cut', `${amount}`),

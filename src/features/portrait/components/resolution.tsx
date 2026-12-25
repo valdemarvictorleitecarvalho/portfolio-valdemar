@@ -14,7 +14,7 @@ type ResolutionProps = {
 };
 
 /** The face with as many characters as the visitor wants, from a few dozen to all of them. */
-export function Resolution({ alt, columns, className }: ResolutionProps) {
+export function Resolution({ alt, columns, className }: Readonly<ResolutionProps>) {
   const picture = useMemo(() => coarsen(desktop, columns), [columns]);
   return <Characters picture={picture} alt={alt} {...(className && { className })} />;
 }

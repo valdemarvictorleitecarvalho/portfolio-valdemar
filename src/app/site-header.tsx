@@ -5,7 +5,7 @@ import { LanguageMenu, localeFromPath, localizedPath, useLocale } from '@/featur
 import { ThemeToggle } from '@/features/theme';
 
 /** Header of every page. It fades into the page instead of drawing a bar over the stage. */
-export function SiteHeader({ children }: { children?: ReactNode }) {
+export function SiteHeader({ children }: Readonly<{ children?: ReactNode }>) {
   const { messages } = useLocale();
   const home = localizedPath('/', localeFromPath(useLocation().pathname));
 

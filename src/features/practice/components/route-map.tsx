@@ -3,7 +3,7 @@ import type { PracticeText } from '../model/practice-text';
 import { STEPS, stepAnchor, TEAM, withTeam } from '../model/route';
 
 /** The whole process at a glance: the branch with one commit for each step, and the second line of the team. */
-export function RouteMap({ text }: { text: PracticeText }) {
+export function RouteMap({ text }: Readonly<{ text: PracticeText }>) {
   return (
     <nav className="route" aria-label={text.route}>
       <p className="route-ends" aria-hidden="true" translate="no">

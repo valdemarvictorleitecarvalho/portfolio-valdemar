@@ -24,7 +24,7 @@ type PlayerProps = {
 };
 
 /** The stage of a demonstration and its controls. It knows nothing about the project: the rest comes in `demo`. */
-export function Player({ slug, title, text, covers, demo }: PlayerProps) {
+export function Player({ slug, title, text, covers, demo }: Readonly<PlayerProps>) {
   const { controls, words } = text;
   const { scenes, names, kind, curve, images, View } = demo;
   const layout = useLayout();
@@ -67,11 +67,8 @@ export function Player({ slug, title, text, covers, demo }: PlayerProps) {
   }, [view.over]);
 
   const use = () => clock.change((moment) => take(score, moment));
-  const [icon, action] = view.over
-    ? (['again', controls.again] as const)
-    : view.playing
-      ? (['pause', controls.pause] as const)
-      : (['play', controls.play] as const);
+  const running = view.playing ? (['pause', controls.pause] as const) : (['play', controls.play] as const);
+  const [icon, action] = view.over ? (['again', controls.again] as const) : running;
 
   return (
     <ClockContext value={clock}>

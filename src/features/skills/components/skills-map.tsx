@@ -6,16 +6,28 @@ import { type LineId, lines, type StationId, stations } from '../data/map';
 import { laneAt, linesAt, MAP, marks, routeOf } from '../model/routes';
 import type { SkillsText } from '../model/skills-text';
 
+/** Which side of the drawing a name leans on, when its station is too close to it to stay centred. */
+function anchorOf(x: number) {
+  if (x < 40) return 'start';
+  return x > 1050 ? 'end' : undefined;
+}
+
+/** Where the name of a station hangs from: the edge that it leans on, or the station. */
+function edgeOf(x: number) {
+  if (x < 40) return 0;
+  return x > 1050 ? MAP.width : x;
+}
+
 /** The whole network. The chosen line is drawn over it in red, from its first stop to its last. */
 function Network({
   chosen,
   pointed,
   onPoint,
-}: {
+}: Readonly<{
   chosen: LineId;
   pointed: StationId | null;
   onPoint: (station: StationId | null) => void;
-}) {
+}>) {
   const line = lines.find(({ id }) => id === chosen);
   const stops: readonly StationId[] = line?.stops.map(([station]) => station) ?? [];
   const viewBox = `0 0 ${MAP.width} ${MAP.height}`;
@@ -51,12 +63,12 @@ function Network({
           <span
             key={id}
             className="map-name"
-            data-anchor={x < 40 ? 'start' : x > 1050 ? 'end' : undefined}
+            data-anchor={anchorOf(x)}
             data-on={stops.includes(id) || undefined}
             data-pointed={id === pointed || undefined}
             style={
               {
-                left: `${((x < 40 ? 0 : x > 1050 ? MAP.width : x) / MAP.width) * 100}%`,
+                left: `${(edgeOf(x) / MAP.width) * 100}%`,
                 top: `${(labelY / MAP.height) * 100}%`,
               } as CSSProperties
             }
@@ -72,7 +84,7 @@ function Network({
 }
 
 /** Which tools I used to build what, as a map of lines and stops. On a phone it shows one line at a time. */
-export function SkillsMap({ text }: { text: SkillsText }) {
+export function SkillsMap({ text }: Readonly<{ text: SkillsText }>) {
   const [chosen, setChosen] = useState<LineId>('vsentinel');
   const [pointed, setPointed] = useState<StationId | null>(null);
   const line = lines.find(({ id }) => id === chosen);

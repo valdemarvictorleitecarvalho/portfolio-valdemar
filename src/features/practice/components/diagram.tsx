@@ -21,7 +21,7 @@ type DiagramProps = {
  * Pieces of a system and what knows what. The words are HTML over the lines, so they keep their size when the drawing
  * changes its own, and each piece moves with `transform` alone.
  */
-export function Diagram({ pieces, places, wires, marked = 0, children }: DiagramProps) {
+export function Diagram({ pieces, places, wires, marked = 0, children }: Readonly<DiagramProps>) {
   return (
     <div className="diagram">
       <div className="diagram-room">

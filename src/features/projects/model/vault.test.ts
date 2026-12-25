@@ -66,7 +66,7 @@ describe('seat', () => {
       sizes[group] = (sizes[group] ?? 0) + 1;
       taken.add(`${group}:${place}`);
     }
-    expect([...new Set(sizes)].sort()).toEqual([4, 5]);
+    expect([...new Set(sizes)].sort((a, b) => a - b)).toEqual([4, 5]);
     expect(taken.size).toBe(1109);
   });
 });

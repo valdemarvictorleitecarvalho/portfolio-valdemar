@@ -12,7 +12,7 @@ type PageMetaProps = {
 };
 
 /** Everything about a page that search engines and shared links read. React moves these tags to the head. */
-export function PageMeta({ title, description, person }: PageMetaProps) {
+export function PageMeta({ title, description, person }: Readonly<PageMetaProps>) {
   const { locale } = useLocale();
   const { site } = usePageContext();
   const { pathname } = useLocation();

@@ -4,7 +4,7 @@ import type { PracticeText } from '../model/practice-text';
 import { Diagram } from './diagram';
 
 /** The drawing that convinced the team: the visitor drags the page that did everything into its parts. */
-export function Refactor({ text }: { text: PracticeText['refactor'] }) {
+export function Refactor({ text }: Readonly<{ text: PracticeText['refactor'] }>) {
   // It starts tangled, which is what there was before the drawing.
   const [moment, setMoment] = useState(0);
   const { places, links } = untangled(moment);

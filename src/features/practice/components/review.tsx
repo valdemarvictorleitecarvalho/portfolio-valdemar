@@ -14,12 +14,13 @@ const DIFF = [
 const AT = { idle: -0.4, broken: 1, fixed: 4 } as const;
 
 /** The review by a person, and the gates that a commit goes through before it. */
-export function Review({ text }: { text: PracticeText['review'] }) {
+export function Review({ text }: Readonly<{ text: PracticeText['review'] }>) {
   const [found, setFound] = useState(0);
   const [sent, setSent] = useState<keyof typeof AT>('idle');
   const all = text.findings.length;
   const said = { idle: text.idle, broken: text.stopped, fixed: text.passed }[sent];
 
+  const goOn = found === all ? text.again : text.next;
   return (
     <div className="review">
       <pre className="diff" translate="no">
@@ -51,7 +52,7 @@ export function Review({ text }: { text: PracticeText['review'] }) {
         className="word press needs-script"
         onClick={() => setFound((found + 1) % (all + 1))}
       >
-        {found === 0 ? text.start : found === all ? text.again : text.next}
+        {found === 0 ? text.start : goOn}
       </button>
       <div className="gates" style={{ '--at': AT[sent] } as CSSProperties}>
         <span className="gates-commit" aria-hidden="true" />

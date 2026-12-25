@@ -3,6 +3,10 @@ import type { Point } from '@/shared/lib/projection';
 import { easeOut, ramp } from '../model/timing';
 import { at, useFrame } from './layer';
 
+/** How far down the button is around a press: it goes down before it and comes back after. */
+const pressedAt = (now: number, press: number) =>
+  now < press ? ramp(now, press - 0.08, 0.08) : 1 - ramp(now, press, 0.16);
+
 /** How long the ring of a press is there. */
 const RING = 0.42;
 
@@ -15,15 +19,14 @@ type PointerProps = {
 };
 
 /** The hand that uses the app while nobody else does. */
-export function Pointer({ place, presses, finger = false }: PointerProps) {
+export function Pointer({ place, presses, finger = false }: Readonly<PointerProps>) {
   const root = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLSpanElement>(null);
   useFrame((now) => {
     if (!root.current || !ring.current) return;
     const { x, y } = place(now);
     const press = presses.find((moment) => now >= moment - 0.08 && now < moment + RING);
-    const down =
-      press === undefined ? 0 : now < press ? ramp(now, press - 0.08, 0.08) : 1 - ramp(now, press, 0.16);
+    const down = press === undefined ? 0 : pressedAt(now, press);
     root.current.style.transform = at(x, y, 1 - down * (finger ? 0.24 : 0.14));
     const opened = press === undefined || now < press ? 0 : ramp(now, press, RING, easeOut);
     ring.current.style.opacity = opened ? `${1 - opened}` : '0';

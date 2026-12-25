@@ -29,7 +29,7 @@ const LINES_TODAY = 7;
 const at = (start: number, length = 0) => ({ '--start': start, '--length': length }) as CSSProperties;
 
 /** A stretch of time, written with the name of what filled it. */
-function Stretch({ name, piece, lines }: { name: string; piece: Piece; lines: number }) {
+function Stretch({ name, piece, lines }: Readonly<{ name: string; piece: Piece; lines: number }>) {
   const { words, stirred } = lettering(name, piece.length, lines, piece.ahead);
   return (
     <span
@@ -52,7 +52,7 @@ function Stretch({ name, piece, lines }: { name: string; piece: Piece; lines: nu
  * The name of the section and the years below it, both filled by the same red line. The line is a native range input,
  * so it can be dragged, touched and moved with the arrows, and it reads out what was going on.
  */
-export function Timeline({ root, text, today, month, active, onMonth, onReach }: TimelineProps) {
+export function Timeline({ root, text, today, month, active, onMonth, onReach }: Readonly<TimelineProps>) {
   const { lang } = locales[useLocale().locale];
   const scale = scaleOf(tracks, today);
   const years = Array.from({ length: (scale.to - scale.from) / 12 }, (_, i) => scale.from / 12 + i);

@@ -13,7 +13,7 @@ type OutlineNameProps = {
  * A name written as an outline that the red pen fills as it is read, like the names on the home. The letters are the
  * text of the element. The fill is only drawn over them, so without the pen the name is simply full.
  */
-export function OutlineName({ as = 'h2', id, className = '', children }: OutlineNameProps) {
+export function OutlineName({ as = 'h2', id, className = '', children }: Readonly<OutlineNameProps>) {
   const root = useRef<HTMLHeadingElement & HTMLLIElement>(null);
   const Tag = as;
   usePen(root, drawnAcross, (element) => ({

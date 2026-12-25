@@ -13,7 +13,9 @@ beforeAll(() => {
 });
 
 const press = (props: KeyboardEventInit = {}) =>
-  act(async () => void fireEvent.keyDown(window, { key: 'k', ctrlKey: true, ...props }));
+  act(async () => {
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true, ...props });
+  });
 
 it('stays as it is while the keys are held down', async () => {
   renderPage(<PaletteButton commands={[]} commit="0123456" onAutofix={() => {}} />);

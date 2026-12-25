@@ -30,7 +30,7 @@ const Checked = ({ children }: { children: ReactNode }) => (
 );
 
 /** How the site was made: its first screen, taken apart, and then what the numbers and the agents have to do with it. */
-export function About({ content: { text, drawings }, measured }: AboutProps) {
+export function About({ content: { text, drawings }, measured }: Readonly<AboutProps>) {
   const { lang } = locales[useLocale().locale];
   const documentUrl = (path: string) => `${site.repository}/blob/main/docs/${path}`;
   const { links } = text.read;

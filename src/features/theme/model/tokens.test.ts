@@ -4,7 +4,7 @@ import { themeColors } from './theme';
 
 const css = readFileSync('src/shared/design/tokens.css', 'utf8');
 const colours = (selector: RegExp) => {
-  const block = css.match(selector)?.[1] ?? '';
+  const block = selector.exec(css)?.[1] ?? '';
   return block.match(/--[a-z-]+: #[0-9a-f]+/g);
 };
 

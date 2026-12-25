@@ -3,7 +3,7 @@ import type { PracticeText } from '../model/practice-text';
 import { Choices } from './choices';
 
 /** A risky idea as one sentence, with its test and what decides it. */
-export function Bet({ text }: { text: PracticeText['bet'] }) {
+export function Bet({ text }: Readonly<{ text: PracticeText['bet'] }>) {
   // The place in the list, and not the name, which changes with the language.
   const [chosen, setChosen] = useState(0);
   return (

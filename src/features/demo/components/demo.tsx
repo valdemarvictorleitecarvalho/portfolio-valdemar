@@ -28,7 +28,7 @@ type DemoProps = {
  * With reduced motion or without JavaScript there is only the cover. Its code and its images are asked for when the
  * place is near the screen, and the space of the controls is already there, so nothing on the page moves.
  */
-export function Demo({ slug, title, text, screens }: DemoProps) {
+export function Demo({ slug, title, text, screens }: Readonly<DemoProps>) {
   const { projects } = useLocale().messages;
   const reducedMotion = useReducedMotion();
   const root = useRef<HTMLDivElement>(null);

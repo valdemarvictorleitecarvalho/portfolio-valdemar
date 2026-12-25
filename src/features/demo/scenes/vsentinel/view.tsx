@@ -109,7 +109,7 @@ const BARS = [
 const GROUND = 788.5;
 
 /** The comparison. Every bar rises at the same time, so no tool is shown winning. */
-function Comparison({ cover }: { cover: string }) {
+function Comparison({ cover }: Readonly<{ cover: string }>) {
   return (
     <Layer show={[PRESS.compare]}>
       <Screen src={cover} rect={[0, 0, APP.width, APP.height]} />
@@ -133,7 +133,7 @@ function Comparison({ cover }: { cover: string }) {
 const HOURS = Array.from({ length: 12 }, (_, hour) => hour * 30);
 
 /** The lens of the site. While the backend waits it is a clock, and then it opens the answer. */
-function Lens({ layout }: { layout: Layout }) {
+function Lens({ layout }: Readonly<{ layout: Layout }>) {
   const dial = useRef<SVGGElement>(null);
   const hand = useRef<SVGPathElement>(null);
   useFrame((now) => {
@@ -168,7 +168,7 @@ function Lens({ layout }: { layout: Layout }) {
  * VSentinel is an inspection. The window makes room for the explanations, the camera goes where the hand goes, and
  * everything moves straight.
  */
-function View({ layout, covers }: ViewProps) {
+function View({ layout, covers }: Readonly<ViewProps>) {
   const cover = covers[0]?.src ?? '';
   const camera = cameraPose(appWindow, layout);
   return (

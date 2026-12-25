@@ -69,10 +69,10 @@ describe('the published photos', () => {
   it('are all there, in every size', () => {
     const files = readdirSync(DATA).filter((name) => name.endsWith('.avif'));
 
-    expect(files.sort()).toEqual(
+    expect(files.toSorted((a, b) => a.localeCompare(b))).toEqual(
       Object.keys(photos)
         .flatMap((name) => PHOTO_WIDTHS.map((width) => `${name}.${width}.avif`))
-        .sort(),
+        .toSorted((a, b) => a.localeCompare(b)),
     );
   });
 

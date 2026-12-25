@@ -11,7 +11,7 @@ const HIGHEST = 300;
 const at = (value: number) => `${((value - LOWEST) / (HIGHEST - LOWEST)) * 100}%`;
 
 /** A reading against the goals of a person, with the rule of the home of the app. */
-export function GlucoseMeter({ curve }: { curve: Curve }) {
+export function GlucoseMeter({ curve }: Readonly<{ curve: Curve }>) {
   const { meter } = curve.words;
   const [reading, setReading] = useState(112);
   const [min, setMin] = useState(curve.goals[0]);

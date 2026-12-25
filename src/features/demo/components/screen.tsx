@@ -3,7 +3,7 @@ import type { Rect } from '../model/states';
 import { boxed } from './layer';
 
 /** An image of the app in its place. It is part of the drawing, so its description is on the cover and not here. */
-export function Screen({ src, rect }: { src: string; rect: Rect }) {
+export function Screen({ src, rect }: Readonly<{ src: string; rect: Rect }>) {
   return <img className="demo-image" src={src} style={boxed(rect)} alt="" draggable={false} />;
 }
 
@@ -17,7 +17,7 @@ type PieceProps = {
 };
 
 /** A window onto a part of an image that is already on the page. */
-export function Piece({ src, size, rect, style }: PieceProps) {
+export function Piece({ src, size, rect, style }: Readonly<PieceProps>) {
   return (
     <div className="demo-piece-of" style={{ ...boxed(rect), ...style }}>
       <Screen src={src} rect={[-rect[0], -rect[1], size.width, size.height]} />

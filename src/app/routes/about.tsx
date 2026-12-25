@@ -16,7 +16,7 @@ export function loader({ url }: Route.LoaderArgs) {
 /** How this site was made. */
 export default function AboutPage({
   loaderData: { content, measured },
-}: Pick<Route.ComponentProps, 'loaderData'>) {
+}: Readonly<Pick<Route.ComponentProps, 'loaderData'>>) {
   return (
     <main id="content" tabIndex={-1} className="outline-none">
       <PageMeta title={`${content.text.title}, ${owner.name}`} description={content.text.lead} />

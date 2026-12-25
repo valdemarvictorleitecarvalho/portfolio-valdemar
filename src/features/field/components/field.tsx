@@ -12,7 +12,7 @@ import { Stop } from './stop';
 type Drawings = { prints: typeof prints; pieces: typeof Pieces };
 
 /** Where the work took Valdemar: the country, the two trips over it, and what he saw in each place. */
-export function Field({ content }: { content: FieldContent }) {
+export function Field({ content }: Readonly<{ content: FieldContent }>) {
   const root = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
   const near = useNear(root, true);

@@ -77,7 +77,7 @@ export function budgetValue({ categories, audits }: Report, name: Name): number 
 
 /** How many browser tests there are, read from the list that Playwright writes. */
 export function browserTests(list: string): number {
-  const [, total] = list.match(/Total: (\d+) test/) ?? [];
+  const [, total] = /Total: (\d+) test/.exec(list) ?? [];
   if (!total) throw new Error('Playwright did not say how many browser tests there are');
   return Number(total);
 }

@@ -17,10 +17,10 @@ describe('sitemap.xml', () => {
 
     const found = [...(await read(response)).querySelectorAll('loc')].map((loc) => loc.textContent);
 
-    expect(found.toSorted()).toEqual(
+    expect(found.toSorted((a, b) => a.localeCompare(b))).toEqual(
       addresses()
         .map((address) => `https://example.com${address}`)
-        .toSorted(),
+        .toSorted((a, b) => a.localeCompare(b)),
     );
   });
 

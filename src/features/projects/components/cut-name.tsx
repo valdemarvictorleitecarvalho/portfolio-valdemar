@@ -9,7 +9,7 @@ type CutNameProps = { id: string; excess: string; children: string };
  * The name of a part, at the end of a long address. The blade goes over the address, which falls, and the name comes to
  * the margin. Without the pen there is only the name.
  */
-export function CutName({ id, excess, children }: CutNameProps) {
+export function CutName({ id, excess, children }: Readonly<CutNameProps>) {
   const root = useRef<HTMLDivElement>(null);
   const address = useRef<HTMLSpanElement>(null);
   const blade = useRef<HTMLSpanElement>(null);

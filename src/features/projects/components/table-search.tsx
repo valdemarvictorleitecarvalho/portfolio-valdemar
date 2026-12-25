@@ -9,7 +9,7 @@ import './vault.css';
 const DEBOUNCE = 700;
 
 /** One table among many: a wall of names, where a search leaves only what answers to it. */
-export function TableSearch({ vault }: { vault: Vault }) {
+export function TableSearch({ vault }: Readonly<{ vault: Vault }>) {
   const { table, words } = vault;
   const tables = useMemo(() => catalog(table), [table]);
   const [typed, setTyped] = useState('');
@@ -25,13 +25,11 @@ export function TableSearch({ vault }: { vault: Vault }) {
   };
 
   const hits = new Set(search(tables, asked));
-  const count =
-    hits.size === 0
-      ? words.search.none
-      : hits.size === 1
-        ? words.search.one
-        : fill(words.search.many, { count: `${hits.size}` });
-  const answer = typed !== asked ? words.search.waiting : asked.trim() ? count : '';
+  const several = fill(words.search.many, { count: `${hits.size}` });
+  const found = hits.size === 1 ? words.search.one : several;
+  const count = hits.size === 0 ? words.search.none : found;
+  const settled = asked.trim() ? count : '';
+  const answer = typed !== asked ? words.search.waiting : settled;
 
   return (
     <div className="catalog">

@@ -36,7 +36,7 @@ function draw(canvas: HTMLCanvasElement, people: number, groups: number, amount:
 }
 
 /** One dot for each person who uses the portal, which can gather into the groups that give them access. */
-export function Crowd({ vault }: { vault: Vault }) {
+export function Crowd({ vault }: Readonly<{ vault: Vault }>) {
   const { people, groups, words } = vault;
   const [gathered, setGathered] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);

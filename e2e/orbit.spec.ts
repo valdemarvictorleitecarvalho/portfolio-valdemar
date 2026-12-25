@@ -228,7 +228,7 @@ test('the lens shows the real screen of a project', async ({ page }) => {
     width: (element as HTMLElement).offsetWidth,
     height: (element as HTMLElement).offsetHeight,
   }));
-  const [, x = 0, y = 0] = opening.match(/ellipse\(.* at ([\d.-]+)px ([\d.-]+)px\)/)?.map(Number) ?? [];
+  const [, x = 0, y = 0] = /ellipse\(.* at ([\d.-]+)px ([\d.-]+)px\)/.exec(opening)?.map(Number) ?? [];
   expect(Math.abs(x - width / 2)).toBeLessThan(width * 0.1);
   expect(Math.abs(y - height / 2)).toBeLessThan(height * 0.1);
 });

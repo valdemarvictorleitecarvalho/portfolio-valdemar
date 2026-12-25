@@ -21,7 +21,7 @@ type FinaleProps = {
  * The first scene again, now finished: the name is solid and the projects in orbit are the real screens.
  * It repeats what the page has already said, so for screen readers it is only its text.
  */
-export function Finale({ id, projects, children }: FinaleProps) {
+export function Finale({ id, projects, children }: Readonly<FinaleProps>) {
   const [firstName] = owner.name.split(' ');
   const stage = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();

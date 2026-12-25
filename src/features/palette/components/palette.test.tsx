@@ -12,7 +12,10 @@ const commands = [
   { id: 'copy', label: 'Copy email', group: 'Do', run: copy },
 ];
 const box = () => screen.getByRole('combobox');
-const key = (name: string) => act(async () => void fireEvent.keyDown(box(), { key: name }));
+const key = (name: string) =>
+  act(async () => {
+    fireEvent.keyDown(box(), { key: name });
+  });
 const type = (value: string) => fireEvent.change(box(), { target: { value } });
 
 describe('Palette', () => {

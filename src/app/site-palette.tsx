@@ -12,7 +12,10 @@ import { chooseTheme, currentTheme } from '@/features/theme';
 export type ProjectEntry = { slug: string; title: string; hasPage: boolean };
 
 /** The palette with everything this site can do. It lives here because it knows every feature. */
-export function SitePalette({ projects, commit }: { projects: readonly ProjectEntry[]; commit: string }) {
+export function SitePalette({
+  projects,
+  commit,
+}: Readonly<{ projects: readonly ProjectEntry[]; commit: string }>) {
   const { locale, messages } = useLocale();
   const { palette: text, header, contact, footer } = messages;
   const navigate = useNavigate();
@@ -31,7 +34,9 @@ export function SitePalette({ projects, commit }: { projects: readonly ProjectEn
       id,
       label,
       group: text.open,
-      run: () => void window.open(address, '_blank', 'noopener'),
+      run: () => {
+        window.open(address, '_blank', 'noopener');
+      },
     });
     return [
       goTo('work', header.work, `${home}#work`),

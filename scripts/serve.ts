@@ -64,7 +64,10 @@ export function serve(port: number) {
   const { headers: rules }: { headers: Rule[] } = JSON.parse(readFileSync('vercel.json', 'utf8'));
   return createServer((request, response) => {
     const { path, status } = fileFor(request.url ?? '/', isFile);
-    if (status === 308) return void response.writeHead(status, { location: path }).end();
+    if (status === 308) {
+      response.writeHead(status, { location: path }).end();
+      return;
+    }
     const compress = COMPRESSED.test(path) && /\bgzip\b/.test(`${request.headers['accept-encoding']}`);
     response.writeHead(status, {
       'content-type': TYPES[extname(path)] ?? 'application/octet-stream',

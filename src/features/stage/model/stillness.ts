@@ -20,5 +20,7 @@ export function toggleStillness(): void {
 /** Calls `listener` when the visitor stops or resumes the movement. Returns how to stop listening. */
 export const subscribeToStillness = (listener: () => void) => {
   listeners.add(listener);
-  return () => void listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 };
