@@ -1,4 +1,5 @@
 import { portrait } from '@/config/portrait';
+import { loadFonts } from '@/shared/lib/fonts';
 import { commits } from '../data/commits.generated';
 import * as coarse from '../data/portrait.generated';
 import { assembleCell, scramble } from './assembly';
@@ -56,11 +57,14 @@ export type Face = {
   dispose: () => void;
 };
 
+/** How long after the finer face did not arrive it can be asked for again, in milliseconds. */
+const DETAIL_RETRY = 5000;
+
 const letBrowserBreathe = () => new Promise((resolve) => setTimeout(resolve));
 
 /** Waits for the font, since a canvas would silently draw with another one. */
 export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
-  await document.fonts.load(`400 16px "${FONT}"`);
+  await loadFonts(`400 16px "${FONT}"`);
   const context = contextOf(canvas);
   const decoded = new Map<PortraitGrid, Cell[]>();
   const cellsOf = (grid: PortraitGrid) => {
@@ -264,7 +268,10 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
   function drawLens({ x, y, radius }: NonNullable<FaceMoment['lens']>) {
     if (!detail) {
       // Asked for here, so it never competes with the assembly, and reduced motion never downloads it.
-      if (!detailRequested) void buildDetail();
+      if (!detailRequested) {
+        // Without it the lens shows nothing finer. It is asked for again a while later, not on every frame.
+        buildDetail().catch(() => setTimeout(() => (detailRequested = false), DETAIL_RETRY));
+      }
       detailRequested = true;
       return;
     }

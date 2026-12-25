@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { createGzip } from 'node:zlib';
@@ -35,8 +35,23 @@ export function fileFor(
   }
   const file = path.endsWith('/') ? `${path}index.html` : path;
   if (!path.startsWith('/..') && exists(file)) return { path: file, status: 200 };
+  if (!path.startsWith('/..') && exists(`${path}/index.html`)) {
+    const [before, ...query] = address.split('?');
+    return { path: [`${before}/`, ...query].join('?'), status: 308 };
+  }
   return { path: '/404.html', status: 404 };
 }
+
+/** Headers as `vercel.json` writes them. A source is a path with `(.*)` for any rest. */
+type Rule = { source: string; headers: { key: string; value: string }[] };
+
+/** The headers that the host sends for an address. */
+export const headersFor = (address: string, rules: readonly Rule[]): Record<string, string> =>
+  Object.fromEntries(
+    rules
+      .filter(({ source }) => new RegExp(`^${source}$`).test(address))
+      .flatMap(({ headers }) => headers.map(({ key, value }) => [key.toLowerCase(), value])),
+  );
 
 /**
  * Serves the finished site like the host will: compressed, with files that never change kept by the browser, and
@@ -46,12 +61,15 @@ export function serve(port: number) {
   if (!existsSync(join(FOLDER, '404.html')))
     throw new Error('There is no finished site. Run pnpm build first.');
   const isFile = (path: string) => existsSync(join(FOLDER, path)) && statSync(join(FOLDER, path)).isFile();
+  const { headers: rules }: { headers: Rule[] } = JSON.parse(readFileSync('vercel.json', 'utf8'));
   return createServer((request, response) => {
     const { path, status } = fileFor(request.url ?? '/', isFile);
+    if (status === 308) return void response.writeHead(status, { location: path }).end();
     const compress = COMPRESSED.test(path) && /\bgzip\b/.test(`${request.headers['accept-encoding']}`);
     response.writeHead(status, {
       'content-type': TYPES[extname(path)] ?? 'application/octet-stream',
-      'cache-control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+      'cache-control': 'no-cache',
+      ...headersFor((request.url ?? '/').split('?')[0] ?? '/', rules),
       ...(compress && { 'content-encoding': 'gzip' }),
     });
     const file = createReadStream(join(FOLDER, path));

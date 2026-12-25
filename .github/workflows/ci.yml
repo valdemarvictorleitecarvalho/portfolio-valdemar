@@ -15,8 +15,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # The browser tests use every demonstration to the end, one browser at a time.
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -27,17 +26,47 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test:coverage
-      - run: pnpm exec playwright install --with-deps chromium firefox
-      - run: pnpm test:e2e
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm measure
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: playwright-report
-          path: playwright-report
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lighthouse
           path: .lighthouse
           include-hidden-files: true
+
+  # Every browser test in both browsers, split in parts that run at the same time, each with its own machine.
+  e2e:
+    runs-on: ubuntu-latest
+    # The browser tests use every demonstration to the end, one browser at a time.
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium firefox
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/4
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: playwright-report
+
+  # One name for the whole run, for Vercel and the protection of the branch to wait for. It runs even when a job
+  # before it fails, because a check that is skipped would count as passed.
+  passed:
+    name: CI passed
+    needs: [check, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"

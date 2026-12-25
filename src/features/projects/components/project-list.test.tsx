@@ -17,6 +17,7 @@ const project = (changes: Partial<Project>): Project => ({
       alt: 'The demo.',
       src: '/home.1280.avif',
       srcSet: '/home.1280.avif 1280w',
+      coverSrcSet: '/home.1280.avif 1280w',
       drawing: '/home.drawing.webp',
       sketch: '/home.sketch.webp',
       width: 2560,

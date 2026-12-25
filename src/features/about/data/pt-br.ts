@@ -31,7 +31,7 @@ export const ptBr: AboutText = {
   resolution: { control: 'Caracteres por linha', value: '{columns} caracteres por linha' },
   numbers: {
     sentence:
-      'Abre com {script} KB de JavaScript, passa em {tests} testes e tem nota {score} no Lighthouse em um celular simulado.',
+      'Abre com {script} KB de JavaScript, tem {tests} testes e nota {score} no Lighthouse em um celular simulado.',
     atLeast: '{score} ou mais',
     measured: 'Desempenho, acessibilidade, boas práticas e SEO, com conexão lenta, em {date}.',
   },

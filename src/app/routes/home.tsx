@@ -36,14 +36,15 @@ export function loader({ url }: Route.LoaderArgs) {
 }
 
 /** Everything below the first screen. Its HTML is always there, and its code arrives when the visitor is near. */
-const askForParts = () => Promise.all([Practice, Experience, Field, SkillsMap].map((part) => part.preload()));
+const askForParts = () => [Practice, Experience, Field, SkillsMap].map((part) => part.preload());
 
 // The build draws the whole page, so it needs all of them from the start.
-if (import.meta.env.SSR) await askForParts();
+if (import.meta.env.SSR) await Promise.all(askForParts());
 
 /** Only runs when the visitor comes from another page of the site. A link to a part has to find it there. */
 export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
-  const [data] = await Promise.all([serverLoader(), askForParts()]);
+  // A part whose code does not arrive is left out. It must not take the page with it.
+  const [data] = await Promise.all([serverLoader(), Promise.allSettled(askForParts())]);
   return data;
 }
 

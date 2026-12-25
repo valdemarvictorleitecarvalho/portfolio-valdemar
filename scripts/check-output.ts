@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { extractText, getDocumentProxy } from 'unpdf';
 import { enabledLocales, locales } from '../src/config/locales.ts';
 import { addresses } from '../src/config/pages.ts';
 import { owner } from '../src/config/site.ts';
@@ -18,6 +19,16 @@ export function secretsIn(text: string, email: string): string[] {
   if (text.toLowerCase().includes(email.toLowerCase())) found.push('the email address in plain text');
   if (PHONE.test(text)) found.push('a phone number');
   return found;
+}
+
+/**
+ * What must never be in a published PDF. A resume is there to give the address, so only the phone number is looked
+ * for. A PDF with no text, such as a scanned one, is refused: nothing in it could be checked.
+ */
+export async function secretsInPdf(bytes: Uint8Array): Promise<string[]> {
+  const { text } = await extractText(await getDocumentProxy(bytes), { mergePages: true });
+  if (!text.trim()) return ['no text that could be checked'];
+  return PHONE.test(text) ? ['a phone number'] : [];
 }
 
 /** Scripts that a page asks for before anything is clicked. */
@@ -53,7 +64,7 @@ export function gapsIn(html: string, languages: readonly string[]): string[] {
   return gaps;
 }
 
-function check() {
+async function check() {
   const problems: string[] = [];
   const email = atob(owner.encodedEmail);
   const files = readdirSync(OUTPUT, { recursive: true, encoding: 'utf8' }).filter((name) =>
@@ -62,6 +73,14 @@ function check() {
   for (const name of files) {
     const text = readFileSync(join(OUTPUT, name), 'utf8');
     for (const secret of secretsIn(text, email)) problems.push(`${name} has ${secret}.`);
+  }
+
+  const documents = readdirSync(OUTPUT, { recursive: true, encoding: 'utf8' }).filter((name) =>
+    name.endsWith('.pdf'),
+  );
+  for (const name of documents) {
+    const found = await secretsInPdf(new Uint8Array(readFileSync(join(OUTPUT, name))));
+    for (const secret of found) problems.push(`${name} has ${secret}.`);
   }
 
   const languages = enabledLocales.map((locale) => locales[locale].lang);
@@ -84,8 +103,8 @@ function check() {
     process.exit(1);
   }
   console.log(
-    `${files.length} files without private data. The home loads ${kilobytes(weight)} of JavaScript, of ${kilobytes(SCRIPT_BUDGET)}.`,
+    `${files.length + documents.length} files without private data. The home loads ${kilobytes(weight)} of JavaScript, of ${kilobytes(SCRIPT_BUDGET)}.`,
   );
 }
 
-if (import.meta.main) check();
+if (import.meta.main) await check();

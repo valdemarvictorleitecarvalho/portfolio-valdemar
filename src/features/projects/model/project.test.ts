@@ -32,6 +32,7 @@ describe('buildProjects', () => {
         height: 1600,
         src: '/home.1280.avif',
         srcSet: '/home.480.avif 480w, /home.1280.avif 1280w, /home.2560.avif 2560w',
+        coverSrcSet: '/home.480.avif 480w, /home.1280.avif 1280w, /home.2560.avif 2560w',
         drawing: '/home.drawing.webp',
         sketch: '/home.sketch.webp',
       },

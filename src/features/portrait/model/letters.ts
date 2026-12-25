@@ -1,3 +1,4 @@
+import { loadFonts } from '@/shared/lib/fonts';
 import { buildAtlas, contextOf, FONT, stamp } from './atlas';
 
 const MAX_PIXEL_RATIO = 2;
@@ -7,7 +8,7 @@ export type Letter = { x: number; y: number; letter: string };
 
 /** Waits for the font of the portrait, in the weights that will be used. A canvas would silently draw with another. */
 export const loadLetters = (...weights: number[]) =>
-  Promise.all(weights.map((weight) => document.fonts.load(`${weight} 16px "${FONT}"`)));
+  loadFonts(...weights.map((weight) => `${weight} 16px "${FONT}"`));
 
 /** Writes letters that are words and not tones, in the size of the box of a canvas. */
 export function writeLetters(

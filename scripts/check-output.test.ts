@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gapsIn, scriptsOf, secretsIn, weightProblem } from './check-output';
+import { gapsIn, scriptsOf, secretsIn, secretsInPdf, weightProblem } from './check-output';
 
 const email = 'someone@example.com';
 
@@ -22,6 +22,29 @@ describe('secretsIn', () => {
       '1,109 users, 250 groups, 2026-12-22, p-7c2e8a41, M240 84 324 132V228L240 276, 0.3478912345678';
     expect(secretsIn(page, email)).toEqual([]);
   });
+});
+
+/** The smallest PDF that says one line. */
+const pdfSaying = (line: string) => {
+  const stream = `BT /F1 12 Tf 10 50 Td (${line}) Tj ET`;
+  const objects = [
+    '<</Type/Catalog/Pages 2 0 R>>',
+    '<</Type/Pages/Kids[3 0 R]/Count 1>>',
+    '<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 100]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>',
+    `<</Length ${stream.length}>>stream\n${stream}\nendstream`,
+    '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>',
+  ];
+  const body = objects.map((object, i) => `${i + 1} 0 obj${object}endobj`).join('\n');
+  return new TextEncoder().encode(`%PDF-1.4\n${body}\ntrailer<</Root 1 0 R>>`);
+};
+
+it('reads a PDF for a phone number, and lets a resume keep its email', async () => {
+  expect(await secretsInPdf(pdfSaying('Call 83 91234-5678'))).toEqual(['a phone number']);
+  expect(await secretsInPdf(pdfSaying('someone@example.com'))).toEqual([]);
+});
+
+it('refuses a PDF with no text, which could not be checked', async () => {
+  expect(await secretsInPdf(pdfSaying(''))).toEqual(['no text that could be checked']);
 });
 
 it('lists each script of a page once', () => {

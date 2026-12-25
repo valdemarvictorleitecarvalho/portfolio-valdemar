@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { loadFonts } from '@/shared/lib/fonts';
 
 /** Cells across the figure. Two letters in each hundred are left in red, as the part that no test covers. */
 const COLUMNS = 112;
@@ -8,10 +9,7 @@ const MISSING = 2;
 
 /** The letters of `word` laid over the shape of `figure`, as two pictures: the covered ones and the missed ones. */
 async function lettered(figure: string, word: string, width: number) {
-  await Promise.all([
-    document.fonts.load('700 100px "Archivo Name"'),
-    document.fonts.load('600 10px "Martian Mono"'),
-  ]);
+  await loadFonts('700 100px "Archivo Name"', '600 10px "Martian Mono"');
   const height = Math.round(width * RATIO);
   const sheet = () => {
     const canvas = document.createElement('canvas');

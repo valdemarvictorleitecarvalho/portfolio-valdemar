@@ -25,7 +25,12 @@ Portfolio of Valdemar Carvalho. Read `docs/specs/portfolio.md` first: it holds t
 - Never invent facts, numbers or metrics. Source: `assets/source/resume.pdf`, project READMEs and code. Missing info becomes a question.
 - VTEX work: features, screenshots, redrawn architecture, decisions and trade-offs may be shown. Never publish source code, secrets, internal URLs, user data, or colleagues' names without their consent.
 - This repository is public. `PROMPT.md`, `assets/source/resume.pdf` (it has a phone number) and `docs/private/` stay out of git.
-- Before saying "done", run the verification (`pnpm check`: typecheck, lint, test, build) and show the output.
+- Verify in layers, and do not run the whole browser suite on your machine (12 to 14 minutes):
+  1. While working, only the tests of what you are changing: `pnpm vitest run <name>`, `pnpm exec playwright test <spec> --project=chromium`.
+  2. Before saying "done", `pnpm verify` once: `pnpm check` (typecheck, lint, test, build) and the browser tests that the change can break. Show the output.
+  3. The CI runs every test in both browsers. After a push, look at the run: the work is only proven when it passes.
+- `pnpm test:e2e` whole, on your machine, only when the CI failed and the narrower run cannot show why.
+- A new feature or spec goes into the map in `scripts/affected.ts`. A test fails until it does.
 - Portrait image is swapped via `src/config/portrait.ts` + `pnpm portrait:build`. Keep that single entry point.
 
 ## Skills

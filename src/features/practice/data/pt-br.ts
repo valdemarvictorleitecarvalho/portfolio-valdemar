@@ -89,7 +89,7 @@ export const ptBr: PracticeText = {
     items: [
       {
         name: 'Tempo de resposta',
-        hypothesis: 'o dev vê a reação 👀 em menos de 5 segundos',
+        hypothesis: 'o dev vê a reação de olhos em menos de 5 segundos',
         test: 'medir o tempo entre o comentário e a reação',
         decides: '95% dos casos abaixo de 5 s',
       },

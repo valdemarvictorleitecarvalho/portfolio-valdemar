@@ -89,7 +89,7 @@ export const es: PracticeText = {
     items: [
       {
         name: 'Tiempo de respuesta',
-        hypothesis: 'el dev ve la reacción 👀 en menos de 5 segundos',
+        hypothesis: 'el dev ve la reacción de ojos en menos de 5 segundos',
         test: 'medir el tiempo entre el comentario y la reacción',
         decides: '95% de los casos por debajo de 5 s',
       },

@@ -89,7 +89,7 @@ export const en: PracticeText = {
     items: [
       {
         name: 'Time to answer',
-        hypothesis: 'the developer sees the 👀 reaction in under 5 seconds',
+        hypothesis: 'the developer sees the eyes reaction in under 5 seconds',
         test: 'measure the time between the comment and the reaction',
         decides: '95% of the cases under 5 s',
       },

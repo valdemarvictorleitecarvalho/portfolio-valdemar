@@ -17,6 +17,7 @@ pnpm build && pnpm preview    # the finished site, at http://127.0.0.1:4173
 | Command         | What it does                                                                                  |
 | --------------- | --------------------------------------------------------------------------------------------- |
 | `pnpm check`    | Lint, types, unit tests, build, and a search for private data in the result                   |
+| `pnpm verify`   | `pnpm check`, then only the browser tests that your change can break, in Chromium             |
 | `pnpm test:e2e` | Browser tests, in Chromium and Firefox. Needs a build                                         |
 | `pnpm measure`  | Lighthouse against the budgets of the specification. `--save` updates the numbers on the site |
 
@@ -47,6 +48,8 @@ No component changes. Create `src/features/projects/data/<slug>/` with:
 
 For a page of its own, add `page.ts` (technologies, the parts of the system and what goes through them) and `page.<language>.ts` (the story). A mistake in any of these files stops the build and names the field.
 
+A project page is told plainly, with the drawing of its system. To tell one in its own way, write a story in `src/features/projects/components/stories/`: what it puts on each place of the page (see `story.ts`), and add it to `story-of.tsx`. The page itself does not change.
+
 ## Add a demonstration
 
 The page of a project can show its app being used, by a pointer or by the visitor. The player does not change.
@@ -71,6 +74,8 @@ There is one PDF for each language in `public`, with the names listed in `src/co
 ## Publish
 
 `vercel.json` has everything that Vercel needs. The address of the site comes from Vercel during the build, so there is nothing to configure when the domain changes.
+
+Production waits for the CI. In the project on Vercel, under Settings, Build and Deployment, Deployment Checks, the check `CI passed` of GitHub is required, so a commit on `main` goes live only after every job passes.
 
 ## Structure
 
