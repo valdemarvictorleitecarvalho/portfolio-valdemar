@@ -4,6 +4,8 @@ Status: agreed 2026-12-22, revised the same day after the interactive prototype 
 
 Since 2026-12-24, the "How I work" part and CA18 are replaced by `how-i-work.md`.
 
+Also since 2026-12-24, for the theme (R2) and the language (R10): the first visit follows the browser, a manual choice wins, and choosing what the browser already asks for forgets the choice. Whatever depends on today's date is counted in the browser, so the site never needs a new build to stay current.
+
 ## Context
 
 Valdemar Carvalho needs a portfolio that recruiters and engineering leaders outside Brazil can judge quickly. The resume already targets remote roles (UTC-3), but it cannot show how he designs, builds and leads.

@@ -3,6 +3,7 @@ import { locales } from '@/config/locales';
 import { useLocale } from '@/features/i18n';
 import { drawnAcross, usePen } from '@/shared/lib/pen';
 import { tracks } from '../data/tracks';
+import { useToday } from '../hooks/use-today';
 import type { ExperienceContent } from '../index.server';
 import { activeIn, monthNumber, nameOf, piecesOf, scaleOf } from '../model/timeline';
 import { Timeline } from './timeline';
@@ -11,13 +12,17 @@ import { Timeline } from './timeline';
  * Where I worked and studied. The years are written with the names of what filled them, and what I did in each place
  * starts below the month in which it began.
  */
-export function Experience({ content: { text, today } }: { content: ExperienceContent }) {
+export function Experience({ content }: { content: ExperienceContent }) {
+  const { text } = content;
+  const today = useToday(content.today);
   const { lang } = locales[useLocale().locale];
   const root = useRef<HTMLDivElement>(null);
   /** The scroll brings the line to today, until the visitor takes it. */
   const taken = useRef(false);
   const now = monthNumber(today);
-  const [month, setMonth] = useState(now);
+  /** Without a chosen month, the line is at today, whenever that is. */
+  const [chosen, setMonth] = useState<number | null>(null);
+  const month = chosen ?? now;
   const active = activeIn(tracks, month, today);
   const scale = scaleOf(tracks, today);
   const startOf = (id: string) => {
@@ -25,14 +30,24 @@ export function Experience({ content: { text, today } }: { content: ExperienceCo
     return span ? (piecesOf(span, today, scale)[0]?.start ?? 0) : 0;
   };
 
+  /** For the pen, which keeps the functions of the first drawing. */
+  const latest = useRef({ from: scale.from, now });
+  latest.current = { from: scale.from, now };
+
   usePen(root, drawnAcross, () => ({
     paint(amount) {
-      if (!taken.current) setMonth(Math.round(scale.from + (now - scale.from) * amount));
+      const { from, now } = latest.current;
+      if (!taken.current) setMonth(amount < 1 ? Math.round(from + (now - from) * amount) : null);
     },
     finish() {
-      if (!taken.current) setMonth(now);
+      if (!taken.current) setMonth(null);
     },
   }));
+
+  const endOf = (id: string) => {
+    const span = tracks.find((track) => track.id === id)?.spans.at(-1);
+    return span && 'end' in span ? monthNumber(span.end) : now;
+  };
 
   return (
     <section id="experience" aria-labelledby="experience-title" className="experience">
@@ -48,7 +63,7 @@ export function Experience({ content: { text, today } }: { content: ExperienceCo
             setMonth(chosen);
           }}
           onReach={() => {
-            if (!taken.current) setMonth(now);
+            if (!taken.current) setMonth(null);
             taken.current = true;
           }}
         />
@@ -67,14 +82,14 @@ export function Experience({ content: { text, today } }: { content: ExperienceCo
         </div>
       </div>
       <ol className="experience-roles">
-        {text.roles.map(({ track, place, title, period, points }) => (
+        {text.roles.map(({ track, place, title, period, ahead, points }) => (
           <li
             key={track}
             data-active={active.includes(track) || undefined}
             style={{ '--start': startOf(track) } as CSSProperties}
           >
             <h3>{place}</h3>
-            <p className="text-muted">{period}</p>
+            <p className="text-muted">{ahead && endOf(track) >= now ? `${period}, ${ahead}` : period}</p>
             <p className="mt-4 font-strong">{title}</p>
             {points.length > 0 && (
               <ul className="mt-4 grid gap-3">

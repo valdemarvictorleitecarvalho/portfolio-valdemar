@@ -40,6 +40,7 @@ export function Field({ content }: { content: FieldContent }) {
     reducedMotion,
     trips: { near: first?.kilometres ?? 0, far: second?.kilometres ?? 0 },
     write: (kilometres) => `${number.format(kilometres)} km`,
+    lang: content.lang,
   });
 
   return (

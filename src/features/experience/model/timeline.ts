@@ -63,3 +63,12 @@ export const nameOf = (month: number, lang: string, style: 'long' | 'short' = 'l
   new Intl.DateTimeFormat(lang, { month: style, year: 'numeric', timeZone: 'UTC' }).format(
     Date.UTC(Math.floor(month / MONTHS), month % MONTHS),
   );
+
+/** The month of a moment in a time zone. */
+export function monthOf(moment: Date, timeZone: string): Month {
+  const parts = new Intl.DateTimeFormat('en', { year: 'numeric', month: '2-digit', timeZone }).formatToParts(
+    moment,
+  );
+  const of = (type: string) => parts.find((part) => part.type === type)?.value;
+  return `${of('year')}-${of('month')}` as Month;
+}

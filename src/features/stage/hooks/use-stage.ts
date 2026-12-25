@@ -68,6 +68,8 @@ export function useStage({ track, stage, reducedMotion }: Options) {
     const all = <T extends HTMLElement | SVGElement>(name: string) => [...root.querySelectorAll<T>(name)];
 
     createFace(canvas).then((created) => {
+      // A new face starts in characters, whatever the last one was writing.
+      setWriting('characters');
       if (signal.aborted) return created.dispose();
       face.current = created;
 

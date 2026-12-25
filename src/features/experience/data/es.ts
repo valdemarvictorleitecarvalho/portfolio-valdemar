@@ -26,7 +26,7 @@ export const es: ExperienceText = {
         'Construí con el equipo el frontend de Data Portal, donde 1.109 usuarios en 250 grupos encuentran y gobiernan los datos de VTEX, e integré su agente de IA.',
         'Lideré los servicios de server-driven UI, en NestJS y GraphQL. La interfaz cambia sin una nueva versión del cliente.',
         'Monté la infraestructura en AWS como código, con Pulumi, y el CI/CD. Un despliegue tarda 2 minutos.',
-        'Escribí 6 RFC sobre arquitectura, modelado de datos, contratos de API y costos. La nube cuesta menos de 60 dólares al mes.',
+        'Escribí 6 RFC sobre arquitectura, modelado de datos, contratos de API y costos. La nube cuesta menos de US$ 60 al mes.',
       ],
     },
     {
@@ -44,7 +44,8 @@ export const es: ExperienceText = {
       track: 'degree',
       place: 'Universidad Federal de Campina Grande',
       title: 'Licenciatura en Ciencias de la Computación, con énfasis en ingeniería de software',
-      period: 'julio de 2023 a diciembre de 2027, previsto',
+      period: 'julio de 2023 a diciembre de 2027',
+      ahead: 'previsto',
       points: [],
     },
   ],

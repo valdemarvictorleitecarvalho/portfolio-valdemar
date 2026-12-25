@@ -18,6 +18,15 @@ export function firstInVisit(key: string): boolean {
   }
 }
 
+/** Forgets a preference, so the site goes back to following the browser. */
+export function forgetPreference(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Nothing could have been saved.
+  }
+}
+
 /** Saves a preference when the browser allows it. */
 export function savePreference(key: string, value: string): void {
   try {

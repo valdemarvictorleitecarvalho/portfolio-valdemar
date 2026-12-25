@@ -51,6 +51,33 @@ describe('Palette', () => {
     expect(onAutofix).toHaveBeenCalled();
   });
 
+  it('keeps only one timer when Enter is pressed twice', async () => {
+    vi.useFakeTimers();
+    type('copy');
+    await key('Enter');
+    await key('Enter');
+
+    cleanup();
+    vi.runAllTimers();
+
+    expect(onClose).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it('stays open with the reason when a command fails, so it can be read and copied', async () => {
+    vi.useFakeTimers();
+    copy.mockImplementationOnce(() => {
+      throw new Error('me@example.com');
+    });
+    type('copy');
+    await key('Enter');
+    vi.runAllTimers();
+
+    expect(screen.getByRole('status')).toHaveTextContent('me@example.com');
+    expect(onClose).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
   it('does not close a palette that was opened again while the answer was on screen', async () => {
     vi.useFakeTimers();
     type('copy');

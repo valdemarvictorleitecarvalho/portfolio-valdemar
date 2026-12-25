@@ -9,7 +9,7 @@ export type Task = {
 
 /** Distance between two points, and how many fit side by side in one group of each drawing. */
 const GAP = 26;
-const ACROSS = { wide: 3, tall: 5 } as const;
+const ACROSS = { wide: 2, tall: 4 } as const;
 
 /**
  * Places every task by its milestone and its track. A `wide` drawing goes from left to right, and a `tall` one goes

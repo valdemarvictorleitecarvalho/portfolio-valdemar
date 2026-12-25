@@ -26,7 +26,7 @@ export default {
     memory: 'O que o Redis guarda',
     open: 'Toque em uma linha para abrir o link.',
     note: 'A mesma lógica da API e a mesma biblioteca, Sqids, com a memória desta página no lugar do Redis.',
-    refused: 'A API só aceita um endereço completo, com http ou https.',
+    refused: 'A API só aceita um endereço completo, como um que começa com https.',
     asked: 'Alguém já encurtou esse endereço?',
     existed: 'Já existia. O contador não anda.',
     counted: 'Ninguém. O Redis soma um e devolve o número.',

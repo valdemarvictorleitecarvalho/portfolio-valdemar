@@ -1,9 +1,12 @@
-import { readPreference, savePreference } from '@/shared/lib/storage';
+import { forgetPreference, readPreference, savePreference } from '@/shared/lib/storage';
 
 export type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+/** The page colour of each theme, for the bar of the browser. The same values as `--paper`. */
+export const themeColors: Record<Theme, string> = { light: '#f5f7f9', dark: '#0f1620' };
 
 /** The saved choice wins. Without a valid one, the page follows the system. */
 export function resolveTheme(saved: string | null, prefersDark: boolean): Theme {
@@ -16,7 +19,8 @@ export function resolveTheme(saved: string | null, prefersDark: boolean): Theme 
  * It repeats `resolveTheme` as text because no module has loaded at that point.
  */
 export const themeScript = `(function(){var s=null;try{s=localStorage.getItem('${STORAGE_KEY}')}catch(e){}
-document.documentElement.dataset.theme=s==='light'||s==='dark'?s:matchMedia('${DARK_QUERY}').matches?'dark':'light'})()`;
+var t=document.documentElement.dataset.theme=s==='light'||s==='dark'?s:matchMedia('${DARK_QUERY}').matches?'dark':'light';
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'${themeColors.dark}':'${themeColors.light}'})()`;
 
 const listeners = new Set<() => void>();
 
@@ -25,6 +29,8 @@ let chosen: Theme | null = null;
 
 const apply = (theme: Theme) => {
   document.documentElement.dataset.theme = theme;
+  const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (bar) bar.content = themeColors[theme];
   for (const listener of listeners) listener();
 };
 
@@ -32,10 +38,14 @@ const apply = (theme: Theme) => {
 export const currentTheme = (): Theme =>
   document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 
-/** Changes the theme and remembers it for the next visit. */
+/**
+ * Changes the theme and remembers it for the next visit. Choosing what the system already asks for is going back to
+ * following it, so that choice is forgotten.
+ */
 export function chooseTheme(theme: Theme): void {
-  chosen = theme;
-  savePreference(STORAGE_KEY, theme);
+  chosen = theme === resolveTheme(null, matchMedia(DARK_QUERY).matches) ? null : theme;
+  if (chosen) savePreference(STORAGE_KEY, chosen);
+  else forgetPreference(STORAGE_KEY);
   apply(theme);
 }
 

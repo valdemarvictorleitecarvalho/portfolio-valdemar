@@ -55,12 +55,12 @@ export default {
     },
     {
       title: 'Barato antes que siempre disponible',
-      text: 'Pedir una revisión ya es esperar, así que unos minutos fuera de línea no arruinan un experimento. Por eso elegí una sola base de datos, con copias de seguridad, y un caché pequeño, en vez de todo por duplicado. La nube cuesta menos de 60 dólares al mes.',
+      text: 'Pedir una revisión ya es esperar, así que unos minutos fuera de línea no arruinan un experimento. Por eso elegí una sola base de datos, con copias de seguridad, y un caché pequeño, en vez de todo por duplicado. La nube cuesta menos de US$ 60 al mes.',
       cost: 'Si la máquina de la base de datos se cae, VSentinel espera a que vuelva.',
     },
   ],
   result:
-    'El backend se escribió con las pruebas primero y tiene 98% de cobertura. Seis herramientas de IA usan el mismo puerto: CodeRabbit, Copilot, Qodo, Gemini, Greptile y Cursor Bugbot.',
+    'El backend se escribió con las pruebas primero y tiene 98% de cobertura. Ocho herramientas de IA usan el mismo puerto: Claude, CodeRabbit, Copilot, Gemini, Greptile, Qodo, Cursor Automations y Cursor Bugbot.',
   screens: {
     reviews: 'La lista de revisiones por evaluar, con filtros por repositorio, revisor y lenguaje.',
   },

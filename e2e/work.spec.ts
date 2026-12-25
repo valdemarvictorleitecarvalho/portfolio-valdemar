@@ -301,7 +301,7 @@ test.describe('the covered table of Data Portal', () => {
   test('finds one table among many, once the typing stops (CA1)', async ({ page }) => {
     await page.goto('/work/data-portal/');
     await visit(page, '.catalog');
-    await page.getByRole('button', { name: /Search for the one/ }).click();
+    await page.getByRole('button', { name: /Search for the daily/ }).click();
     await expect(page.locator('.catalog output')).toHaveText('1 table');
     await page.getByRole('searchbox').fill('nothing');
     await expect(page.locator('.catalog output')).toHaveText('No table with that name.');
@@ -311,7 +311,7 @@ test.describe('the covered table of Data Portal', () => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/work/data-portal/');
     await visit(page, '.catalog');
-    await page.getByRole('button', { name: /Search for the one/ }).click();
+    await page.getByRole('button', { name: /Search for the daily/ }).click();
     const [wall, found] = await Promise.all(
       ['.catalog-names', '.catalog-names > [data-target]'].map((part) => page.locator(part).boundingBox()),
     );
@@ -416,19 +416,23 @@ test('the language menu keeps the visitor on the same project', async ({ page })
   await expect(page.getByRole('heading', { name: 'Decisiones', exact: true })).toBeVisible();
 });
 
-for (const [address, colorScheme] of [
-  ['/work/vsentinel/', 'light'],
-  ['/work/ockhamlink/', 'dark'],
-  ['/es/work/data-portal/', 'light'],
-  ['/pt-br/work/data-portal/', 'dark'],
-  ['/pt-br/work/tiabete/', 'dark'],
-] as const) {
-  test(`${address} has no serious accessibility violations`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    await page.goto(address);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([]);
-  });
+for (const address of [
+  '/work/vsentinel/',
+  '/work/ockhamlink/',
+  '/es/work/data-portal/',
+  '/pt-br/work/data-portal/',
+  '/pt-br/work/tiabete/',
+]) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`${address} has no serious accessibility violations in the ${colorScheme} theme`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.goto(address);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([]);
+    });
+  }
 }
 
 test('a small phone does not scroll sideways', async ({ browser }) => {

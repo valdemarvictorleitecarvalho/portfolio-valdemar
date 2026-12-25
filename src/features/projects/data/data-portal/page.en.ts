@@ -4,7 +4,7 @@ export default {
   vault: {
     search: {
       label: 'Search by the name of the table or of who takes care of it',
-      find: 'Search for the one of the daily sales',
+      find: 'Search for the daily sales table',
       waiting: 'Waiting for you to stop typing.',
       none: 'No table with that name.',
       one: '1 table',

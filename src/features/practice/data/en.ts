@@ -35,7 +35,7 @@ export const en: PracticeText = {
       name: 'Refactor',
       title: 'I drew the refactoring to convince the team',
       paragraphs: [
-        'Data Portal had to be ready for VTEX Day 2025, one of the largest digital commerce events in Latin America. We delivered it, however the code degraded fast.',
+        'Data Portal had to be ready for VTEX Day 2025, one of the largest digital commerce events in Latin America. We delivered it, but the code degraded fast.',
         'Not everyone agreed with stopping to refactor. So I drew how the modules would look and what we would gain, the team agreed, and we refactored.',
         'The idea came from the stone soup of The Pragmatic Programmer: once people see a piece of the result, they start to help.',
       ],
@@ -68,7 +68,7 @@ export const en: PracticeText = {
       title: 'In review, I run the branch',
       paragraphs: [
         'I check out the branch and test it on my machine, looking for coupling, broken architecture and leaked secrets.',
-        'Before that, Husky runs lint and tests before the PR is opened, and CI runs everything again, with SonarCloud looking for code smells.',
+        'Before the PR is opened, Husky runs lint and tests, and CI runs everything again, with SonarCloud looking for code smells.',
         'Commits follow Conventional Commits and the PR goes with a description of what changed and why.',
       ],
     },
@@ -223,7 +223,7 @@ export const en: PracticeText = {
       { name: 'runtime', does: 'only the result, without root' },
     ],
     show: 'See what is shipped',
-    numbers: 'At VTEX Lab, a deploy takes 2 minutes and the cloud costs under US$ 60 a month.',
+    numbers: 'At VTEX Lab, a deploy takes 2 minutes and the cloud costs under $60 a month.',
   },
   merge: {
     title: 'Whoever merges has read the code and answers for it',

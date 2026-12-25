@@ -17,6 +17,7 @@ Portfolio of Valdemar Carvalho. Read `docs/specs/portfolio.md` first: it holds t
 - Photos of people come from `pnpm photos:build <folder>`, only with their consent and without names. What is private on a photographed screen is hidden there. The originals stay out of git.
 - TiaBete was a semi-finalist in Campus Mobile (102 of 447 projects), never a finalist. The startup Tia Bete is not his.
 - Numbers on the page about the site come from `pnpm measure --save`. Never write them by hand. After changing the first screen, run `pnpm og:build`.
+- Whatever depends on today's date is counted in the browser (see `use-today.ts`). The build date is only what shows before that.
 - Links inside a page use the router `Link`. A plain `#hash` link breaks the scroll position in Firefox.
 - Icons come from Phosphor (`light` and `regular`), flags from `country-flag-icons`. No emoji.
 - `docs/private/prototype` shows the approved feel. Rebuild it properly; do not port its code.

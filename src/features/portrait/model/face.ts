@@ -215,7 +215,8 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
 
   function drawRipple(now: number, { x, y, start, to }: NonNullable<typeof ripple>) {
     const size = canvas.width;
-    const radius = ((now - start) / RETYPE_TIME) * size * 1.25;
+    // The frame can carry a time from just before the click.
+    const radius = Math.max(0, (now - start) / RETYPE_TIME) * size * 1.25;
     context.save();
     context.beginPath();
     context.arc(x * ratio, y * ratio, radius, 0, Math.PI * 2);

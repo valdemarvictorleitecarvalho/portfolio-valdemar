@@ -58,7 +58,16 @@ export default {
       { name: 'B', found: [2, 3, 9], noise: [] },
       { name: 'C', found: [0, 2, 3, 6, 7, 9], noise: [1, 4, 10] },
     ],
-    rivals: ['CodeRabbit', 'Copilot', 'Qodo', 'Gemini', 'Greptile', 'Cursor Bugbot'],
+    rivals: [
+      'Claude',
+      'CodeRabbit',
+      'Copilot',
+      'Gemini',
+      'Greptile',
+      'Qodo',
+      'Cursor Automations',
+      'Cursor Bugbot',
+    ],
     figure: '98%',
     moments: {
       run: [

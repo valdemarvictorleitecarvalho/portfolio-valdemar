@@ -19,6 +19,8 @@ type Options = {
   /** Kilometres of each trip, and how the language writes them. */
   trips: { near: number; far: number };
   write: (kilometres: number) => string;
+  /** Language of the page. A new one writes the numbers again. */
+  lang: string;
 };
 
 const lettersOf = (grid: MapGrid, only?: (state: State) => boolean): Letter[] =>
@@ -31,8 +33,8 @@ const lettersOf = (grid: MapGrid, only?: (state: State) => boolean): Letter[] =>
  * While the visitor scrolls only their edges, the lens and the lines change, straight on the elements, so React does
  * not render and nothing is drawn again. The exception is a state that the line has just reached.
  */
-export function useScene({ root, pieces, reducedMotion, trips, write }: Options) {
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the trips and the language are the ones of the page
+export function useScene({ root, pieces, reducedMotion, trips, write, lang }: Options) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the trips are the ones of the page, and `write` follows `lang`
   useEffect(() => {
     const section = root.current;
     const find = <T extends HTMLElement>(name: string) => section?.querySelector<T>(`.field-${name}`);
@@ -203,5 +205,5 @@ export function useScene({ root, pieces, reducedMotion, trips, write }: Options)
       removeEventListener('scroll', update);
       stop();
     };
-  }, [root, pieces, reducedMotion]);
+  }, [root, pieces, reducedMotion, lang]);
 }

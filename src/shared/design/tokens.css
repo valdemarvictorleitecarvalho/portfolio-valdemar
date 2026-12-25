@@ -127,6 +127,21 @@
   --redline: #ff6b6b;
 }
 
+/* Without JavaScript nothing sets the attribute, and the page still follows the system. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: #0f1620;
+    --sheet: #16202c;
+    --ink: #e6ecf2;
+    --muted: #9dacbb;
+    --control: #6c7d8f;
+    --line: #334252;
+    --grid: #1c2734;
+    --redline: #ff6b6b;
+  }
+}
+
 /*
  * The space between one part of a page and the next, from what is seen to what is seen. Each part puts it above
  * itself and nothing below, so no two of them add up.

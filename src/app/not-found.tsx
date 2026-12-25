@@ -26,6 +26,35 @@ const texts: Record<Locale, { title: string; text: string; home: string; work: s
   },
 };
 
+const failed: Record<Locale, { title: string; text: string; again: string }> = {
+  en: { title: 'This page did not load', text: 'The connection may have failed.', again: 'Try again' },
+  'pt-br': {
+    title: 'Esta página não carregou',
+    text: 'A conexão pode ter falhado.',
+    again: 'Tentar de novo',
+  },
+  es: { title: 'Esta página no cargó', text: 'La conexión puede haber fallado.', again: 'Intentar de nuevo' },
+};
+
+/** For a page that exists and did not arrive. The link loads it whole, which also gets the files of a new build. */
+export function LoadFailed() {
+  const { pathname } = useLocation();
+  const locale = localeFromPath(pathname);
+  const text = failed[locale];
+  return (
+    <main lang={locales[locale].lang} className="not-found">
+      <title>{text.title}</title>
+      <h1 className="font-heading font-strong text-section">{text.title}</h1>
+      <p className="mt-4 text-lead">{text.text}</p>
+      <p className="mt-6">
+        <a className="link" href={pathname}>
+          {text.again}
+        </a>
+      </p>
+    </main>
+  );
+}
+
 const never = () => () => {};
 
 /** For an address that does not exist, in the language that it seems to be in. The number is only an outline. */

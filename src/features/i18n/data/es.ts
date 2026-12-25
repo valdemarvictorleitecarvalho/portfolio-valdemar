@@ -77,7 +77,7 @@ export const es: Messages = {
   },
   build: {
     built: 'Esta página salió del commit {commit} el {date}.',
-    clock: 'Ahora son las {time} en Campina Grande.',
+    clock: 'Hora en Campina Grande: {time}.',
   },
   header: {
     skip: 'Saltar al contenido',

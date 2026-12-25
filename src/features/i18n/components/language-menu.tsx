@@ -2,10 +2,10 @@ import { BR, ES, US } from 'country-flag-icons/react/3x2';
 import { useRef } from 'react';
 import { Link, useLocation } from 'react-router';
 import { enabledLocales, type Locale, locales } from '@/config/locales';
-import { savePreference } from '@/shared/lib/storage';
 import { Icon } from '@/shared/ui/icon';
+import { chooseLocale } from '../model/choose-locale';
 import { useLocale } from '../model/locale-context';
-import { LOCALE_KEY, localizedPath } from '../model/resolve-locale';
+import { localizedPath } from '../model/resolve-locale';
 import './language-menu.css';
 
 const flags = { en: US, 'pt-br': BR, es: ES } satisfies Record<Locale, unknown>;
@@ -48,7 +48,7 @@ export function LanguageMenu() {
               aria-current={locale === current ? 'true' : undefined}
               className="flex items-center gap-3 rounded-control px-3 py-2 hover:bg-grid aria-[current]:font-strong"
               onClick={() => {
-                savePreference(LOCALE_KEY, locale);
+                chooseLocale(locale);
                 menu.current?.hidePopover();
               }}
             >

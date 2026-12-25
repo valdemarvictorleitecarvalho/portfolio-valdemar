@@ -49,10 +49,17 @@ export default function Palette({ commands, commit, onAutofix, onClose }: Palett
   }, [active, query]);
 
   async function run(command: Command | undefined) {
-    if (!command) return;
-    const said = await command.run();
+    if (!command || answer !== null) return;
+    let said: Awaited<ReturnType<Command['run']>>;
+    try {
+      said = await command.run();
+    } catch (error) {
+      // A command that fails says why, and stays on screen.
+      return setAnswer((error as Error).message);
+    }
     if (!said) return onClose();
     setAnswer(said);
+    clearTimeout(closing.current);
     closing.current = setTimeout(onClose, ANSWER);
   }
 
@@ -95,6 +102,8 @@ export default function Palette({ commands, commit, onAutofix, onClose }: Palett
           onChange={(event) => {
             setQuery(event.target.value);
             setActive(0);
+            clearTimeout(closing.current);
+            setAnswer(null);
           }}
           onKeyDown={onKeyDown}
           autoComplete="off"

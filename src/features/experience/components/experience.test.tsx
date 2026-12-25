@@ -1,5 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderPage } from '../../../../tests/render-page';
 import { experienceFor } from '../index.server';
 import { monthNumber } from '../model/timeline';
@@ -8,6 +8,20 @@ import { Experience } from './experience';
 const now = new Date('2026-12-22T12:00:00Z');
 
 describe('Experience', () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now }));
+  afterEach(() => void vi.useRealTimers());
+
+  it('counts today from the browser, however old the build is', () => {
+    vi.setSystemTime(new Date('2028-03-15T12:00:00Z'));
+    renderPage(<Experience content={experienceFor('en', now)} />);
+
+    expect(screen.getByRole('slider', { name: 'Month' })).toHaveAttribute(
+      'aria-valuetext',
+      'March 2028: VTEX Lab',
+    );
+    expect(screen.getByText('July 2023 to December 2027')).toBeInTheDocument();
+  });
+
   it('starts today and says what is going on', () => {
     renderPage(<Experience content={experienceFor('en', now)} />);
 

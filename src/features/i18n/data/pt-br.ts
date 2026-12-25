@@ -76,7 +76,7 @@ export const ptBr: Messages = {
   },
   build: {
     built: 'Esta página saiu do commit {commit} em {date}.',
-    clock: 'Agora são {time} em Campina Grande.',
+    clock: 'Hora em Campina Grande: {time}.',
   },
   header: {
     skip: 'Pular para o conteúdo',

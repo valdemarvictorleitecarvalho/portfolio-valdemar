@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { enabledLocales, homeAddress, locales } from '@/config/locales';
 import { owner } from '@/config/site';
 import { useEmail } from '@/features/contact';
-import { localizedPath, useLocale } from '@/features/i18n';
+import { chooseLocale, localizedPath, useLocale } from '@/features/i18n';
 import { type Command, PaletteButton } from '@/features/palette';
 import { chooseTheme, currentTheme } from '@/features/theme';
 
@@ -55,15 +55,28 @@ export function SitePalette({ projects, commit }: { projects: readonly ProjectEn
         label: contact.copy,
         group: text.do,
         keywords: 'email',
-        run: () =>
-          navigator.clipboard.writeText(email ?? '').then(
-            () => contact.copied,
-            () => email ?? '',
-          ),
+        // Without a clipboard the address is the answer, and the palette stays for it to be copied by hand.
+        run: async () => {
+          try {
+            await navigator.clipboard.writeText(email ?? '');
+          } catch {
+            throw new Error(email ?? '');
+          }
+          return contact.copied;
+        },
       },
       ...enabledLocales
         .filter((other) => other !== locale)
-        .map((other) => goTo(other, locales[other].name, localizedPath(pathname, other), header.language)),
+        .map((other) => {
+          const command = goTo(other, locales[other].name, localizedPath(pathname, other), header.language);
+          return {
+            ...command,
+            run: () => {
+              chooseLocale(other);
+              return command.run();
+            },
+          };
+        }),
       open('github', 'GitHub', owner.github),
       open('linkedin', 'LinkedIn', owner.linkedin),
     ];

@@ -21,7 +21,7 @@ export const es: PracticeText = {
       name: 'Escribir',
       title: 'Registro la decisión y lo que quedó fuera',
       paragraphs: [
-        'Ya escribí 6 RFCs sobre diseño de sistemas, modelo de datos, contratos de API y costo de nube.',
+        'Ya escribí 6 RFC sobre diseño de sistemas, modelo de datos, contratos de API y costo de nube.',
         'Estas son cuatro decisiones de la RFC de dk-pr-auto-fix, que escribí con un colega. La alternativa rechazada aparece tachada.',
       ],
     },
@@ -69,7 +69,7 @@ export const es: PracticeText = {
       title: 'En la revisión, ejecuto la rama',
       paragraphs: [
         'Bajo la rama y la pruebo en mi máquina, buscando acoplamiento, violaciones de arquitectura y secretos filtrados.',
-        'Antes de eso, Husky ya ejecutó lint y pruebas antes de abrir el PR, y el CI lo ejecuta todo otra vez, con SonarCloud buscando code smells.',
+        'Antes de abrir el PR, Husky ejecuta lint y pruebas, y el CI lo ejecuta todo otra vez, con SonarCloud buscando code smells.',
         'Los commits siguen Conventional Commits y el PR va con una descripción de qué cambió y por qué.',
       ],
     },

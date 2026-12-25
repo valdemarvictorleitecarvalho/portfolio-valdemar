@@ -55,12 +55,12 @@ export default {
     },
     {
       title: 'Barato antes de sempre no ar',
-      text: 'Pedir um review já é esperar, então alguns minutos fora do ar não estragam um experimento. Por isso escolhi um banco só, com cópias de segurança, e um cache pequeno, em vez de tudo em dobro. A nuvem fica abaixo de 60 dólares por mês.',
+      text: 'Pedir um review já é esperar, então alguns minutos fora do ar não estragam um experimento. Por isso escolhi um banco só, com cópias de segurança, e um cache pequeno, em vez de tudo em dobro. A nuvem fica abaixo de US$ 60 por mês.',
       cost: 'Se a máquina do banco cair, o VSentinel espera ela voltar.',
     },
   ],
   result:
-    'O backend foi escrito com os testes primeiro e tem 98% de cobertura. Seis ferramentas de IA usam a mesma porta: CodeRabbit, Copilot, Qodo, Gemini, Greptile e Cursor Bugbot.',
+    'O backend foi escrito com os testes primeiro e tem 98% de cobertura. Oito ferramentas de IA usam a mesma porta: Claude, CodeRabbit, Copilot, Gemini, Greptile, Qodo, Cursor Automations e Cursor Bugbot.',
   screens: {
     reviews: 'A lista de reviews para avaliar, com filtros por repositório, revisor e linguagem.',
   },

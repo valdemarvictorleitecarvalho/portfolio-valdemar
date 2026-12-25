@@ -68,7 +68,7 @@ export const ptBr: PracticeText = {
       title: 'No review, eu rodo a branch',
       paragraphs: [
         'Baixo a branch e testo na minha máquina, procurando acoplamento, violação de arquitetura e segredo vazado.',
-        'Antes disso, o Husky já rodou lint e testes antes do PR ser aberto, e o CI roda tudo de novo, com o SonarCloud atrás de code smells.',
+        'Antes de o PR ser aberto, o Husky roda lint e testes, e o CI roda tudo de novo, com o SonarCloud atrás de code smells.',
         'Os commits seguem o Conventional Commits e o PR vai com uma descrição do que mudou e por quê.',
       ],
     },

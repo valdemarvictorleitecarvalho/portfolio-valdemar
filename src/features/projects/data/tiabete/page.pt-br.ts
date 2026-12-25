@@ -45,7 +45,7 @@ export default {
       phone: 'No celular',
       count: '{has} de {of} ingredientes',
       nothing: 'Nada ainda.',
-      note: 'Receitas inventadas. A conta desta página é simplificada: vai para o celular quem tem pelo menos metade dos ingredientes.',
+      note: 'Receitas inventadas. A conta desta página é simplificada: vai para o celular a receita que tem pelo menos metade dos ingredientes.',
       ingredients: {
         egg: 'ovo',
         bread: 'pão integral',

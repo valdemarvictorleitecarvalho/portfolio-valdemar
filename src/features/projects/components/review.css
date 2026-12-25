@@ -303,6 +303,13 @@
   letter-spacing: var(--text-name--letter-spacing);
 }
 
+/* The longest name has to fit on one line of the narrowest phone. */
+@media (width < 640px) {
+  .work-rivals > li {
+    font-size: 7vw;
+  }
+}
+
 @media (width >= 1024px) {
   .review-track {
     --top: max(var(--spacing-24), calc(50svh - 280px));

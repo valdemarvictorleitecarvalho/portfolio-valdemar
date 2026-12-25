@@ -2,7 +2,7 @@ import type { ProjectText } from '../../model/project';
 
 export default {
   summary:
-    'Uma plataforma de code review com IA que roda ferramentas como CodeRabbit, Copilot e Gemini no mesmo pull request. Liderei um time de 4 engenheiros no backend: NestJS, arquitetura hexagonal e 98% de cobertura de testes.',
+    'Uma plataforma de code review com IA que roda ferramentas como CodeRabbit, Copilot e Gemini na mesma mudança. Liderei um time de 4 engenheiros no backend: NestJS, arquitetura hexagonal e 98% de cobertura de testes.',
   screens: {
     compare: 'Ferramentas de review com IA lado a lado, com gráficos de avaliação e tempo de execução.',
     review:

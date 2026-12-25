@@ -28,6 +28,8 @@ test('the pen turns each drawing into the real thing, and back', async ({ page }
 });
 
 test('the red line of the timeline follows the mouse and the keyboard', async ({ page }) => {
+  // The scale grows with the years, and these places of it are the ones of 2026.
+  await page.clock.setFixedTime(new Date('2026-12-22T12:00:00Z'));
   await page.goto('/');
   const line = page.getByRole('slider', { name: 'Month' });
   await visit(page, '#experience input');
@@ -45,6 +47,8 @@ test('the red line of the timeline follows the mouse and the keyboard', async ({
 test('the scroll brings the red line to today, and leaves it where the visitor puts it (CA4)', async ({
   page,
 }) => {
+  // The scale grows with the years, and these places of it are the ones of 2026.
+  await page.clock.setFixedTime(new Date('2026-12-22T12:00:00Z'));
   await page.goto('/');
   const line = page.getByRole('slider', { name: 'Month' });
   await visit(page, '#experience input');

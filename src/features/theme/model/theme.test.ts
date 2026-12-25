@@ -74,3 +74,24 @@ describe('a choice that cannot be saved', () => {
     stop();
   });
 });
+
+describe('choosing what the system already asks for', () => {
+  const system = { matches: false, addEventListener: () => {}, removeEventListener: () => {} };
+
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    vi.stubGlobal('matchMedia', () => system);
+    localStorage.clear();
+  });
+
+  it('keeps a choice that differs from the system', () => {
+    chooseTheme('dark');
+    expect(localStorage.getItem('theme')).toBe('dark');
+  });
+
+  it('forgets the choice, so the page follows the system again', () => {
+    chooseTheme('dark');
+    chooseTheme('light');
+    expect(localStorage.getItem('theme')).toBeNull();
+  });
+});

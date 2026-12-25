@@ -179,8 +179,8 @@
   opacity: 1;
 }
 
-/* On a small phone the introduction takes more lines, so the face leaves room for them. */
-@container (width < 1024px) and (height < 700px) {
+/* On a short screen the face leaves room for the introduction. */
+@container (640px <= width < 1024px) and (height < 700px) {
   .stage-scene {
     --face-size: min(100cqw, 46cqh);
   }
@@ -188,16 +188,38 @@
 
 /* A phone lying down: the text takes the left half, and the screens of the project the right one. */
 @container (width < 1024px) and (aspect-ratio > 13 / 10) {
+  .stage-track .stage-scene {
+    --text-edge: calc(var(--margin) + var(--container-lede));
+    --face-size: min(62cqh, 100cqw - var(--text-edge));
+  }
+
   .stage-project {
     max-width: calc(50cqw - var(--margin));
   }
 }
 
 /* Upright, the introduction is below the portrait, so the face stops where the longest one begins. */
-@container (width < 640px) and (height >= 700px) {
+@container (width < 640px) and (aspect-ratio <= 13 / 10) {
   .stage-scene {
     --intro-room: 272px;
     --face-size: min(116cqw, 62cqh, 85cqh - var(--intro-room));
+  }
+}
+
+/* A small phone has no room for the text of a project at its full size over the screens. */
+@container (width < 640px) and (height < 700px) {
+  .stage-project {
+    padding-top: var(--spacing-2);
+    background: var(--color-paper);
+  }
+
+  .stage-project h3 {
+    font-size: var(--text-section);
+  }
+
+  .stage-project p {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
   }
 }
 
@@ -212,7 +234,8 @@
   /* The sheets around the head are under this square too. The stage knows which points are the head. */
   pointer-events: none;
   top: 15cqh;
-  left: calc(50% - var(--face-size) / 2);
+  /* In the middle, unless that would put it under a text on its left, which ends at `--text-edge`. */
+  left: max(50% - var(--face-size) / 2, var(--text-edge, 0px));
   width: var(--face-size);
   height: var(--face-size);
 }
@@ -282,7 +305,8 @@
 
   .stage-scene,
   .finale .stage-scene {
-    --face-size: min(84cqh, 60cqw);
+    --text-edge: calc(var(--margin) + var(--container-lede));
+    --face-size: min(84cqh, 60cqw, 100cqw - var(--text-edge));
   }
 
   .stage-face {

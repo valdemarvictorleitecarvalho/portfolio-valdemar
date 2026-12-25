@@ -9,15 +9,15 @@ export const en: FieldText = {
   stops: {
     'sao-paulo': {
       name: 'São Paulo',
-      text: 'February 2026. TiaBete was a semi-finalist in Campus Mobile: one of 102 projects chosen among 447 for the week in person.',
+      text: 'February 2026. TiaBete was a semi-finalist in Campus Mobile: one of 102 projects chosen among 447 for the in-person week.',
     },
     'joao-pessoa': {
       name: 'João Pessoa',
-      text: '13 August 2025. A day at the VTEX office, with our manager and talks about engineering, security and design.',
+      text: 'August 13, 2025. A day at the VTEX office, with our manager and talks about engineering, security and design.',
     },
   },
   list: 'See the official list, in Portuguese',
-  article: 'Plurale, 14 August 2026, in Portuguese',
+  article: 'Plurale, August 14, 2026, in Portuguese',
   photos: {
     campus: {
       alt: 'Valdemar talks with two teammates over a paper board, in the Campus Mobile shirt',

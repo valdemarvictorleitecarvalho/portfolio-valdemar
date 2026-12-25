@@ -27,7 +27,12 @@ export function fileFor(
   address: string,
   exists: (path: string) => boolean,
 ): { path: string; status: number } {
-  const path = normalize(decodeURIComponent(address.split('?')[0] ?? '/'));
+  let path: string;
+  try {
+    path = normalize(decodeURIComponent(address.split('?')[0] ?? '/'));
+  } catch {
+    return { path: '/404.html', status: 404 };
+  }
   const file = path.endsWith('/') ? `${path}index.html` : path;
   if (!path.startsWith('/..') && exists(file)) return { path: file, status: 200 };
   return { path: '/404.html', status: 404 };

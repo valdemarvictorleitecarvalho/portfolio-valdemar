@@ -6,8 +6,10 @@ export type Role = {
   track: TrackId;
   place: string;
   title: string;
-  /** Written by hand, because "present" and "expected" are words. */
+  /** Written by hand, because "present" is a word. */
   period: string;
+  /** Said after the period while its last month has not passed, such as "expected". */
+  ahead?: string;
   points: readonly string[];
 };
 

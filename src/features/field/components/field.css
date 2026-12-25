@@ -235,6 +235,12 @@
 }
 
 @media (scripting: none) {
+  /* The name does not start in the middle of a pinned scene, so there is no empty half to take back. */
+  .field {
+    margin-top: 0;
+    padding-top: var(--between);
+  }
+
   .field-track,
   .field-scene {
     height: auto;
@@ -523,5 +529,12 @@
 @media (prefers-reduced-motion: reduce) {
   .stop-choice::after {
     transition: none;
+  }
+}
+
+/* Without motion the lens stays open while the places are read, so it ends before their column. */
+@media (width >= 1024px) and (prefers-reduced-motion: reduce) {
+  .field-glass-box {
+    left: 84%;
   }
 }

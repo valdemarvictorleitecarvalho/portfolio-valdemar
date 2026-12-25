@@ -26,7 +26,7 @@ export default {
     memory: 'What Redis keeps',
     open: 'Press a line to open the link.',
     note: 'The same logic as the API and the same library, Sqids, with the memory of this page in the place of Redis.',
-    refused: 'The API only takes a complete address, with http or https.',
+    refused: 'The API only takes a complete address, such as one that starts with https.',
     asked: 'Has anyone shortened this address?',
     existed: 'It was already there. The counter does not move.',
     counted: 'No one. Redis adds one and gives the number back.',
@@ -39,7 +39,7 @@ export default {
     lost: 'Nothing is saved with this code. The site says that the link does not exist.',
     clouds: [
       'If the change is in the site, the new files go to S3.',
-      'If it is in the API, GitHub proves who it is with a token that lasts little, and publishes a new container.',
+      'If it is in the API, GitHub proves who it is with a short-lived token, and publishes a new container.',
     ],
     wipe: 'How much of each screen shows',
     sides: ['Shortening, on one side.', 'Checking before opening, on the other.'],

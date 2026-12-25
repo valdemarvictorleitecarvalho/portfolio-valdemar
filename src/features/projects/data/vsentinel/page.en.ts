@@ -55,12 +55,12 @@ export default {
     },
     {
       title: 'Cheap before always on',
-      text: 'Asking for a review already means waiting, so a few minutes offline do not spoil an experiment. That is why I chose a single database, with backups, and a small cache, instead of two of everything. The cloud stays under 60 dollars a month.',
+      text: 'Asking for a review already means waiting, so a few minutes offline do not spoil an experiment. That is why I chose a single database, with backups, and a small cache, instead of two of everything. The cloud stays under $60 a month.',
       cost: 'If the machine of the database goes down, VSentinel waits for it to come back.',
     },
   ],
   result:
-    'The backend was written test first and has 98% test coverage. Six AI tools use the same port: CodeRabbit, Copilot, Qodo, Gemini, Greptile and Cursor Bugbot.',
+    'The backend was written test first and has 98% test coverage. Eight AI tools use the same port: Claude, CodeRabbit, Copilot, Gemini, Greptile, Qodo, Cursor Automations and Cursor Bugbot.',
   screens: {
     reviews: 'The list of reviews to evaluate, with filters by repository, reviewer and language.',
   },

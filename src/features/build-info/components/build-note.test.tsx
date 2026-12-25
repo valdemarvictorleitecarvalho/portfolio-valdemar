@@ -46,7 +46,7 @@ describe('BuildNote', () => {
     wait(500);
 
     expect(screen.getByText(/saiu do commit/)).toHaveTextContent(
-      'Esta página saiu do commit 0123456 em 22 de dezembro de 2026. Agora são 15:41 em Campina Grande.',
+      'Esta página saiu do commit 0123456 em 22 de dezembro de 2026. Hora em Campina Grande: 15:41.',
     );
   });
 });

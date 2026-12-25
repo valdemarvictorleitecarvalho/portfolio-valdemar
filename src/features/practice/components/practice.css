@@ -411,6 +411,11 @@
   font-size: 0.8em;
 }
 
+/* One column as wide as its place. Without this the widest child sets the width, past a narrow screen. */
+.practice .graph {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .graph > svg {
   fill: none;
   overflow: visible;
@@ -453,14 +458,14 @@
 }
 
 .graph > .graph-tall {
-  max-width: 360px;
+  max-width: 270px;
 }
 
 .graph-tracks {
   display: grid;
   grid-template-columns: 1fr 1fr;
   width: 100%;
-  max-width: 360px;
+  max-width: 270px;
   font-size: var(--text-small);
   font-weight: var(--font-weight-strong);
 }
@@ -895,7 +900,10 @@
   .step::before {
     top: calc(var(--spacing-16) + 8px);
   }
+}
 
+/* The plan goes across only where its points are still large enough to press. */
+@media (width >= 1200px) {
   .graph > .graph-wide {
     display: block;
   }

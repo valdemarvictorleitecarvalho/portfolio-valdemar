@@ -51,7 +51,7 @@ export function About({ content: { text, drawings }, measured }: AboutProps) {
 
   return (
     <article className="about">
-      <Exploded text={text} drawings={drawings} />
+      <Exploded key={lang} text={text} drawings={drawings} />
       {measured && scores && (
         <section className="about-numbers">
           <p>
