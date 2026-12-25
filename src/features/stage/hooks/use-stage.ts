@@ -132,6 +132,7 @@ export function useStage({ track, stage, reducedMotion }: Options) {
       const input = listenToStage(root, {
         spin,
         signal,
+        canHold: (at) => onHead(at) && !sheetAt(at),
         onClick(at, event) {
           // With a key held the visitor asks the browser for something else, such as a new tab.
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -242,7 +243,7 @@ export function useStage({ track, stage, reducedMotion }: Options) {
         const chosen = focused && shown.poses[sheets.indexOf(focused)];
         const target = chosen
           ? { ...fromMiddle(project({ ...chosen, scale: 1 }, { x: 0, y: 0 })), resting: false }
-          : lensTarget({ pointer, idleFor: (now - movedAt) / 1000, rest });
+          : lensTarget({ pointer, idleFor: input.held ? 0 : (now - movedAt) / 1000, rest });
         const time = target.resting ? LENS_TIME.resting : LENS_TIME.following;
         at ??= rest;
         at = { x: follow(at.x, target.x, step, time), y: follow(at.y, target.y, step, time) };

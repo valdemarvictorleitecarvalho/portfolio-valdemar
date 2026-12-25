@@ -75,6 +75,7 @@ export function useFinale(stage: RefObject<HTMLElement | null>, reducedMotion: b
       const input = listenToStage(root, {
         spin,
         signal,
+        canHold: (at) => onHead(at) && !sheetAt(at),
         onClick(at, event) {
           const target = event.target as Element;
           if (event.detail === 0 || !onHead(at) || sheetAt(at)) return;
@@ -97,7 +98,7 @@ export function useFinale(stage: RefObject<HTMLElement | null>, reducedMotion: b
           x: box.left + box.size * portrait.focus.x,
           y: box.top + box.size * portrait.focus.y,
         };
-        const target = lensTarget({ pointer, idleFor: (now - movedAt) / 1000, rest });
+        const target = lensTarget({ pointer, idleFor: input.held ? 0 : (now - movedAt) / 1000, rest });
         const time = target.resting ? LENS_TIME.resting : LENS_TIME.following;
         at ??= rest;
         at = { x: follow(at.x, target.x, step, time), y: follow(at.y, target.y, step, time) };
