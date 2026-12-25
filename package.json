@@ -30,6 +30,7 @@
     "test:coverage": "vitest run --coverage --coverage.include='src/**/model/**/*.ts' --coverage.include='src/shared/lib/**/*.ts' --coverage.exclude='**/*.test.ts' --coverage.exclude='**/*-text.ts' --coverage.thresholds.lines=80",
     "test:e2e": "playwright test",
     "check": "pnpm lint && pnpm test && pnpm build && pnpm check:output",
+    "verify": "pnpm check && node scripts/affected.ts"
   },
   "dependencies": {
     "country-flag-icons": "^1.6.20",

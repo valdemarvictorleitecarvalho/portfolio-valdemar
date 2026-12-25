@@ -17,6 +17,7 @@ pnpm build && pnpm preview    # the finished site, at http://127.0.0.1:4173
 | Command         | What it does                                                                                  |
 | --------------- | --------------------------------------------------------------------------------------------- |
 | `pnpm check`    | Lint, types, unit tests, build, and a search for private data in the result                   |
+| `pnpm verify`   | `pnpm check`, then only the browser tests that your change can break, in Chromium             |
 | `pnpm test:e2e` | Browser tests, in Chromium and Firefox. Needs a build                                         |
 | `pnpm measure`  | Lighthouse against the budgets of the specification. `--save` updates the numbers on the site |
 
@@ -73,6 +74,8 @@ There is one PDF for each language in `public`, with the names listed in `src/co
 ## Publish
 
 `vercel.json` has everything that Vercel needs. The address of the site comes from Vercel during the build, so there is nothing to configure when the domain changes.
+
+Production waits for the CI. In the project on Vercel, under Settings, Build and Deployment, Deployment Checks, the check `CI passed` of GitHub is required, so a commit on `main` goes live only after every job passes.
 
 ## Structure
 
