@@ -47,6 +47,8 @@ No component changes. Create `src/features/projects/data/<slug>/` with:
 
 For a page of its own, add `page.ts` (technologies, the parts of the system and what goes through them) and `page.<language>.ts` (the story). A mistake in any of these files stops the build and names the field.
 
+A project page is told plainly, with the drawing of its system. To tell one in its own way, write a story in `src/features/projects/components/stories/`: what it puts on each place of the page (see `story.ts`), and add it to `story-of.tsx`. The page itself does not change.
+
 ## Add a demonstration
 
 The page of a project can show its app being used, by a pointer or by the visitor. The player does not change.

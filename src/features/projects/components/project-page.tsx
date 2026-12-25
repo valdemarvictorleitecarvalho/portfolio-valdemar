@@ -5,77 +5,24 @@ import { workPage } from '@/config/paths';
 import { fill, useLocale } from '@/features/i18n';
 import { Drafted } from '@/shared/ui/drafted';
 import { Icon } from '@/shared/ui/icon';
-import { OutlineName } from '@/shared/ui/outline-name';
 import { SectionNav } from '@/shared/ui/section-nav';
-import type { Cut, ProjectPage } from '../model/page';
+import type { ProjectPage } from '../model/page';
 import type { ProjectScreen } from '../model/project';
-import { rules } from '../model/rules';
-import { AccessVault } from './access-vault';
-import { Bench } from './bench';
-import { BladeTitle } from './blade-title';
-import { CoveredName } from './covered-name';
-import { Crowd } from './crowd';
-import { CurveToy } from './curve-toys';
-import { CutName } from './cut-name';
-import { DayLine } from './day-line';
-import { DecisionToy } from './decision-toys';
-import { GlucoseMeter } from './glucose-meter';
-import { LetteredFigure } from './lettered-figure';
-import { Razor } from './razor';
-import { ReviewStage } from './review-stage';
-import { Ruler } from './ruler';
-import { SensorTrace } from './sensor-trace';
-import { SplitScreens } from './split-screens';
-import { TableSearch } from './table-search';
-import { WaveName } from './wave-name';
+import type { PartId, Story } from './stories/story';
+import { storyOf } from './stories/story-of';
 import './project-page.css';
 
-type PartId = keyof Cut['words']['excess'];
-
-/** How the names of the parts are written. Each project that tells its story in its own way has its own. */
-type NameStyle =
-  | { kind: 'plain' | 'outlined' | 'covered' | 'waved' }
-  /** With the address that the blade cuts away before each name. */
-  | { kind: 'cut'; excess: Cut['words']['excess'] };
-
-/** The name of a part: filled by the pen, left by the blade, uncovered or settled. */
-function PartName({ part, style, children }: { part: PartId; style: NameStyle; children: string }) {
-  const id = `${part}-title`;
-  switch (style.kind) {
-    case 'cut':
-      return (
-        <CutName id={id} excess={style.excess[part]}>
-          {children}
-        </CutName>
-      );
-    case 'covered':
-      return <CoveredName id={id}>{children}</CoveredName>;
-    case 'waved':
-      return <WaveName id={id}>{children}</WaveName>;
-    case 'outlined':
-      return (
-        <OutlineName id={id} className="part-name">
-          {children}
-        </OutlineName>
-      );
-    default:
-      return (
-        <h2 id={id} className="font-heading font-strong text-section">
-          {children}
-        </h2>
-      );
-  }
-}
-
-type PartProps = { id: PartId; heading: string; names: NameStyle; children: ReactNode };
+type PartProps = { id: PartId; heading: string; name: Story['name']; children: ReactNode };
 
 /** A part of the page. */
-function Part({ id, heading, names, children }: PartProps) {
+function Part({ id, heading, name, children }: PartProps) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
-      <PartName part={id} style={names}>
-        {heading}
-      </PartName>
+      {name?.(id, heading) ?? (
+        <h2 id={`${id}-title`} className="font-heading font-strong text-section">
+          {heading}
+        </h2>
+      )}
       <div className="mt-6">{children}</div>
     </section>
   );
@@ -104,20 +51,23 @@ type ProjectPageViewProps = {
 export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
   const { locale, messages } = useLocale();
   const { work: text, projects } = messages;
-  const { project, gallery, next, review, cut, vault, curve, flow } = page;
-  const outlined = review !== undefined;
-  const covered = vault !== undefined;
-  const waved = curve !== undefined;
-  const names: NameStyle = cut
-    ? { kind: 'cut', excess: cut.words.excess }
-    : { kind: covered ? 'covered' : waved ? 'waved' : outlined ? 'outlined' : 'plain' };
-  // The link that the reader cuts is the last one of the shortener, so both show the same code.
-  const code = cut && rules.start(cut.counter, cut.saved).links[0]?.[0];
+  const { project, gallery, next } = page;
+  const story = storyOf(page);
   const [cover, ...others] = project.screens;
   const upright = Boolean(cover && cover.height > cover.width);
   const home = homeAddress(locale);
   const screens = [...(upright ? [] : others), ...gallery];
-  const [right, left] = screens;
+  const list = (
+    <div className="work-screens" data-upright={upright || undefined}>
+      {screens.map((screen) => (
+        <Figure
+          key={screen.name}
+          screen={screen}
+          sizes={upright ? '(width >= 1024px) 260px, 80vw' : '(width >= 1024px) 820px, 100vw'}
+        />
+      ))}
+    </div>
+  );
   const sections = useMemo(
     () => [
       { id: 'problem', name: text.problem },
@@ -131,7 +81,7 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
 
   return (
     <article
-      className={`mx-auto max-w-page px-4 pt-24 pb-32 tablet:px-8 desktop:px-12 desktop:pt-32 ${outlined ? 'work-review' : ''} ${cut ? 'work-cut' : ''} ${vault ? 'work-vault' : ''} ${curve ? 'work-curve' : ''}`}
+      className={`mx-auto max-w-page px-4 pt-24 pb-32 tablet:px-8 desktop:px-12 desktop:pt-32 ${story.className ? `work-told ${story.className}` : ''}`}
     >
       <header>
         <Link className="link" to={`${home}#${project.slug}`} viewTransition>
@@ -188,36 +138,13 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
       <div className="work-body">
         <SectionNav label={text.contents} sections={sections} />
         <div className="grid min-w-0 gap-(--between)">
-          <Part id="problem" heading={text.problem} names={names}>
+          <Part id="problem" heading={text.problem} name={story.name}>
             <p className="max-w-prose text-lead">{page.problem}</p>
-            {vault ? (
-              <TableSearch vault={vault} />
-            ) : cut && code ? (
-              <Razor cut={cut} code={code} />
-            ) : review ? (
-              <ul className="work-rivals" aria-label={review.words.rivals}>
-                {review.rivals.map((name) => (
-                  <OutlineName key={name} as="li">
-                    {name}
-                  </OutlineName>
-                ))}
-              </ul>
-            ) : (
-              curve && <DayLine curve={curve} />
-            )}
+            {story.problem}
           </Part>
-          <Part id="how" heading={text.how} names={names}>
+          <Part id="how" heading={text.how} name={story.name}>
             <p className="mb-8 max-w-prose">{page.how}</p>
-            {vault ? (
-              <AccessVault vault={vault} />
-            ) : cut ? (
-              <Bench cut={cut} />
-            ) : review ? (
-              <ReviewStage review={review} />
-            ) : (
-              flow && <SensorTrace flow={flow} />
-            )}
-            {curve && <GlucoseMeter curve={curve} />}
+            {story.how}
             {page.credit && (
               <p className="mt-8 max-w-prose text-muted">
                 {page.credit.text}{' '}
@@ -227,13 +154,11 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
               </p>
             )}
           </Part>
-          <Part id="decisions" heading={text.decisions} names={names}>
-            <ul className={covered || waved ? 'grid gap-16 desktop:gap-24' : 'grid gap-12'}>
+          <Part id="decisions" heading={text.decisions} name={story.name}>
+            <ul className={story.toy ? 'grid gap-16 desktop:gap-24' : 'grid gap-12'}>
               {page.decisions.map(({ title, text: why, cost }, i) => (
                 <li key={title} className="decision">
-                  {cut ? (
-                    <BladeTitle>{title}</BladeTitle>
-                  ) : (
+                  {story.decisionTitle?.(title) ?? (
                     <h3 className="font-heading font-strong text-heading">{title}</h3>
                   )}
                   <div className="decision-text max-w-prose">
@@ -242,54 +167,19 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
                       <strong className="font-strong text-ink">{text.cost}</strong> {cost}
                     </p>
                   </div>
-                  {vault && <DecisionToy vault={vault} at={i} />}
-                  {curve && <CurveToy curve={curve} at={i} />}
+                  {story.toy?.(i)}
                 </li>
               ))}
             </ul>
-            {cut && (
-              <div className="clouds">
-                {cut.clouds.map((name, i) => (
-                  <div key={name} className="cloud">
-                    <strong>{name}</strong>
-                    <p>{cut.words.clouds[i]}</p>
-                  </div>
-                ))}
-              </div>
-            )}
+            {story.afterDecisions}
           </Part>
-          <Part id="result" heading={text.result} names={names}>
-            {review && <LetteredFigure figure={review.figure} word={review.words.test} />}
+          <Part id="result" heading={text.result} name={story.name}>
+            {story.beforeResult}
             <p className="max-w-prose text-lead">{page.result}</p>
-            {vault && <Crowd vault={vault} />}
-            {curve && <Ruler curve={curve} />}
+            {story.afterResult}
           </Part>
-          <Part id="screens" heading={text.screens} names={names}>
-            {cut && left && right ? (
-              <SplitScreens left={left} right={right} words={cut.words} />
-            ) : (
-              <div className={curve ? 'thread' : undefined}>
-                {curve && (
-                  <svg
-                    className="thread-line"
-                    viewBox="0 0 1000 400"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    <path d="M0 96H167C333 96 333 224 500 224C667 224 667 144 833 144H1000" />
-                  </svg>
-                )}
-                <div className="work-screens" data-upright={upright || undefined}>
-                  {screens.map((screen) => (
-                    <Figure
-                      key={screen.name}
-                      screen={screen}
-                      sizes={upright ? '(width >= 1024px) 260px, 80vw' : '(width >= 1024px) 820px, 100vw'}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
+          <Part id="screens" heading={text.screens} name={story.name}>
+            {story.frameScreens?.(list, screens) ?? <div>{list}</div>}
           </Part>
         </div>
       </div>
