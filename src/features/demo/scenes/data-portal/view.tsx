@@ -49,7 +49,7 @@ function Typed() {
 }
 
 /** The portal, from the home to the answer. Each press adds its part over what was already there. */
-function App({ cover }: { cover: string }) {
+function App({ cover }: Readonly<{ cover: string }>) {
   return (
     <>
       <Layer show={[0, MOMENT.fresh]}>
@@ -133,7 +133,7 @@ function Route() {
 }
 
 /** Data Portal is a route: it turns at right angles, stops at what was found, and ends where the access is. */
-function View({ layout, covers }: ViewProps) {
+function View({ layout, covers }: Readonly<ViewProps>) {
   return (
     <>
       <div className="demo-paper" />

@@ -4,7 +4,7 @@ import { coverDrawn } from '../model/vault';
 import './vault.css';
 
 /** The name of a part, under a cover that the scroll takes away. Without the pen there is only the name. */
-export function CoveredName({ id, children }: { id: string; children: string }) {
+export function CoveredName({ id, children }: Readonly<{ id: string; children: string }>) {
   const name = useRef<HTMLHeadingElement>(null);
   usePen(name, coverDrawn, (element) => ({
     paint: (amount) => element.style.setProperty('--covered', `${1 - amount}`),

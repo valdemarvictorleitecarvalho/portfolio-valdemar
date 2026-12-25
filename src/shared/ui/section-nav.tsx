@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 type SectionNavProps = { label: string; sections: readonly { id: string; name: string }[] };
 
 /** The parts of a long page, with a red mark on the one being read. */
-export function SectionNav({ label, sections }: SectionNavProps) {
+export function SectionNav({ label, sections }: Readonly<SectionNavProps>) {
   const [current, setCurrent] = useState(sections[0]?.id);
 
   useEffect(() => {

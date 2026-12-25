@@ -13,7 +13,7 @@ const ARRIVED = 7;
 const LATEST = 30;
 
 /** Three people and the tables of the group, by loose requests or through the group. */
-function GroupToy({ vault }: { vault: Vault }) {
+function GroupToy({ vault }: Readonly<{ vault: Vault }>) {
   const { team, opens, words } = vault;
   const { toys } = words;
   const [together, setTogether] = useState(false);
@@ -52,7 +52,7 @@ function GroupToy({ vault }: { vault: Vault }) {
 }
 
 /** The pieces of an answer as they arrive, beside what the portal lets be seen. */
-function WholeToy({ vault }: { vault: Vault }) {
+function WholeToy({ vault }: Readonly<{ vault: Vault }>) {
   const { answer, toys } = vault.words;
   const [count, setCount] = useState(Math.min(ARRIVED, answer.length));
   const all = answer.slice(0, count).join('');
@@ -94,11 +94,12 @@ function WholeToy({ vault }: { vault: Vault }) {
 }
 
 /** How long a list is still good, and what a request for access does to it. */
-function MemoryToy({ vault }: { vault: Vault }) {
+function MemoryToy({ vault }: Readonly<{ vault: Vault }>) {
   const { toys } = vault.words;
   const [minutes, setMinutes] = useState(8);
   const [asked, setAsked] = useState(false);
   const kept = fromMemory(minutes, vault.minutes, asked);
+  const gone = asked ? toys.cleared : toys.expired;
   return (
     <div className="decision-toy">
       <div>
@@ -121,7 +122,7 @@ function MemoryToy({ vault }: { vault: Vault }) {
       </div>
       <div className="toy-clock" aria-live="polite">
         <p>{kept ? toys.remembered : toys.asked}</p>
-        <p className="toy-caption">{kept ? toys.instant : asked ? toys.cleared : toys.expired}</p>
+        <p className="toy-caption">{kept ? toys.instant : gone}</p>
       </div>
     </div>
   );

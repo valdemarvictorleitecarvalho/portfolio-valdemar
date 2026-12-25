@@ -1,4 +1,4 @@
-import { type CSSProperties, type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type SubmitEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { fill } from '@/features/i18n';
 import { prefersReducedMotion } from '@/shared/lib/motion';
 import { isComplete, type Memory } from '../model/cut';
@@ -14,7 +14,7 @@ type Line = { command?: string; meaning: string };
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 /** The counter as the one of a machine: a column of digits for each place. */
-function Counter({ value, label }: { value: number; label: string }) {
+function Counter({ value, label }: Readonly<{ value: number; label: string }>) {
   return (
     <p className="bench-counter">
       <span className="bench-digits" aria-hidden="true">
@@ -49,7 +49,7 @@ const cutSteps = (
  * The shortener, working: the rules of the API with the memory of the page in the place of Redis. It opens with one link
  * already cut, so its steps can be read without pressing anything, and without JavaScript.
  */
-export function Bench({ cut }: { cut: Cut }) {
+export function Bench({ cut }: Readonly<{ cut: Cut }>) {
   const { words, domain, saved, unknown } = cut;
   const first = useMemo(() => rules.start(cut.counter, saved), [cut.counter, saved]);
   const [newest] = first.links;
@@ -61,7 +61,12 @@ export function Bench({ cut }: { cut: Cut }) {
   const [url, setUrl] = useState(cut.input);
   // What the action changes is changed at once, and only its steps arrive one by one. A new action takes their place.
   const run = useRef(0);
-  useEffect(() => () => void run.current++, []);
+  useEffect(
+    () => () => {
+      run.current++;
+    },
+    [],
+  );
 
   const tell = async (lines: readonly Line[]) => {
     const current = ++run.current;
@@ -78,7 +83,7 @@ export function Bench({ cut }: { cut: Cut }) {
     setMarked(codes);
   };
 
-  const shorten = (event: FormEvent) => {
+  const shorten = (event: SubmitEvent) => {
     event.preventDefault();
     const address = url.trim();
     if (!isComplete(address)) return tell([{ meaning: words.refused }]);

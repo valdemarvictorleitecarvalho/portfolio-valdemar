@@ -7,7 +7,7 @@ import { Diagram } from './diagram';
 const IDS = Object.keys(ARCHITECTURES) as ArchitectureId[];
 
 /** The same six pieces, organised by each architecture that I have used. */
-export function Architecture({ text }: { text: PracticeText['architecture'] }) {
+export function Architecture({ text }: Readonly<{ text: PracticeText['architecture'] }>) {
   const [chosen, setChosen] = useState<ArchitectureId>('mvc');
   const { places, links } = ARCHITECTURES[chosen];
   const hexagonal = chosen === 'hexagonal';

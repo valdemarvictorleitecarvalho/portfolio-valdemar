@@ -19,7 +19,7 @@ export function loader({ url, params }: Route.LoaderArgs) {
 /** Page of one project. */
 export default function Work({
   loaderData: { locale, page, demo },
-}: Pick<Route.ComponentProps, 'loaderData'>) {
+}: Readonly<Pick<Route.ComponentProps, 'loaderData'>>) {
   const { slug, title, summary, screens } = page.project;
   return (
     <main id="content" tabIndex={-1} className="outline-none">

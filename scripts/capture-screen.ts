@@ -22,7 +22,7 @@ async function hideText(page: Page) {
   // Letters filled with a gradient have no colour of their own: the background is cut in their shape.
   await page.evaluate(() => {
     for (const element of document.querySelectorAll<HTMLElement>('body *')) {
-      if (getComputedStyle(element).webkitBackgroundClip.includes('text'))
+      if (getComputedStyle(element).backgroundClip.includes('text'))
         element.style.setProperty('background', 'none', 'important');
     }
   });

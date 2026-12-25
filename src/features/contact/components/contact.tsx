@@ -9,7 +9,7 @@ import './contact.css';
 const FEEDBACK = 2000;
 
 /** Copies the address, and says so in the place of its own label. */
-function CopyButton({ email }: { email: string }) {
+function CopyButton({ email }: Readonly<{ email: string }>) {
   const { contact: text } = useLocale().messages;
   const [result, setResult] = useState<'copied' | 'blocked' | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -50,7 +50,7 @@ function CopyButton({ email }: { email: string }) {
 }
 
 /** How to reach me. `resume` is the address of the PDF, when there is one. */
-export function Contact({ resume }: { resume?: string }) {
+export function Contact({ resume }: Readonly<{ resume?: string }>) {
   const { contact: text } = useLocale().messages;
   const email = useEmail();
   return (

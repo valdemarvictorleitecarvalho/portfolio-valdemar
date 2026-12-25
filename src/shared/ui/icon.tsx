@@ -32,7 +32,7 @@ export type IconName = keyof typeof icons;
  * It masks the original SVG instead of using the React package, which ships six weights of every icon.
  * It is always decorative: the control around it carries the label.
  */
-export function Icon({ name, className = '' }: { name: IconName; className?: string }) {
+export function Icon({ name, className = '' }: Readonly<{ name: IconName; className?: string }>) {
   const style = { '--icon': `url("${icons[name]}")` } as CSSProperties;
   return <span aria-hidden="true" className={`icon ${className}`} style={style} />;
 }

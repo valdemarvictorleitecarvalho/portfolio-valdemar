@@ -58,11 +58,15 @@ export function createClock(score: Score): Clock {
     paint(paint) {
       painters.add(paint);
       paint(moment.now);
-      return () => void painters.delete(paint);
+      return () => {
+        painters.delete(paint);
+      };
     },
     subscribe(listener) {
       listeners.add(listener);
-      return () => void listeners.delete(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
   };
 }

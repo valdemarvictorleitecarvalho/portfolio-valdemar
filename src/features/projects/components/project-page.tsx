@@ -15,7 +15,7 @@ import './project-page.css';
 type PartProps = { id: PartId; heading: string; name: Story['name']; children: ReactNode };
 
 /** A part of the page. */
-function Part({ id, heading, name, children }: PartProps) {
+function Part({ id, heading, name, children }: Readonly<PartProps>) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
       {name?.(id, heading) ?? (
@@ -29,7 +29,7 @@ function Part({ id, heading, name, children }: PartProps) {
 }
 
 /** A screen that is drawn as it comes into view, with what it shows written below. */
-function Figure({ screen, sizes }: { screen: ProjectScreen; sizes: string }) {
+function Figure({ screen, sizes }: Readonly<{ screen: ProjectScreen; sizes: string }>) {
   const { alt, src, srcSet, width, height, drawing } = screen;
   return (
     <figure>
@@ -48,7 +48,7 @@ type ProjectPageViewProps = {
 };
 
 /** The story of a project: why it exists, how it works, what we decided and what came out of it. */
-export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
+export function ProjectPageView({ page, demo }: Readonly<ProjectPageViewProps>) {
   const { locale, messages } = useLocale();
   const { work: text, projects } = messages;
   const { project, gallery, next } = page;
@@ -56,6 +56,9 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
   const [cover, ...others] = project.screens;
   const upright = Boolean(cover && cover.height > cover.width);
   const home = homeAddress(locale);
+  // How many images of the cover are on the first screen of a phone.
+  const first = upright ? 2 : 1;
+  const told = story.className ? `work-told ${story.className}` : '';
   const screens = [...(upright ? [] : others), ...gallery];
   const list = (
     <div className="work-screens" data-upright={upright || undefined}>
@@ -81,7 +84,7 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
 
   return (
     <article
-      className={`mx-auto max-w-page px-4 pt-24 pb-32 tablet:px-8 desktop:px-12 desktop:pt-32 ${story.className ? `work-told ${story.className}` : ''}`}
+      className={`mx-auto max-w-page px-4 pt-24 pb-32 tablet:px-8 desktop:px-12 desktop:pt-32 ${told}`}
     >
       <header>
         <Link className="link" to={`${home}#${project.slug}`} viewTransition>
@@ -127,7 +130,7 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
                   width={width}
                   height={height}
                   // On a phone two upright screens share the first row, and either can be the largest thing on it.
-                  fetchPriority={i < (upright ? 2 : 1) ? 'high' : undefined}
+                  fetchPriority={i < first ? 'high' : undefined}
                 />
               ),
             )}

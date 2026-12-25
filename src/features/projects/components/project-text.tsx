@@ -6,9 +6,9 @@ import type { Project } from '../model/project';
 /** Name, summary and code link of a project. The article around it is labelled by the title. */
 export function ProjectText({
   project: { slug, title, summary, code, sampleData, hasPage },
-}: {
+}: Readonly<{
   project: Project;
-}) {
+}>) {
   const { locale, messages } = useLocale();
   const { projects: text } = messages;
   return (

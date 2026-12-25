@@ -21,7 +21,7 @@ type SheetProps = {
  * It is a router link and not a plain one. A plain link to a hash leaves no mark in the history, and the router
  * would then bring back the scroll position of another page over it.
  */
-export function Sheet({ screen, slug, title, project, position, decorative = false }: SheetProps) {
+export function Sheet({ screen, slug, title, project, position, decorative = false }: Readonly<SheetProps>) {
   const { width, height, src, srcSet, sketch, drawing } = screen;
   const style = {
     '--ratio': width / height,

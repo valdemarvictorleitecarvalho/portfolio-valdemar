@@ -228,7 +228,7 @@ test('the lens shows the real screen of a project', async ({ page }) => {
     width: (element as HTMLElement).offsetWidth,
     height: (element as HTMLElement).offsetHeight,
   }));
-  const [, x = 0, y = 0] = opening.match(/ellipse\(.* at ([\d.-]+)px ([\d.-]+)px\)/)?.map(Number) ?? [];
+  const [, x = 0, y = 0] = /ellipse\(.* at ([\d.-]+)px ([\d.-]+)px\)/.exec(opening)?.map(Number) ?? [];
   expect(Math.abs(x - width / 2)).toBeLessThan(width * 0.1);
   expect(Math.abs(y - height / 2)).toBeLessThan(height * 0.1);
 });
@@ -240,5 +240,49 @@ test.describe('with reduced motion', () => {
     await page.goto('/');
     await expect(page.locator('section.stage .sheet')).toHaveCount(0);
     for (const name of names) await expect(page.getByRole('article', { name })).toBeVisible();
+  });
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('a finger that rests on the face takes the lens, and the page stays still', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium can be told to move a finger');
+    await page.goto('/');
+    const face = await page.getByRole('img', { name: 'Portrait of Valdemar Carvalho' }).boundingBox();
+    if (!face) throw new Error('There is no face');
+    const from = { x: face.x + face.width * 0.4, y: face.y + face.height * 0.4 };
+    const to = { x: from.x + 70, y: from.y + 100 };
+    /** How far the middle of the lens is from where the finger ended. */
+    const missedBy = () =>
+      page
+        .locator('.stage-lens')
+        .first()
+        .evaluate((ring, finger) => {
+          const { x, y, width, height } = ring.getBoundingClientRect();
+          return Math.hypot(x + width / 2 - finger.x, y + height / 2 - finger.y);
+        }, to);
+    const session = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', point?: { x: number; y: number }) =>
+      session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
+
+    // The stage listens once the letters of the face are drawn.
+    await expect
+      .poll(async () => {
+        await touch('touchStart', from);
+        await page.waitForTimeout(500);
+        for (let i = 1; i <= 10; i++) {
+          await touch('touchMove', { x: from.x + 7 * i, y: from.y + 10 * i });
+        }
+        await page.waitForTimeout(700);
+        const off = await missedBy();
+        await touch('touchEnd');
+        return off;
+      })
+      .toBeLessThan(15);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
   });
 });

@@ -50,7 +50,7 @@ type TimelineProps = {
  * The time of the demonstration as a line of the drawing: a dimension measured in steps, or the curve of a day. It can
  * be dragged, like the line of the years in the experience section.
  */
-export function Timeline({ score, view, kind, curve, steps, label, disabled }: TimelineProps) {
+export function Timeline({ score, view, kind, curve, steps, label, disabled }: Readonly<TimelineProps>) {
   const clock = useContext(ClockContext);
   const input = useRef<HTMLInputElement>(null);
   const head = useRef<HTMLDivElement>(null);

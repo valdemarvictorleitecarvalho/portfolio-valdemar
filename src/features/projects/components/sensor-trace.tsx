@@ -7,7 +7,7 @@ import './curve.css';
 const SIZE = { width: 600, height: 240 };
 
 /** What goes between the parts of the system, drawn as one line that moves a step at a time. */
-export function SensorTrace({ flow }: { flow: NonNullable<ProjectPage['flow']> }) {
+export function SensorTrace({ flow }: Readonly<{ flow: NonNullable<ProjectPage['flow']> }>) {
   const { work: text } = useLocale().messages;
   const [chosen, setChosen] = useState(flow.scenarios[0]?.id);
   const [done, setDone] = useState(0);
@@ -23,6 +23,7 @@ export function SensorTrace({ flow }: { flow: NonNullable<ProjectPage['flow']> }
   const happened = (lost: boolean) =>
     pieces.filter((_, i) => i < done && Boolean(scenario.steps[i]?.lost) === lost).join('');
 
+  const goOn = done === 0 ? text.start : text.nextStep;
   return (
     <div className="trace">
       <fieldset className="trace-scenarios">
@@ -83,7 +84,7 @@ export function SensorTrace({ flow }: { flow: NonNullable<ProjectPage['flow']> }
         className={`word press mt-6 ${finished ? 'word-quiet' : ''}`}
         onClick={() => setDone(finished ? 0 : done + 1)}
       >
-        {finished ? text.restart : done === 0 ? text.start : text.nextStep}
+        {finished ? text.restart : goOn}
       </button>
       {/* Without scripts no other scenario can be chosen, so they are all written. */}
       {flow.scenarios.slice(1).map(({ id, name, steps }) => (

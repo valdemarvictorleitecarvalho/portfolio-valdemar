@@ -8,8 +8,12 @@ import { Experience } from './experience';
 const now = new Date('2026-12-22T12:00:00Z');
 
 describe('Experience', () => {
-  beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now }));
-  afterEach(() => void vi.useRealTimers());
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it('counts today from the browser, however old the build is', () => {
     vi.setSystemTime(new Date('2028-03-15T12:00:00Z'));

@@ -17,7 +17,7 @@ type DraftedProps = {
  * Shows its content first as a drawing, which the red pen turns into the real thing as it comes into view.
  * The content is always there and always works. The drawing is only a cover, made in the browser.
  */
-export function Drafted({ className = '', drawing, cover: given, children }: DraftedProps) {
+export function Drafted({ className = '', drawing, cover: given, children }: Readonly<DraftedProps>) {
   const root = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();

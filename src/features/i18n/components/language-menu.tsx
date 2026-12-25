@@ -10,7 +10,7 @@ import './language-menu.css';
 
 const flags = { en: US, 'pt-br': BR, es: ES } satisfies Record<Locale, unknown>;
 
-function Flag({ locale }: { locale: Locale }) {
+function Flag({ locale }: Readonly<{ locale: Locale }>) {
   const Drawing = flags[locale];
   return <Drawing aria-hidden="true" className="flag" />;
 }

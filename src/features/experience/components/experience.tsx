@@ -12,7 +12,7 @@ import { Timeline } from './timeline';
  * Where I worked and studied. The years are written with the names of what filled them, and what I did in each place
  * starts below the month in which it began.
  */
-export function Experience({ content }: { content: ExperienceContent }) {
+export function Experience({ content }: Readonly<{ content: ExperienceContent }>) {
   const { text } = content;
   const today = useToday(content.today);
   const { lang } = locales[useLocale().locale];

@@ -69,7 +69,7 @@ type MarkProps = {
 };
 
 /** The mark of the project around a place to press. In the margin the same mark explains what to do. */
-export function Mark({ kind, width, height }: MarkProps) {
+export function Mark({ kind, width, height }: Readonly<MarkProps>) {
   const small = width === undefined || height === undefined;
   const pad = small ? 0 : PAD[kind];
   const w = (width ?? LEGEND) + pad * 2;

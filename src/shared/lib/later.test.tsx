@@ -18,7 +18,7 @@ const Place = createContext('top');
 const Where = () => <p>{useContext(Place)}</p>;
 let go: (place: string) => void = () => {};
 
-function Page({ Part }: { Part: ComponentType<{ name: string }> }) {
+function Page({ Part }: Readonly<{ Part: ComponentType<{ name: string }> }>) {
   const [place, setPlace] = useState('top');
   go = setPlace;
   return (

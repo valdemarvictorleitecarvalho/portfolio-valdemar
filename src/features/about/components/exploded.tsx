@@ -22,7 +22,7 @@ const view = {
 } as CSSProperties;
 
 /** The first screen of the site, taken apart. Each layer is the real thing: the same face, drawings and words. */
-export function Exploded({ text, drawings }: ExplodedProps) {
+export function Exploded({ text, drawings }: Readonly<ExplodedProps>) {
   const { home, stage } = useLocale().messages;
   const scene = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(RESOLUTION.max);

@@ -1,4 +1,4 @@
-import { type CSSProperties, type FormEvent, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type SubmitEvent, useEffect, useRef, useState } from 'react';
 import { fill } from '@/features/i18n';
 import { prefersReducedMotion } from '@/shared/lib/motion';
 import type { Vault } from '../model/page';
@@ -17,7 +17,7 @@ type Step = 'found' | 'warning' | 'agent' | 'reason' | 'pending' | 'granted';
  * The table of the story, with its data covered, and the way to the access. Without scripts every step is written one
  * after the other, and nothing can be pressed.
  */
-export function AccessVault({ vault }: { vault: Vault }) {
+export function AccessVault({ vault }: Readonly<{ vault: Vault }>) {
   const { table, columns, group, opens, words } = vault;
   const { desk, sheet, answer } = words;
   const [step, setStep] = useState<Step>('found');
@@ -31,7 +31,7 @@ export function AccessVault({ vault }: { vault: Vault }) {
   const join = useRef<HTMLButtonElement>(null);
   const moved = useRef(false);
 
-  const access = step === 'granted' ? 'granted' : step === 'pending' ? 'pending' : 'none';
+  const access = step === 'granted' || step === 'pending' ? step : 'none';
   const list = opened(request, table, opens);
 
   // The pressed word is gone with its step, so the focus goes to the next one.
@@ -71,7 +71,7 @@ export function AccessVault({ vault }: { vault: Vault }) {
     go('reason');
   };
 
-  const send = (event: FormEvent) => {
+  const send = (event: SubmitEvent) => {
     event.preventDefault();
     if (reason.trim()) go('pending');
   };

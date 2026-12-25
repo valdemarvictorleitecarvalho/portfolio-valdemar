@@ -49,7 +49,7 @@ async function lettered(figure: string, word: string, width: number) {
  * A number written large with a word, as the years of experience are written with what filled them. The pictures are
  * only masks, so their colour follows the theme. Without scripts the number is plain large text.
  */
-export function LetteredFigure({ figure, word }: { figure: string; word: string }) {
+export function LetteredFigure({ figure, word }: Readonly<{ figure: string; word: string }>) {
   const root = useRef<HTMLDivElement>(null);
   const [pictures, setPictures] = useState<readonly [string, string]>();
 

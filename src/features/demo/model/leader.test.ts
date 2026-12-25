@@ -29,7 +29,7 @@ describe.each(kinds.flatMap((kind) => layouts.map((layout) => [kind, layout] as 
       const path = leaderPath(start, end, kind, layout, 358);
       expect(path).not.toMatch(/NaN|undefined/);
       const numbers = path.match(/-?[\d.]+/g)?.map(Number) ?? [];
-      const last = path.match(/([HV])(-?[\d.]+)$/);
+      const last = /([HV])(-?[\d.]+)$/.exec(path);
       if (last) expect(Number(last[2])).toBeCloseTo(last[1] === 'H' ? end.x : end.y, 0);
       else expect(numbers.slice(-2)).toEqual([end.x, end.y]);
     });

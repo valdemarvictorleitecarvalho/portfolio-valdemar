@@ -45,7 +45,7 @@ type LayerProps = {
 };
 
 /** A part of the stage that follows the clock. */
-export function Layer({ className = '', style, show, pose, children }: LayerProps) {
+export function Layer({ className = '', style, show, pose, children }: Readonly<LayerProps>) {
   const element = useRef<HTMLDivElement>(null);
   useFrame((now) => {
     const target = element.current;

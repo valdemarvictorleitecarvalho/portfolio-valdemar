@@ -16,7 +16,7 @@ const STEPS = 150;
 const percent = (value: number) => `${value.toFixed(2)}%`;
 
 /** One invented day: what the app keeps, first loose and then on the same line. */
-export function DayLine({ curve }: { curve: Curve }) {
+export function DayLine({ curve }: Readonly<{ curve: Curve }>) {
   const { locale } = useLocale();
   const { day, meals, goals, words } = curve;
   // Loose first, so the visitor joins them. Where nothing should move, and before the page runs, they arrive joined.
@@ -38,7 +38,8 @@ export function DayLine({ curve }: { curve: Curve }) {
     timeZone: 'UTC',
   });
   const meal = lastBefore(meals, hour);
-  const read = fill(joined ? (meal ? words.day.after : words.day.before) : words.day.loose, {
+  const onOneLine = meal ? words.day.after : words.day.before;
+  const read = fill(joined ? onOneLine : words.day.loose, {
     time: clock.format(hour * 3_600_000),
     value: `${Math.round(value(hour))}`,
     carbs: `${meal?.carbs ?? ''}`,

@@ -2,7 +2,8 @@
 
 /** A reading against the goals of a person, as the home of the app compares them. */
 export function status(value: number, [min, max]: readonly [number, number]): 'low' | 'inside' | 'high' {
-  return value < min ? 'low' : value > max ? 'high' : 'inside';
+  if (value < min) return 'low';
+  return value > max ? 'high' : 'inside';
 }
 
 /** Where the number on the home comes from, so many minutes after the last time that the sensor was asked. */

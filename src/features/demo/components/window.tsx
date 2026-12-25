@@ -6,7 +6,7 @@ import { at, Layer } from './layer';
 type WindowProps = { layout: Layout; frame: AppWindow; children: ReactNode };
 
 /** The part of the stage where the app is. Outside of it there is the paper of the explanations. */
-export function Window({ layout, frame, children }: WindowProps) {
+export function Window({ layout, frame, children }: Readonly<WindowProps>) {
   return (
     <>
       <Layer
@@ -32,13 +32,13 @@ export const cameraPose = (frame: AppWindow, layout: Layout) => (now: number) =>
 };
 
 /** The edges of the window. Each one is a line that moves, because changing the size of a box is slow. */
-function Edges({ layout, frame }: Omit<WindowProps, 'children'>) {
+function Edges({ layout, frame }: Readonly<Omit<WindowProps, 'children'>>) {
   const { width, height } = SIZE[layout];
   const edge = (side: 'left' | 'right' | 'top' | 'bottom') => (now: number) => {
     const { left, top, bottom } = frame.frameAt(layout, now).margin;
     const across = side === 'top' || side === 'bottom';
-    const x = side === 'left' ? left : side === 'right' ? width - 1 : 0;
-    const y = side === 'top' ? top : side === 'bottom' ? height - bottom - 1 : 0;
+    const x = { left, right: width - 1, top: 0, bottom: 0 }[side];
+    const y = { left: 0, right: 0, top, bottom: height - bottom - 1 }[side];
     return {
       transform: `translate(${x}px, ${y}px)`,
       clipPath: across ? `inset(0 0 0 ${left}px)` : `inset(${top}px 0 ${bottom}px 0)`,

@@ -4,7 +4,7 @@ import type { PracticeText } from '../model/practice-text';
 import { Struck } from './struck';
 
 /** What was chosen next to what was refused, which the pen crosses out as it comes into view. */
-export function Decisions({ text }: { text: PracticeText['decisions'] }) {
+export function Decisions({ text }: Readonly<{ text: PracticeText['decisions'] }>) {
   const list = useRef<HTMLUListElement>(null);
   usePen(list, drawnAcross, (element) => ({
     paint: (amount) => element.style.setProperty('--drawn', `${amount}`),

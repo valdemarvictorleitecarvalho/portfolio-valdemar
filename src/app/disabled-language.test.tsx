@@ -64,7 +64,9 @@ describe('a language that is not enabled (CA8)', () => {
 
   it('is not offered by the palette', async () => {
     renderPage(<SitePalette projects={[]} commit="0123456" />);
-    await act(async () => void fireEvent.keyDown(window, { key: 'k', ctrlKey: true }));
+    await act(async () => {
+      fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    });
     await screen.findByRole('combobox');
     const options = screen.getAllByRole('option', { hidden: true }).map((option) => option.textContent);
 

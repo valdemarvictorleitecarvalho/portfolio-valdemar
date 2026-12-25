@@ -17,7 +17,7 @@ type StopProps = {
   prints: Record<PhotoName, Record<'large' | 'small', PortraitGrid>> | null;
 };
 
-function Written({ grid }: { grid: PortraitGrid }) {
+function Written({ grid }: Readonly<{ grid: PortraitGrid }>) {
   const picture = useMemo(() => ({ ...grid, cells: decodeGrid(grid) }), [grid]);
   return <Characters picture={picture} className="stop-print" />;
 }
@@ -32,7 +32,7 @@ const load = ({ srcSet }: Photo) => {
 };
 
 /** A place on the line: what happened there, a large photo, and small ones that can take its place. */
-export function Stop({ stop, content: { text, evidence }, prints }: StopProps) {
+export function Stop({ stop, content: { text, evidence }, prints }: Readonly<StopProps>) {
   /** Only the order is kept. The descriptions come with each language. */
   const [order, setOrder] = useState<readonly PhotoName[]>(() => stop.photos.map(({ name }) => name));
   const photos = order.flatMap((name) => stop.photos.filter((photo) => photo.name === name));

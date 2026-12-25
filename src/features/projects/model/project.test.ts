@@ -56,7 +56,9 @@ describe('buildProjects', () => {
   });
 
   it('refuses a screen without an image, a drawing or a description', () => {
-    const { 'home.drawing.webp': _, ...noDrawing } = images;
+    const noDrawing = Object.fromEntries(
+      Object.entries(images).filter(([file]) => file !== 'home.drawing.webp'),
+    );
     const build = (source: object) => () =>
       buildProjects('en', { demo: { facts, text: { en: text }, images, ...source } });
 

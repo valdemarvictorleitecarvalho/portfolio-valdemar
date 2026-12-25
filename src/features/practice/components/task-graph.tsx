@@ -5,7 +5,7 @@ import type { PracticeText } from '../model/practice-text';
 import { graph } from '../model/tasks';
 
 const GRAPHS = { wide: graph(tasks, 'wide'), tall: graph(tasks, 'tall') };
-const MILESTONES = [...new Set(tasks.map((task) => task.milestone))].sort();
+const MILESTONES = [...new Set(tasks.map((task) => task.milestone))].sort((a, b) => a - b);
 
 const STEPS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
@@ -17,7 +17,7 @@ type DrawingProps = {
 };
 
 /** One drawing of the plan. It is a single stop for the Tab key, and the arrows go from task to task. */
-function Drawing({ shape, chosen, label, onChoose }: DrawingProps) {
+function Drawing({ shape, chosen, label, onChoose }: Readonly<DrawingProps>) {
   const { points, width, height } = GRAPHS[shape];
   // Without JavaScript the drawing is only read, so it takes no focus until it can answer.
   const [live, setLive] = useState(false);
@@ -81,12 +81,12 @@ function Drawing({ shape, chosen, label, onChoose }: DrawingProps) {
 }
 
 /** The backlog as what waits for what, and the rhythm of the team below it. */
-export function TaskGraph({ text }: { text: PracticeText['tasks'] }) {
+export function TaskGraph({ text }: Readonly<{ text: PracticeText['tasks'] }>) {
   const [chosen, setChosen] = useState<string | null>(null);
   const task = tasks.find(({ id }) => id === chosen);
-  const said = !task
-    ? text.hint
-    : fill(task.after.length ? text.waits : text.free, { task: task.id, others: task.after.join(', ') });
+  const about = (chosen: (typeof tasks)[number]) =>
+    fill(chosen.after.length ? text.waits : text.free, { task: chosen.id, others: chosen.after.join(', ') });
+  const said = task ? about(task) : text.hint;
   const { width } = GRAPHS.wide;
 
   return (

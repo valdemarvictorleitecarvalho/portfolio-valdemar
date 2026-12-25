@@ -60,6 +60,12 @@ export type Face = {
 /** How long after the finer face did not arrive it can be asked for again, in milliseconds. */
 const DETAIL_RETRY = 5000;
 
+/** The heavier weights of the letters of a commit, with the amount of ink above which each one is used. */
+const WEIGHTS = [
+  [0.66, 800],
+  [0.33, 500],
+] as const;
+
 const letBrowserBreathe = () => new Promise((resolve) => setTimeout(resolve));
 
 /** Waits for the font, since a canvas would silently draw with another one. */
@@ -130,7 +136,7 @@ export async function createFace(canvas: HTMLCanvasElement): Promise<Face> {
     target.textAlign = 'center';
     cells.forEach((cell, i) => {
       const amount = density(cell.tone, theme);
-      const weight = amount > 0.66 ? 800 : amount > 0.33 ? 500 : 300;
+      const weight = WEIGHTS.find(([above]) => amount > above)?.[1] ?? 300;
       target.globalAlpha = Math.min(1, 0.16 + amount * 1.05);
       target.font = `${weight} ${atlas.width / ADVANCE}px "${FONT}"`;
       target.fillText(

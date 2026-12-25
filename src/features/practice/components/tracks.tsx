@@ -7,7 +7,7 @@ const IDS = Object.keys(SLICES) as TrackId[];
 const SQUARES = slices();
 
 /** Every slice of the plans as a square, filled by who wrote it. A word shows its own. */
-export function Tracks({ text }: { text: PracticeText['tracks'] }) {
+export function Tracks({ text }: Readonly<{ text: PracticeText['tracks'] }>) {
   const [chosen, setChosen] = useState<TrackId | null>(null);
   return (
     <div className="tracks">

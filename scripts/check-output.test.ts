@@ -34,8 +34,18 @@ const pdfSaying = (line: string) => {
     `<</Length ${stream.length}>>stream\n${stream}\nendstream`,
     '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>',
   ];
-  const body = objects.map((object, i) => `${i + 1} 0 obj${object}endobj`).join('\n');
-  return new TextEncoder().encode(`%PDF-1.4\n${body}\ntrailer<</Root 1 0 R>>`);
+  // A reader finds each object by where it starts. Without that table it warns and searches the whole file.
+  let file = '%PDF-1.4\n';
+  const starts = objects.map((object, i) => {
+    const start = file.length;
+    file += `${i + 1} 0 obj${object}endobj\n`;
+    return `${String(start).padStart(10, '0')} 00000 n \n`;
+  });
+  const size = objects.length + 1;
+  const table = `xref\n0 ${size}\n0000000000 65535 f \n${starts.join('')}`;
+  return new TextEncoder().encode(
+    `${file}${table}trailer<</Size ${size}/Root 1 0 R>>\nstartxref\n${file.length}\n%%EOF`,
+  );
 };
 
 it('reads a PDF for a phone number, and lets a resume keep its email', async () => {

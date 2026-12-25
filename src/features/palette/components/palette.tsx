@@ -19,7 +19,7 @@ type PaletteProps = {
  * Search box that goes anywhere and does anything on the site. The focus stays in the box and the arrows move the
  * mark on the list, as in the combobox pattern of the ARIA guide. It has no animation, because it answers a key.
  */
-export default function Palette({ commands, commit, onAutofix, onClose }: PaletteProps) {
+export default function Palette({ commands, commit, onAutofix, onClose }: Readonly<PaletteProps>) {
   const { palette: text } = useLocale().messages;
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLDivElement>(null);

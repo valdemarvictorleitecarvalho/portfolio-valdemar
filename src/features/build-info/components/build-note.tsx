@@ -3,7 +3,7 @@ import { useBuildNote } from '../hooks/use-build-note';
 import type { BuildInfo } from '../model/build-info';
 
 /** The build note as text, with a link to the commit. */
-export function BuildNote({ build }: { build: BuildInfo }) {
+export function BuildNote({ build }: Readonly<{ build: BuildInfo }>) {
   const { built, clock } = useBuildNote(build);
   const [before, after] = built.split(build.commit);
   return (

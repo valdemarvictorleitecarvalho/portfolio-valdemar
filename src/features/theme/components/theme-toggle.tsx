@@ -31,7 +31,7 @@ async function changeTheme(next: Theme, button: HTMLElement) {
 }
 
 /** Button that switches between the light and dark themes. Its label says what the next press does. */
-export function ThemeToggle({ labels }: { labels: { toDark: string; toLight: string } }) {
+export function ThemeToggle({ labels }: Readonly<{ labels: { toDark: string; toLight: string } }>) {
   const next = useTheme() === 'dark' ? 'light' : 'dark';
   return (
     <button

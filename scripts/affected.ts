@@ -16,14 +16,14 @@ export const BY_FEATURE: Record<string, string[]> = {
   about: ['pages'],
   'build-info': ['build-note', 'orbit'],
   contact: ['contact'],
-  demo: ['demo', 'capture', 'work'],
+  demo: ['demo', 'demo-phone', 'capture', 'work'],
   experience: ['sections', 'spacing', 'scroll'],
   field: ['field', 'devices', 'sections', 'spacing', 'scroll'],
   i18n: ['language', 'audit'],
   palette: ['palette'],
   portrait: ['portrait', 'lens', 'devices'],
   practice: ['sections', 'spacing', 'audit', 'scroll'],
-  projects: ['work', 'demo', 'orbit', 'contact', 'palette', 'language', 'audit'],
+  projects: ['work', 'demo', 'demo-phone', 'orbit', 'contact', 'palette', 'language', 'audit'],
   skills: ['skills', 'devices', 'spacing', 'scroll'],
   stage: ['orbit', 'lens', 'contact', 'devices', 'scroll', 'audit'],
   theme: ['theme', 'portrait'],
@@ -58,18 +58,18 @@ export function specsFor(changed: readonly string[], importers: Record<string, s
     // Documents, unit tests, and scripts that only make or measure files never reach the browser.
     if (/\.(md|test\.tsx?)$/.test(file) || file.startsWith('docs/')) continue;
     if (/^scripts\/(?!serve|check-output|capture-screen)/.test(file)) continue;
-    const spec = file.match(/^e2e\/(.+)\.spec\.ts$/)?.[1];
+    const spec = /^e2e\/(.+)\.spec\.ts$/.exec(file)?.[1];
     if (spec) {
       specs.add(spec);
       continue;
     }
-    const feature = file.match(/^src\/features\/([^/]+)\//)?.[1];
+    const feature = /^src\/features\/([^/]+)\//.exec(file)?.[1];
     if (!feature || !BY_FEATURE[feature]) return 'all';
     for (const name of [feature, ...(importers[feature] ?? [])]) {
       for (const own of BY_FEATURE[name] ?? []) specs.add(own);
     }
   }
-  return specs.size ? [...new Set([...ALWAYS, ...specs])].sort() : [];
+  return specs.size ? [...new Set([...ALWAYS, ...specs])].sort((a, b) => a.localeCompare(b)) : [];
 }
 
 /** Files that differ from what is published, committed or not. */

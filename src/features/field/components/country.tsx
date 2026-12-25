@@ -7,7 +7,7 @@ const at = ({ x, y }: { x: number; y: number }) => ({ left: `${x * 100}%`, top: 
  * Brazil, written with the letters of its states, and what the scene moves over it. Everything here is also said next
  * to the photos, so screen readers skip it.
  */
-export function Country({ home, map, stops }: Pick<FieldContent, 'home' | 'map' | 'stops'>) {
+export function Country({ home, map, stops }: Readonly<Pick<FieldContent, 'home' | 'map' | 'stops'>>) {
   const [first] = stops;
   const { lens } = map;
   // Heights are fractions of the height, and the line needs both sides in the same measure.

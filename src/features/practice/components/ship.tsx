@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { PracticeText } from '../model/practice-text';
 
 /** The stages of an image, of which only the last one is shipped. */
-export function Ship({ text }: { text: PracticeText['ship'] }) {
+export function Ship({ text }: Readonly<{ text: PracticeText['ship'] }>) {
   const [shipped, setShipped] = useState(false);
   return (
     <div className="ship">

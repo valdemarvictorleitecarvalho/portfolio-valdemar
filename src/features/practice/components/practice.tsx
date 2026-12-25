@@ -26,7 +26,7 @@ const commitOf = (step: Element) => {
 };
 
 /** What the step says, next to the object that the visitor can handle. */
-function Step({ id, text, children }: { id: StepId; text: PracticeText; children: ReactNode }) {
+function Step({ id, text, children }: Readonly<{ id: StepId; text: PracticeText; children: ReactNode }>) {
   const { title, paragraphs } = text.steps[id];
   return (
     <div id={stepAnchor(id)} className="step">
@@ -42,7 +42,7 @@ function Step({ id, text, children }: { id: StepId; text: PracticeText; children
 }
 
 /** The line beside the steps, which the pen draws as they are read, filling each commit that it passes. */
-function Flow({ children }: { children: ReactNode }) {
+function Flow({ children }: Readonly<{ children: ReactNode }>) {
   const flow = useRef<HTMLDivElement>(null);
   usePen(flow, drawnDown, (element) => {
     const steps = [...element.querySelectorAll<HTMLElement>('.step')];
@@ -76,7 +76,7 @@ function Flow({ children }: { children: ReactNode }) {
 }
 
 /** How I work, told as one branch: nine commits from an idea to the merge, some of them with a team. */
-export function Practice({ text }: { text: PracticeText }) {
+export function Practice({ text }: Readonly<{ text: PracticeText }>) {
   const { locale } = useLocale();
   const title = useRef<HTMLHeadingElement>(null);
   const [merged, setMerged] = useState(false);

@@ -6,7 +6,7 @@ import type { Curve } from '../model/page';
 import './curve.css';
 
 /** One stroke for each project of the programme. The semifinalists rise when the ruler is in view. */
-export function Ruler({ curve }: { curve: Curve }) {
+export function Ruler({ curve }: Readonly<{ curve: Curve }>) {
   const { projects, chosen, words } = curve;
   const strokes = useRef<HTMLDivElement>(null);
   usePen(strokes, drawnAcross, (element) => ({

@@ -17,7 +17,7 @@ import './stage.css';
 import './sheet.css';
 
 /** Invisible marks along the scroll, one per project, so links and the address bar can point to a project. */
-function Stops({ projects }: { projects: Project[] }) {
+function Stops({ projects }: Readonly<{ projects: Project[] }>) {
   const at = (index: number) => ({ '--at': stopOf(index) }) as CSSProperties;
   return (
     <>
@@ -39,11 +39,11 @@ export function Stage({
   projects,
   build,
   children,
-}: {
+}: Readonly<{
   projects: Project[];
   build: BuildInfo;
   children: ReactNode;
-}) {
+}>) {
   const { stage: text, projects: projectText } = useLocale().messages;
   const [firstName] = owner.name.split(' ');
   const reducedMotion = useReducedMotion();

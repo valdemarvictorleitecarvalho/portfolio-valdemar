@@ -5,7 +5,9 @@ const box = (left: number, top: number, width: number, height: number) =>
   ({ left, top, width, height }) as DOMRect;
 
 describe('sketchOf', () => {
-  afterEach(() => void vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   it('draws a stroke for each line of text and the outline of each control', () => {
     document.body.innerHTML = '<div><p>words</p> <button></button></div>';

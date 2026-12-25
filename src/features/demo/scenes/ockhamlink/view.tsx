@@ -46,7 +46,7 @@ const CODE = 'heUBvQ';
 const PIECES = ADDRESS.match(/.{1,5}/g) ?? [];
 
 /** What is pasted appears at once, from the start of the field to its end. */
-function Pasted({ state, press }: { state: string; press: number }) {
+function Pasted({ state, press }: Readonly<{ state: string; press: number }>) {
   const [, , width] = stateOf(state).rect;
   return (
     <Layer
@@ -64,7 +64,7 @@ function Pasted({ state, press }: { state: string; press: number }) {
 }
 
 /** The app: one side shortens, the other one opens, and a panel goes from one to the other. */
-function App({ cover, original }: { cover: string; original: string }) {
+function App({ cover, original }: Readonly<{ cover: string; original: string }>) {
   return (
     <>
       <Layer show={[0, halfway(PRESS.turn)]}>
@@ -131,7 +131,7 @@ function Counter() {
  * The cut. The address lies on the paper, a counter gives a name to it, and the blade takes away everything else.
  * The real app does this in one instant, so this is what happens inside that instant.
  */
-function Cut({ layout }: { layout: Layout }) {
+function Cut({ layout }: Readonly<{ layout: Layout }>) {
   const { letter, counter, reach } = PAPER[layout];
   const middle = (offset: number) => (now: number) => {
     const { x, y } = paperMiddle(layout, now);
@@ -223,7 +223,7 @@ type FallingProps = {
 };
 
 /** Some letters that come or go by themselves. */
-function Falling({ arrives, from, turn = 0, far = 0, children }: FallingProps) {
+function Falling({ arrives, from, turn = 0, far = 0, children }: Readonly<FallingProps>) {
   const element = useRef<HTMLSpanElement>(null);
   useFrame((now) => {
     if (!element.current) return;
@@ -241,7 +241,7 @@ function Falling({ arrives, from, turn = 0, far = 0, children }: FallingProps) {
 }
 
 /** OckhamLink is a cut: what is not needed falls, and what is left finds its place. */
-function View({ layout, covers }: ViewProps) {
+function View({ layout, covers }: Readonly<ViewProps>) {
   const [cover = '', original = ''] = covers.map(({ src }) => src);
   return (
     <>

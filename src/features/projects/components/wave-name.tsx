@@ -10,7 +10,7 @@ const OUT = 0.12;
  * The name of a part, whose letters arrive at the height of readings and settle as the page scrolls. Without the pen
  * the name is straight on its line.
  */
-export function WaveName({ id, children }: { id: string; children: string }) {
+export function WaveName({ id, children }: Readonly<{ id: string; children: string }>) {
   const name = useRef<HTMLHeadingElement>(null);
   usePen(name, settled, (element) => {
     const letters = [...element.querySelectorAll<HTMLElement>('.wave-letter')];

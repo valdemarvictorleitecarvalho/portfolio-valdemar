@@ -15,7 +15,7 @@ type PaletteButtonProps = {
 };
 
 /** Opens the palette, by the button or by Ctrl K and Command K. */
-export function PaletteButton(props: PaletteButtonProps) {
+export function PaletteButton(props: Readonly<PaletteButtonProps>) {
   const { palette: text } = useLocale().messages;
   const [open, setOpen] = useState(false);
   const [Loaded, setLoaded] = useState<ComponentType<Parameters<typeof Palette>[0]> | null>(null);

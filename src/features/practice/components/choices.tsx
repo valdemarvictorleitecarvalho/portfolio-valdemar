@@ -7,7 +7,12 @@ type ChoicesProps<Value extends string> = {
 };
 
 /** One of a few words, the chosen one underlined by the pen. Without JavaScript it is not shown. */
-export function Choices<Value extends string>({ legend, options, value, onChange }: ChoicesProps<Value>) {
+export function Choices<Value extends string>({
+  legend,
+  options,
+  value,
+  onChange,
+}: Readonly<ChoicesProps<Value>>) {
   return (
     <fieldset className="choices">
       <legend className="sr-only">{legend}</legend>

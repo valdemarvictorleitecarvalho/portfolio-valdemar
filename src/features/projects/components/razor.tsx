@@ -12,7 +12,7 @@ const STEPS = 1000;
  * A long address that the reader cuts into a short link, and the lens that shows where the link leads. The scroll moves
  * the blade until the reader takes it. Before the pen, the address is whole and the link is already under it.
  */
-export function Razor({ cut, code }: { cut: Cut; code: string }) {
+export function Razor({ cut, code }: Readonly<{ cut: Cut; code: string }>) {
   const { words, long, domain } = cut;
   const root = useRef<HTMLDivElement>(null);
   const address = useRef<HTMLParagraphElement>(null);

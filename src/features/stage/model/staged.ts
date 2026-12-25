@@ -72,7 +72,8 @@ export function stagedPose(
   stage: StageGeometry,
 ): VisiblePose {
   const { width, height, narrow, lying } = stage;
-  const places = PLACES[lying ? 'lying' : narrow ? 'narrow' : 'desktop'][upright ? 'upright' : 'wide'];
+  const standing = narrow ? 'narrow' : 'desktop';
+  const places = PLACES[lying ? 'lying' : standing][upright ? 'upright' : 'wide'];
   // A screen without a place of its own waits behind the last one.
   const place = places[slot] ?? places[places.length - 1];
   if (!place) throw new Error('The stage has no places');
@@ -81,10 +82,8 @@ export function stagedPose(
   // The previous project leaves early, because it goes over the corner of the text.
   const near = distance < 0 ? clamp(1.35 + distance * 1.7) : clamp(1.9 - distance * 1.3);
   // On a wide but short window the height is what runs out.
-  const wideWidth = Math.min(
-    place.size * width,
-    narrow && !lying ? width : place.size * height * (lying ? 3 : 1.82),
-  );
+  const tallest = place.size * height * (lying ? 3 : 1.82);
+  const wideWidth = Math.min(place.size * width, narrow && !lying ? width : tallest);
   return {
     x: place.x * width + distance * width * (main ? 0.82 : 1.25),
     y: place.y * height,

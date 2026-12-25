@@ -17,7 +17,7 @@ const STROKES = {
 } as const;
 
 /** A mark of the red pen. It takes the size of the box that its place gives to it, and it says nothing by itself. */
-export function Mark({ kind }: { kind: keyof typeof STROKES }) {
+export function Mark({ kind }: Readonly<{ kind: keyof typeof STROKES }>) {
   return (
     <span className="mark" data-kind={kind} aria-hidden="true">
       {STROKES[kind].map((d) => (

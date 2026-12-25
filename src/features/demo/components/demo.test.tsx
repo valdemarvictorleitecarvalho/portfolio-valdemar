@@ -25,12 +25,16 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+// Some demonstrations use more screens than the home, and one without its picture would be an empty source.
+const screens = ['home', 'second', 'third', 'fourth'].map((name) => ({
+  name,
+  srcSet: `/${name}.avif 1170w`,
+}));
+
 const show = (slug: string) => {
   const text = demoFor('en', slug);
   if (!text) throw new Error(`${slug} has no words`);
-  renderPage(
-    <Demo slug={slug} title={slug} text={text} screens={[{ name: 'home', srcSet: '/home.avif 1170w' }]} />,
-  );
+  renderPage(<Demo slug={slug} title={slug} text={text} screens={screens} />);
 };
 
 const slugs = ['vsentinel', 'ockhamlink', 'data-portal', 'tiabete'];

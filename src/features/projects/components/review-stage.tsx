@@ -8,7 +8,7 @@ const circle = 'M8 3C35-1 80 0 96 6c10 5-4 13-40 13S-1 17 1 10C2 5 14 2 40 1';
 const strike = 'M0 12C30 9 70 11 100 7';
 
 /** The stroke of the pen over a line. */
-function Stroke({ mark }: { mark: Mark }) {
+function Stroke({ mark }: Readonly<{ mark: Mark }>) {
   if (mark !== 'found' && mark !== 'noise') return null;
   return (
     <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
@@ -33,7 +33,7 @@ function Sentence({ template, values }: { template: string; values: Record<strin
  * One pull request on a stage that stays while the reader goes through the steps. The scroll is its clock, and the
  * stations jump to a step. In a window too short to hold it, it does not stay, and only the stations move it.
  */
-export function ReviewStage({ review }: { review: Review }) {
+export function ReviewStage({ review }: Readonly<{ review: Review }>) {
   const { work: text } = useLocale().messages;
   const [chosen, setChosen] = useState(0);
   const [step, setStep] = useState(0);
@@ -155,7 +155,7 @@ export function ReviewStage({ review }: { review: Review }) {
                       <Stroke mark={mark} />
                     </code>
                     <span className="review-tag" data-mark={mark}>
-                      {mark === 'found' ? defect : mark === 'passed' ? words.passed : mark && words.noise}
+                      {mark && { found: defect, passed: words.passed, noise: words.noise }[mark]}
                     </span>
                   </span>
                 );

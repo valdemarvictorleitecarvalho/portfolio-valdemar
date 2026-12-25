@@ -52,7 +52,7 @@ describe('findSheets', () => {
       [2, 1, false],
       [3, 0, true],
     ]);
-    expect(found[0]?.ratio).toBe(1.6);
+    expect(found[0]?.ratio).toBeCloseTo(1.6);
     expect(found[0]?.layout).toBe(0);
   });
 

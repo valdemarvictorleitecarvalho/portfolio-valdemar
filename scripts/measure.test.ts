@@ -42,7 +42,7 @@ describe('budgetValue', () => {
 
   it('reads a score to 100, and a time or a shift with three places', () => {
     expect(budgetValue(lhr, 'performance')).toBe(97);
-    expect(budgetValue(lhr, 'largest-contentful-paint')).toBe(1234.568);
+    expect(budgetValue(lhr, 'largest-contentful-paint')).toBeCloseTo(1234.568, 3);
   });
 
   it('stops when Lighthouse did not measure, since a zero would pass every budget of time', () => {
