@@ -115,20 +115,22 @@ export function ProjectPageView({ page, demo }: ProjectPageViewProps) {
       {cover && (
         <div className="work-frame">
           <div className="work-cover" data-upright={upright || undefined}>
-            {(upright ? [cover, ...others] : [cover]).map(({ name, src, srcSet, alt, width, height }, i) => (
-              <img
-                key={name}
-                className={i === 0 ? 'work-cover-main' : undefined}
-                src={src}
-                srcSet={srcSet}
-                sizes={upright ? '(width >= 1200px) 260px, 45vw' : '(width >= 1200px) 1104px, 100vw'}
-                alt={alt}
-                width={width}
-                height={height}
-                // On a phone two upright screens share the first row, and either can be the largest thing on it.
-                fetchPriority={i < (upright ? 2 : 1) ? 'high' : undefined}
-              />
-            ))}
+            {(upright ? [cover, ...others] : [cover]).map(
+              ({ name, src, coverSrcSet, alt, width, height }, i) => (
+                <img
+                  key={name}
+                  className={i === 0 ? 'work-cover-main' : undefined}
+                  src={src}
+                  srcSet={coverSrcSet}
+                  sizes={upright ? '(width >= 1200px) 264px, 45vw' : '(width >= 1200px) 1104px, 100vw'}
+                  alt={alt}
+                  width={width}
+                  height={height}
+                  // On a phone two upright screens share the first row, and either can be the largest thing on it.
+                  fetchPriority={i < (upright ? 2 : 1) ? 'high' : undefined}
+                />
+              ),
+            )}
           </div>
           {demo ??
             (project.sampleData && <p className="mt-3 text-muted text-small">{projects.sampleData}</p>)}

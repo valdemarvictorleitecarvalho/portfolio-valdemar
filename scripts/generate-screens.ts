@@ -1,5 +1,5 @@
 /**
- * Turns screenshots into everything a project screen needs: the real screen in three sizes, and the line drawing
+ * Turns screenshots into everything a project screen needs: the real screen in several sizes, and the line drawing
  * it comes from.
  *
  * Each screen comes as two pictures, made by `captureScreen` of `capture-screen.ts`: `<project>-<screen>.png` and the
@@ -16,10 +16,13 @@ import { chosen } from './chosen.ts';
 
 const DATA = 'src/features/projects/data';
 
-/** `density` is how many pixels of the screenshot make one pixel of the app. */
+/**
+ * `density` is how many pixels of the screenshot make one pixel of the app. `cover` has the widths that only the cover
+ * of the page is offered: upright screens are two by two on a phone, and there the next one up is much too large.
+ */
 const FORMATS = {
-  wide: { density: 2, screens: [480, 1280, 2560], drawing: 1600, sketch: 480 },
-  phone: { density: 3, screens: [240, 585, 1170], drawing: 700, sketch: 240 },
+  wide: { density: 2, screens: [480, 1280, 2560], drawing: 1600, sketch: 480, cover: [] },
+  phone: { density: 3, screens: [240, 585, 1170], drawing: 700, sketch: 240, cover: [390] },
 };
 
 /** Colour difference where a mark starts to show, and the range until it is fully opaque. */
@@ -139,12 +142,14 @@ if (import.meta.main) {
         return Math.round(data.length / 1024);
       };
       const sizes: number[] = [];
-      for (const size of format.screens) {
+      const widths = [
+        ...format.screens.map((size) => [size, `${size}.avif`] as const),
+        ...format.cover.map((size) => [size, `cover.${size}.avif`] as const),
+      ];
+      for (const [size, suffix] of widths) {
         const screen = sharp(source).resize({ width: size, withoutEnlargement: true });
         // Without 4:4:4 coloured text gets a blurred edge.
-        sizes.push(
-          save(`${size}.avif`, await screen.avif({ quality: 62, chromaSubsampling: '4:4:4' }).toBuffer()),
-        );
+        sizes.push(save(suffix, await screen.avif({ quality: 62, chromaSubsampling: '4:4:4' }).toBuffer()));
       }
       const { drawing, sketch } = await drawScreen(source, blank, format);
       sizes.push(save('drawing.webp', drawing), save('sketch.webp', sketch));

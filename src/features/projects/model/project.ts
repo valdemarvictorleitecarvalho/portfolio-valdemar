@@ -42,6 +42,8 @@ export type ProjectScreen = {
   /** Image of medium size, for browsers that ignore `srcSet`. */
   src: string;
   srcSet: string;
+  /** `srcSet` with the widths that are made only for the cover of the page. */
+  coverSrcSet: string;
   /** Fine lines, for when the screen is large. */
   drawing: string;
   /** Bold lines in a small image, for the orbit. */
@@ -86,15 +88,24 @@ function imagesOf(slug: string, name: string, images: ProjectSource['images']) {
     if (!address) throw new Error(`Project ${slug} has no ${name}.${suffix}. Run pnpm screens:build.`);
     return address;
   };
-  const sizes = Object.keys(images)
-    .map((file) => file.match(/^(.+)\.(\d+)\.avif$/))
-    .filter((match) => match?.[1] === name)
-    .map((match) => Number(match?.[2]))
-    .sort((a, b) => a - b);
+  const widthsOf = (kind: string) =>
+    Object.keys(images)
+      .map((file) => file.match(/^(.+)\.(\d+)\.avif$/))
+      .filter((match) => match?.[1] === kind)
+      .map((match) => Number(match?.[2]));
+  const listOf = (files: [width: number, suffix: string][]) =>
+    files
+      .sort(([a], [b]) => a - b)
+      .map(([width, suffix]) => `${imageOf(suffix)} ${width}w`)
+      .join(', ');
+  const sizes = widthsOf(name).sort((a, b) => a - b);
+  const own = sizes.map((width): [number, string] => [width, `${width}.avif`]);
+  const cover = widthsOf(`${name}.cover`).map((width): [number, string] => [width, `cover.${width}.avif`]);
   const middle = sizes[Math.floor(sizes.length / 2)];
   return {
     src: imageOf(`${middle ?? 'screen'}.avif`),
-    srcSet: sizes.map((width) => `${imageOf(`${width}.avif`)} ${width}w`).join(', '),
+    srcSet: listOf([...own]),
+    coverSrcSet: listOf([...own, ...cover]),
     drawing: imageOf('drawing.webp'),
     sketch: imageOf('sketch.webp'),
   };

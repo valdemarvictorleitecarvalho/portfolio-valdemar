@@ -31,3 +31,18 @@ it('declares the real size of every screen, and each is sharp enough for the mag
     }
   }
 });
+
+// Upright screens are the cover two by two on a phone: 184 px wide on one of 412 px, or 322 of its pixels. Without a
+// file near that, the browser takes the one of 585 px for each, and they are the largest thing to paint. The other
+// places declare widths that are not exact, so the file in between is offered to the cover alone.
+it('offers the cover of every upright screen a file near what a phone shows, and nothing else one', () => {
+  const widths = (list: string) => [...list.matchAll(/ (\d+)w/g)].map(([, size]) => Number(size));
+  const upright = projectsFor('en')
+    .flatMap(({ screens }) => screens)
+    .filter(({ width, height }) => height > width);
+  expect(upright.length).toBeGreaterThan(0);
+  for (const { name, srcSet, coverSrcSet } of upright) {
+    expect([name, widths(srcSet)]).toEqual([name, [240, 585, 1170]]);
+    expect([name, widths(coverSrcSet)]).toEqual([name, [240, 390, 585, 1170]]);
+  }
+});
