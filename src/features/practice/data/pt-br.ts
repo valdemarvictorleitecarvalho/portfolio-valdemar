@@ -21,7 +21,7 @@ export const ptBr: PracticeText = {
       name: 'Escrever',
       title: 'Registro a decisão e o que ficou de fora',
       paragraphs: [
-        'Já escrevi 6 RFCs sobre desenho de sistema, modelo de dados, contratos de API e custo de nuvem.',
+        'Já escrevi 9 RFCs sobre desenho de sistema, modelo de dados, contratos de API e custo de nuvem.',
         'Aqui estão quatro decisões da RFC do dk-pr-auto-fix, que escrevi em dupla. A alternativa recusada aparece riscada.',
       ],
     },

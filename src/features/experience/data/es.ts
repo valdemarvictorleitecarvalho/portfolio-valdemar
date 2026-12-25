@@ -26,7 +26,7 @@ export const es: ExperienceText = {
         'Construí con el equipo el frontend de Data Portal, donde 1.109 usuarios en 250 grupos encuentran y gobiernan los datos de VTEX, e integré su agente de IA.',
         'Lideré los servicios de server-driven UI, en NestJS y GraphQL. La interfaz cambia sin una nueva versión del cliente.',
         'Monté la infraestructura en AWS como código, con Pulumi, y el CI/CD. Un despliegue tarda 2 minutos.',
-        'Escribí 6 RFC sobre arquitectura, modelado de datos, contratos de API y costos. La nube cuesta menos de US$ 60 al mes.',
+        'Escribí 9 RFC sobre arquitectura, modelado de datos, contratos de API y costos. La nube cuesta menos de US$ 60 al mes.',
       ],
     },
     {

@@ -21,7 +21,7 @@ export const en: PracticeText = {
       name: 'Write',
       title: 'I record the decision and what was left out',
       paragraphs: [
-        'I have written 6 RFCs on system design, data modeling, API contracts and cloud costs.',
+        'I have written 9 RFCs on system design, data modeling, API contracts and cloud costs.',
         'These are four decisions from the dk-pr-auto-fix RFC, which I wrote with a colleague. The refused alternative is crossed out.',
       ],
     },
