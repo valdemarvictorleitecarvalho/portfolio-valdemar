@@ -77,17 +77,31 @@
   }
 
   .link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-2);
     padding-block: var(--spacing-2);
     border-bottom: 2px solid var(--color-ink);
     font-weight: var(--font-weight-medium);
-    transition: border-color var(--duration-hover) ease;
+  }
+
+  /* The red line lies over the dark one and appears, so no colour has to be painted again on each frame. */
+  .link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -2px;
+    height: 2px;
+    background: var(--color-redline);
+    opacity: 0;
+    transition: opacity var(--duration-hover) ease;
   }
 
   @media (hover: hover) {
-    .link:hover,
+    .link:hover::after {
+      opacity: 1;
+    }
+
     .choice:hover {
       border-color: var(--color-redline);
     }

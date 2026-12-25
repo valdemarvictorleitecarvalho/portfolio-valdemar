@@ -151,7 +151,7 @@ export function ReviewStage({ review }: { review: Review }) {
                     style={{ '--i': i } as CSSProperties}
                   >
                     <code style={{ '--indent': `${line.search(/\S/)}ch` } as CSSProperties}>
-                      {line}
+                      <span className="review-line">{line}</span>
                       <Stroke mark={mark} />
                     </code>
                     <span className="review-tag" data-mark={mark}>

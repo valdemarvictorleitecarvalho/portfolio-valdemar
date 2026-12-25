@@ -152,8 +152,8 @@
   opacity: 0;
 }
 
-.review-sheet[data-drawing] code {
-  color: transparent;
+.review-sheet[data-drawing] .review-line {
+  opacity: 0;
 }
 
 .review-sheet[data-drawing] code::before {
@@ -374,8 +374,8 @@
       opacity var(--duration-menu) ease;
   }
 
-  .review-row code {
-    transition: color var(--duration-menu) calc(var(--i) * 20ms);
+  .review-line {
+    transition: opacity var(--duration-menu) calc(var(--i) * 20ms);
   }
 
   .review-row svg {

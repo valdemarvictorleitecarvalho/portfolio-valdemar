@@ -412,6 +412,7 @@
 }
 
 .ruler-strokes i {
+  position: relative;
   width: 2px;
   height: var(--spacing-8);
   background: var(--color-line);
@@ -419,14 +420,24 @@
   scale: 1 0.4;
 }
 
-.ruler-strokes i[data-in] {
+/* The red of a chosen stroke lies over its grey and appears, so no colour is painted on each frame. */
+.ruler-strokes i[data-in]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: var(--color-redline);
+}
+
+.ruler-strokes i[data-in] {
   scale: 1;
 }
 
 .ruler-strokes[data-waiting] i[data-in] {
-  background: var(--color-line);
   scale: 1 0.4;
+}
+
+.ruler-strokes[data-waiting] i[data-in]::after {
+  opacity: 0;
 }
 
 .ruler-numbers {
@@ -549,8 +560,10 @@
   }
 
   .ruler-strokes i {
-    transition:
-      scale var(--duration-move) var(--ease-out),
-      background-color var(--duration-move) var(--ease-out);
+    transition: scale var(--duration-move) var(--ease-out);
+  }
+
+  .ruler-strokes i::after {
+    transition: opacity var(--duration-move) var(--ease-out);
   }
 }

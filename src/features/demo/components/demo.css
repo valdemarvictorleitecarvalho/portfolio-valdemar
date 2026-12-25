@@ -328,11 +328,22 @@
 }
 
 .demo-driver-words {
+  position: relative;
   grid-area: 1 / 1;
   padding-block: var(--spacing-1);
   border-bottom: 2px solid var(--color-ink);
   visibility: hidden;
-  transition: border-color var(--duration-hover) ease;
+}
+
+/* The red line appears over the dark one, as the one of a link. */
+.demo-driver-words::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: var(--color-redline);
+  opacity: 0;
+  transition: opacity var(--duration-hover) ease;
 }
 
 .demo-driver-words[data-current] {
@@ -351,8 +362,8 @@
     visibility: visible;
   }
 
-  .demo-driver:hover > .demo-driver-words {
-    border-color: var(--color-redline);
+  .demo-driver:hover > .demo-driver-words::after {
+    opacity: 1;
   }
 }
 
