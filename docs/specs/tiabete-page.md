@@ -32,7 +32,7 @@ VSentinel is the pen that corrects. OckhamLink is the razor that cuts. Data Port
 - **CA1 (R4)** Given goals of 70 and 180, then 69 is low, 70 and 180 are inside and 181 is high.
 - **CA2 (R5)** Given less than 5 minutes, then the saved reading answers. Given 5 or more, then the sensor, or what was written when the sensor is off.
 - **CA3 (R5)** Given the ratio fields, then they start empty.
-- **CA4 (R5)** Given the pantry, then only recipes with at least half of their ingredients go to the phone, the fullest first.
+- **CA4 (R5)** Given the pantry, then only recipes with any of their ingredients go to the phone, the fullest first.
 - **CA5 (R6)** Given 447 strokes, then exactly 102 rise.
 - **CA6 (R2, R3)** Given reduced motion or no JavaScript, then every name is straight, the day is on one line and every text can be read.
 - **CA7 (R1, R7)** Given 320 pixels, nothing scrolls sideways. No serious axe violation. The space between parts is the one of `spacing-and-review.md`.
@@ -52,5 +52,5 @@ VSentinel is the pen that corrects. OckhamLink is the razor that cuts. Data Port
 ## Risks and open questions
 
 - **Q1** The English and Spanish texts of the new controls are drafts.
-- **Q2** The rule of the recipes is a simplification: the function of the database is not in the repository. The page says so.
-- **Q3** The records screen of the app is made with random data in its code. The page only shows the screen.
+- **Q2** Closed: the database of the app is now versioned in its repository, and the page follows its rule. The recipes of the page are still invented.
+- **Q3** Closed: the records screen reads what was logged. The page shows it with fictional data.

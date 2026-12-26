@@ -38,11 +38,11 @@ describe('cook', () => {
     { id: 'toast', needs: ['egg', 'bread'] },
   ];
 
-  it('sends the recipes with half of their ingredients or more, the fullest first (CA4)', () => {
+  it('sends the recipes with any of their ingredients, the fullest first (CA4)', () => {
     const cooked = cook(recipes, new Set(['egg', 'bread', 'carrot']));
-    expect(cooked.phone.map(({ id }) => id)).toEqual(['toast', 'salmon']);
+    expect(cooked.phone.map(({ id }) => id)).toEqual(['toast', 'salmon', 'bowl']);
     expect(cooked.bank.map(({ id, has, goes }) => [id, has, goes])).toEqual([
-      ['bowl', 1, false],
+      ['bowl', 1, true],
       ['salmon', 1, true],
       ['toast', 2, true],
     ]);
