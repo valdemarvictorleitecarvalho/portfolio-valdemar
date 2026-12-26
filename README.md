@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://valdemarcarvalho.vercel.app"><img src="https://img.shields.io/badge/Live_site-c4122f?style=for-the-badge&logo=vercel&logoColor=white" alt="Live site"></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=valdemarvictorleitecarvalho_portfolio-valdemar"><img src="https://img.shields.io/sonar/coverage/valdemarvictorleitecarvalho_portfolio-valdemar?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge" alt="Coverage of the logic code"></a>
   <a href="https://github.com/valdemarvictorleitecarvalho/portfolio-valdemar/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/valdemarvictorleitecarvalho/portfolio-valdemar/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"></a>
 </p>
 
