@@ -165,7 +165,7 @@ function Meal() {
 }
 
 /** Letters of the question, and the space they take in the field of the app. */
-const QUESTION = { letters: 35, left: 24, width: 262, bottom: 692 };
+const QUESTION = { letters: 40, left: 44, width: 283, bottom: 692 };
 /** The answer arrives in parts, as it does in the app. */
 const ANSWER = ['asked', 'answer1', 'answer2', 'answer3', 'answer4', 'answer5'];
 
@@ -197,7 +197,7 @@ function Assistant() {
       ))}
       <Layer
         className="demo-stroke"
-        style={boxed([143, 263, 140, 3.5])}
+        style={boxed([80, 322, 119, 3.5])}
         pose={(now) => ({
           transform: `scaleX(${ramp(now, PRESS.send + 1.2, 0.45, easeInOut)})`,
           opacity: 1 - ramp(now, LEAVE - 0.2, 0.25),

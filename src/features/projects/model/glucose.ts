@@ -17,8 +17,8 @@ export const lastBefore = <T extends { hour: number }>(things: readonly T[], hou
   things.findLast((thing) => thing.hour <= hour);
 
 /**
- * Which recipes go to the phone. The real rule is a function of the database that is not public, so this one is a
- * simplification that the page declares: half of the ingredients or more.
+ * Which recipes go to the phone. The same rule as the function of the app's database: any recipe with something
+ * of it in the pantry, the fullest first.
  */
 export function cook(
   recipes: readonly { id: string; needs: readonly string[] }[],
@@ -26,7 +26,7 @@ export function cook(
 ) {
   const bank = recipes.map(({ id, needs }) => {
     const has = needs.filter((need) => pantry.has(need)).length;
-    return { id, has, of: needs.length, goes: has * 2 >= needs.length };
+    return { id, has, of: needs.length, goes: has > 0 };
   });
   const phone = bank.filter(({ goes }) => goes).sort((a, b) => b.has / b.of - a.has / a.of);
   return { bank, phone };

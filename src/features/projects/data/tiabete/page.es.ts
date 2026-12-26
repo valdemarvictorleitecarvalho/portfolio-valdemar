@@ -46,7 +46,7 @@ export default {
       phone: 'En el teléfono',
       count: '{has} de {of} ingredientes',
       nothing: 'Nada todavía.',
-      note: 'Recetas inventadas. La regla de esta página es simplificada: va al teléfono la que tiene al menos la mitad de los ingredientes.',
+      note: 'Recetas inventadas. Como en la app, va al teléfono la receta que tiene alguno de los ingredientes, de la más completa a la menos.',
       ingredients: {
         egg: 'huevo',
         bread: 'pan integral',
@@ -104,8 +104,8 @@ export default {
     question: {
       name: 'Una pregunta al asistente',
       steps: [
-        'La pregunta va a un servicio separado.',
-        'La respuesta usa palabras simples. No da diagnósticos ni pide datos personales.',
+        'La pregunta va a un servicio separado, que busca fragmentos sobre ella en guías de diabetes.',
+        'La respuesta usa palabras simples y muestra los documentos consultados. El asistente tiene la instrucción de no diagnosticar, de rechazar pedidos de dosis de insulina y de no pedir datos personales.',
       ],
     },
   },
@@ -117,7 +117,7 @@ export default {
     },
     {
       title: 'Una lectura más antigua en lugar de un error',
-      text: 'El inicio siempre intenta mostrar algo: la última lectura guardada en el teléfono, después el sensor, después lo que se anotó a mano.',
+      text: 'El inicio siempre intenta mostrar algo: primero la última lectura guardada en el teléfono, después la que se midió por último, entre la del sensor y la anotada a mano.',
       cost: 'El número puede tener hasta cinco minutos, porque el sensor no se consulta de nuevo antes.',
     },
     {
@@ -128,10 +128,10 @@ export default {
   ],
   result:
     'Fue semifinalista de Campus Mobile, un programa de Claro y la Universidad de São Paulo: uno de los 102 proyectos elegidos entre 447. También se probó con 143 usuarios.',
-  credit: 'La API del asistente la escribió joaobrnd.',
+  credit: 'joaobrnd trabajó principalmente en el asistente.',
   screens: {
     meal: 'El registro de una comida, con búsqueda y una lista de alimentos para agregar.',
     records: 'El registro de un día, con la glucosa media, su variación y un gráfico.',
-    places: 'Farmacias, clínicas y nutricionistas cerca, algunos con descuento.',
+    places: 'Farmacias, clínicas y nutricionistas, algunos con descuento.',
   },
 } satisfies PageText;

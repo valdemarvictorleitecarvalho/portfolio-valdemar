@@ -79,9 +79,9 @@ test.describe('the line of TiaBete', () => {
     await expect(page.locator('.ratio input')).toHaveCount(4);
     for (const field of await page.locator('.ratio input').all()) await expect(field).toHaveValue('');
 
-    await expect(page.locator('.kitchen-phone li')).toHaveCount(1);
+    await expect(page.locator('.kitchen-phone li')).toHaveCount(2);
     await page.getByRole('button', { name: 'carrot' }).press('Enter');
-    await expect(page.locator('.kitchen-phone li')).toHaveCount(3);
+    await expect(page.locator('.kitchen-phone li')).toHaveCount(4);
   });
 
   test('keeps every name straight and the day on one line with reduced motion (CA6)', async ({ page }) => {

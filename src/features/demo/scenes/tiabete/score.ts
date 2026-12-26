@@ -175,7 +175,7 @@ const phoneAt = {
   tall: track(
     still('tall'),
     [
-      [0.5, 1.3, { x: 179, y: showing(250), scale: NEAR, shown: 1 }],
+      [0.5, 1.3, { x: 179, y: showing(280), scale: NEAR, shown: 1 }],
       [PRESS.meal, 1, { y: showing(400) }],
       [PRESS.rice + 0.05, 0.6, { y: showing(480) }],
       [PRESS.register, 1.3, { y: showing(300) }],
@@ -302,8 +302,8 @@ const NOTES: Record<NoteName, { from: number; until: number; target: Point; tall
   answer: {
     from: PRESS.send + 0.6,
     until: LEAVE - 0.25,
-    target: { x: 64, y: 232 },
-    tall: { x: 300, y: 204 },
+    target: { x: 64, y: 248 },
+    tall: { x: 300, y: 220 },
   },
 };
 

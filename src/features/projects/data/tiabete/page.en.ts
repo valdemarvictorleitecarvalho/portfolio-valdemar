@@ -46,7 +46,7 @@ export default {
       phone: 'On the phone',
       count: '{has} of {of} ingredients',
       nothing: 'Nothing yet.',
-      note: 'Invented recipes. The rule on this page is simplified: a recipe goes to the phone with half of its ingredients or more.',
+      note: 'Invented recipes. As in the app, a recipe goes to the phone with any of its ingredients, the most complete first.',
       ingredients: {
         egg: 'egg',
         bread: 'wholemeal bread',
@@ -104,8 +104,8 @@ export default {
     question: {
       name: 'A question to the assistant',
       steps: [
-        'The question goes to a separate service.',
-        'The answer uses simple words. It does not diagnose, and does not ask for personal data.',
+        'The question goes to a separate service, which searches diabetes guidelines for passages about it.',
+        'The answer uses simple words and shows the documents it used. The assistant is told not to diagnose, to refuse requests for insulin doses and not to ask for personal data.',
       ],
     },
   },
@@ -117,7 +117,7 @@ export default {
     },
     {
       title: 'An older reading instead of an error',
-      text: 'The home always tries to show something: the last reading saved on the phone, then the sensor, then what was written by hand.',
+      text: 'The home always tries to show something: first the last reading saved on the phone, then whichever was measured last, by the sensor or by hand.',
       cost: 'The number can be up to five minutes old, because the sensor is not asked again before that.',
     },
     {
@@ -128,10 +128,10 @@ export default {
   ],
   result:
     'It was a semi-finalist in Campus Mobile, a program of Claro and the University of São Paulo: one of 102 projects chosen among 447. It was also tested with 143 users.',
-  credit: 'The API of the assistant was written by joaobrnd.',
+  credit: 'joaobrnd worked mainly on the assistant.',
   screens: {
     meal: 'Registering a meal, with a search and a list of foods to add.',
     records: 'The record of one day, with the average glucose, its variation and a chart.',
-    places: 'Pharmacies, clinics and nutritionists nearby, some of them with a discount.',
+    places: 'Pharmacies, clinics and nutritionists, some of them with a discount.',
   },
 } satisfies PageText;
